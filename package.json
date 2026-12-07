@@ -23,7 +23,7 @@
     "seed:demo": "docker compose -f infra/docker-compose.yml exec -e DEMO_SEED_ALLOWED=true catalog-service node dist/apps/catalog-service/main.js seed-demo"
   },
   "devDependencies": {
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "turbo": "2.11.11"
   },
   "pnpm": {
