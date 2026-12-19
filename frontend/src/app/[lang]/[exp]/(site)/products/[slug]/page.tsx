@@ -21,6 +21,7 @@ import { alternates, href, SITE_URL } from '@/shared/lib/site';
 import { whatsappHref } from '@/shared/lib/whatsapp';
 import { Accordion } from '@/shared/ui/accordion';
 import { CopyText } from '@/shared/ui/copy-text';
+import { fill, formatNumber } from '@/i18n/format';
 import { Container, Eyebrow, Heading, Lead } from '@/shared/ui/typography';
 import { ChatLink, ConfidenceCard, MadeForYou } from '@/features/catalog/purchase.extras';
 
@@ -71,6 +72,15 @@ export default async function ProductPage({ params }: { params: Params }) {
   const faq = dict.faq.items;
   const chat = whatsappHref(chatMessage(dict, name));
   const dims = product.variants[0]?.dimensions;
+  const cm = (mm: number) =>
+    fill(dict.productSpecs.cm, { n: formatNumber(Math.round(mm) / 10, lang) });
+  const specs = (
+    [
+      [dict.productSpecs.width, dims?.widthMm],
+      [dict.productSpecs.height, dims?.heightMm],
+      [dict.productSpecs.depth, dims?.depthMm],
+    ] as const
+  ).flatMap(([label, mm]) => (mm ? [[label, cm(mm)] as const] : []));
   const hero = images[0];
   // "Complete the wall": up to three related pieces sold the same way (a cart holds one sale
   // mode), each with its first finish and live price.
@@ -253,9 +263,9 @@ export default async function ProductPage({ params }: { params: Params }) {
                 {
                   id: 'details',
                   title: dict.productSections.details,
-                  body: (
+                  body: copy?.whatYouGet?.length ? (
                     <ul className="space-y-2">
-                      {(copy?.whatYouGet ?? []).map((line) => (
+                      {copy.whatYouGet.map((line) => (
                         <li key={line} className="flex gap-3">
                           <span
                             aria-hidden
@@ -267,6 +277,17 @@ export default async function ProductPage({ params }: { params: Params }) {
                         </li>
                       ))}
                     </ul>
+                  ) : (
+                    // Products added in the dashboard: a quiet spec sheet from their measurements.
+                    <dl className="divide-y divide-line/70">
+                      {specs.map(([label, value]) => (
+                        <div key={label} className="flex justify-between gap-6 py-2.5 first:pt-0">
+                          <dt className="text-stone">{label}</dt>
+                          <dd className="text-right">{value}</dd>
+                        </div>
+                      ))}
+                      <div className="py-2.5 text-stone">{dict.productSpecs.madeIn}</div>
+                    </dl>
                   ),
                 },
                 ...(preOrder

@@ -222,6 +222,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 
 ### Product page
 - **Sections:** Details · Delivery and payment · Care
+- **Details list (when a product has no written list):** Width · Height · Depth ({n} cm) · Designed and made in Dhaka
 
 ### Our story
 - **Heading:** Our story
