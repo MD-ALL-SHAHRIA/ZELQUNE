@@ -178,6 +178,7 @@ export function ListingPage({
                 lang={lang}
                 dict={dict}
                 finishes={p.finishes}
+                hoverMedia={p.hoverMedia}
                 headingLevel="h2"
                 // The first row (two-up on phones) is the page's largest paint: fetch it first.
                 priority={i < 2}
@@ -185,7 +186,8 @@ export function ListingPage({
             ),
           }))}
         />
-        {products.length ? (
+        {/* Only while some piece still stands in with a sample photo. */}
+        {products.some((p) => !p.primaryMedia) ? (
           <p className="mt-16 text-[0.75rem] tracking-wide text-stone">{dict.landing.sampleNote}</p>
         ) : null}
       </Container>
