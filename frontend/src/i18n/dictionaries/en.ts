@@ -921,6 +921,13 @@ export const en = {
     sampleNote: 'Sample photo. Real product photos are coming soon.',
   },
   productSections: { details: 'Details', delivery: 'Delivery and payment', care: 'Care' },
+  productSpecs: {
+    width: 'Width',
+    height: 'Height',
+    depth: 'Depth',
+    cm: '{n} cm',
+    madeIn: 'Designed and made in Dhaka',
+  },
   story: {
     title: 'Our story',
     text: 'Zelqune began in a small Dhaka workshop with one idea: wood and soft light make a home feel warm. Every panel, shelf and lamp is designed here, cut and finished by hand by local craftspeople, and checked before it reaches your door.',

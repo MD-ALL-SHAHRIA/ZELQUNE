@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { type Locale } from '@/i18n/config';
 import { type Dictionary } from '@/i18n/dictionaries/en';
 import { fill, formatNumber } from '@/i18n/format';
-import { type ProductSummary } from '@/shared/api/types';
+import { type ProductDetail, type ProductSummary } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
 import { href } from '@/shared/lib/site';
 import { finishColor } from './finishes';
@@ -24,6 +24,7 @@ export function ProductCard({
   lang,
   dict,
   finishes = [],
+  hoverMedia = null,
   priority = false,
   sizes = DEFAULT_SIZES,
   headingLevel = 'h3',
@@ -33,6 +34,8 @@ export function ProductCard({
   dict: Dictionary;
   /** Finish option values (e.g. WALNUT, NATURAL); swatches are shown when known. */
   finishes?: string[];
+  /** The second catalog photo, faded in on hover (listings pass it; rails may not). */
+  hoverMedia?: ProductDetail['media'][number] | null;
   priority?: boolean;
   sizes?: string;
   /** h2 where the cards sit directly under the page h1 (listings), else h3. */
@@ -41,13 +44,11 @@ export function ProductCard({
   const Title = headingLevel;
   const name = productName(product, lang, dict);
   const [first, second] = productImages(
-    product.primaryMedia ? [product.primaryMedia] : [],
+    [product.primaryMedia, hoverMedia].filter((m) => m != null),
     name,
     lang,
     product.slug,
   );
-  // Catalog photos are product shots: shown whole on the neutral field. Samples fill the frame.
-  const fit = first && !first.sample ? 'object-contain p-[8%]' : 'object-cover';
   return (
     <Link
       href={href(lang, `/products/${product.slug}`)}
@@ -61,9 +62,9 @@ export function ProductCard({
             fill
             preload={priority}
             sizes={sizes}
+            // Catalog photos are composed 4:5 for this frame, so they fill it edge to edge.
             className={cn(
-              fit,
-              'transition duration-[1.2s] ease-out-soft group-hover:scale-[1.045]',
+              'object-cover transition duration-[1.2s] ease-out-soft group-hover:scale-[1.045]',
               second && 'group-hover:opacity-0',
             )}
           />
@@ -74,10 +75,7 @@ export function ProductCard({
             alt=""
             fill
             sizes={sizes}
-            className={cn(
-              second.sample ? 'object-cover' : 'object-contain p-[8%]',
-              'opacity-0 transition-opacity duration-700 ease-out-soft group-hover:opacity-100',
-            )}
+            className="object-cover opacity-0 transition-opacity duration-700 ease-out-soft group-hover:opacity-100"
           />
         ) : null}
         <div className="absolute left-2 top-2 right-2 @[15rem]:left-3 @[15rem]:top-3 @[15rem]:right-3">
