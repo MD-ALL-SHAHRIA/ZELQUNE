@@ -65,7 +65,9 @@ export default async function Home({ params }: { params: PageParams }) {
   ).filter((c) => c.count > 0);
   const featured = products.find((p) => p.slug === FEATURED_SLUG) ?? products[0];
   // Its full record gives the spread a real detail photo and the owner's description.
-  const featuredDetail = featured ? await getProduct(featured.slug, segment).catch(() => null) : null;
+  const featuredDetail = featured
+    ? await getProduct(featured.slug, segment).catch(() => null)
+    : null;
   return (
     <>
       <Hero
