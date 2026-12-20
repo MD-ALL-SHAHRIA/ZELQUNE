@@ -145,8 +145,8 @@ export const SITE_TEXTS: SiteText[] = [
     key: 'faq.items.0.a',
     group: 'FAQ',
     label: 'Is the light safe?',
-    en: "Yes. It runs on 5V USB, like a phone charger. There's no 220V wiring inside the wood.",
-    bn: 'হ্যাঁ। আলো চলে ৫ ভোল্ট USB-তে, মোবাইল চার্জারের মতো। কাঠের ভেতরে ২২০ ভোল্টের কোনো তার নেই।',
+    en: 'Yes. Every light is put together and checked in our workshop before it leaves. Use it indoors and keep it away from water.',
+    bn: 'হ্যাঁ। প্রতিটি আলো পাঠানোর আগে আমাদের ওয়ার্কশপে জোড়া লাগিয়ে পরীক্ষা করা হয়। ঘরের ভেতরে ব্যবহার করুন এবং পানি থেকে দূরে রাখুন।',
     long: false,
   },
   {

@@ -51,8 +51,8 @@ export const DEFAULT_HOME: HomeContent = {
     },
     {
       icon: 'lightbulb',
-      title: { en: 'Safe 5V light', bn: 'নিরাপদ ৫V আলো' },
-      text: { en: 'No 220V inside the wood', bn: 'কাঠের ভেতরে ২২০V নেই' },
+      title: { en: 'Warm light', bn: 'উষ্ণ আলো' },
+      text: { en: 'A soft glow for every room', bn: 'প্রতিটি ঘরে নরম আলো' },
     },
     {
       icon: 'coins',

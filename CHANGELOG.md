@@ -7,6 +7,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 ## [Unreleased]
 
 ### Changed
+- No voltage anywhere on the site: "Safe 5V light / No 220V inside the wood" (promise ribbon, benefits, product values) is now "Warm light", the light-safety FAQ answer no longer mentions volts or USB, and product specs read "Light: warm white…" (English and Bangla, dashboard defaults, copy docs, demo seed).
 - Faster pages: every photo (uploads and samples) is now resized by Next's image optimizer to the width each screen needs, as AVIF or WebP, and cached for 30 days (a volume in production). Uploaded product photos used to be sent at full size. Home page photos: 525 → 221 KB on phones, 983 → 408 KB on desktop; product page 127 → 49 KB.
 - The design and construction films download once instead of twice (the player no longer buffers its own copy while the full film loads): 17 MB instead of 35 MB on desktop.
 - Browsers keep photos, films and fonts for a week (they were re-checked on every visit).

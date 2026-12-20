@@ -21,7 +21,7 @@
 - **Button:** Pre-order now
 - **Three benefits:**
   - **Handcrafted:** every panel is made with care after you order.
-  - **Safe light:** 5V USB lighting. No 220V wiring inside the wood.
+  - **Warm light:** a soft, warm glow that turns wood into a lamp.
   - **Small advance:** just ৳300 upfront, the rest when it arrives.
 - **Bulk banner:** Need several for an office, café, restaurant or corporate gift? [Request a bulk quote]
 
@@ -31,7 +31,7 @@
 - **What you get:**
   - Size: 32 × 64 cm
   - Wood: walnut-tone veneer with a cream frame
-  - Light: 5V USB, warm white
+  - Light: warm white
   - Glass tubes: 6
   - Wall-mounting kit (screws and hooks)
 - **Variants:** Walnut (dark) · Natural (light)
@@ -100,7 +100,7 @@
 - **Quote statuses:** New (being priced) · Quoted (valid until {validUntil}) · Accepted · Declined · Expired
 
 ## FAQ
-- **Is the light safe?** Yes. It runs on 5V USB, like a phone charger. There's no 220V wiring inside the wood.
+- **Is the light safe?** Yes. Every light is put together and checked in our workshop before it leaves. Use it indoors and keep it away from water.
 - **How do I hang it?** Screws and hooks are included. Drill two holes and hang it. You'll need a USB port or charger nearby.
 - **What goes in the glass tubes?** Fresh flowers with water (change it every 2–3 days), or dried flowers and pampas grass.
 - **How do I care for it?** Wipe with a soft, dry cloth. Wipe off any water on the wood right away.
@@ -200,7 +200,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Day and night eyebrow:** One piece, two moods
 - **Day and night heading:** A vase by day. A soft lamp by night.
 - **Day:** Day · Fresh or dried flowers in glass tubes, framed in walnut.
-- **Night:** Night · Switch on the warm 5V glow and the flowers become a lamp.
+- **Night:** Night · Switch on the warm glow and the flowers become a lamp.
 - **Craft eyebrow:** The making
 - **Craft heading:** Made slowly, by hand
 - **Craft text:** Each panel is cut, sanded and finished by hand after you order. No two pieces of grain are the same.
@@ -214,7 +214,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Room names:** Living room · Bedroom · Café · Office
 - **Values:**
   - **Handcrafted:** Made after you order
-  - **Safe 5V light:** No 220V inside the wood
+  - **Warm light:** A soft glow for every room
   - **Cash on delivery:** Or a ৳300 bKash advance
   - **Across Bangladesh:** Delivered to all 64 districts
 - **Business eyebrow:** For business
@@ -243,17 +243,17 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
   - Wall-mounting kit (screws and hooks)
 - **Half-Moon Planter Light:** A slatted half-moon, a walnut planter column and a warm LED ring: a living wall light.
   - Size: 70 × 90 cm
-  - Light: 5V USB, warm white LED ring
+  - Light: warm white LED ring
   - Three planter cups for real or faux plants
   - Wall-mounting kit (screws and hooks)
 - **Fluted Niche Panel:** Fluted walnut with warm LED lines, a lit niche for a sculpture and two floating shelves.
   - Size: 90 × 180 cm
-  - Light: low-voltage warm white LED lines
+  - Light: warm white LED lines
   - Lit niche and two floating shelves
   - Installation by our team (inside Dhaka)
 - **Capsule Vase Light:** A capsule frame with a soft LED halo and a glass vase for fresh stems.
   - Size: 35 × 70 cm
-  - Light: 5V USB, warm white halo
+  - Light: warm white halo
   - Removable glass vase
   - Wall-mounting kit (screws and hooks)
 
@@ -392,14 +392,14 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Category lines:**
   - **Wall panels:** Sculpted wood and warm light for a feature wall.
   - **Shelves:** Floating shelves in bold, handcrafted shapes.
-  - **Lighting:** Soft, low-voltage light that turns wood into a lamp.
+  - **Lighting:** Soft, warm light that turns wood into a lamp.
 
 ### Premium build (for owner review)
 - **Scroll cue:** Scroll
 - **Shop the room:** Shop the room · One room, lit by Zelqune · Tap a marker to see each piece in this room. · View piece
 - **Materials:** Materials · Honest materials, finished by hand
   - **Solid wood:** Cut, sanded and oiled by hand in our workshop. Mahogany and engineered wood.
-  - **Warm 5V light:** Low-voltage LEDs powered by USB, safe to touch.
+  - **Warm light:** Soft warm-white LEDs that make the wood glow.
   - **Glass and detail:** Clear glass and small metal details. Brass-finish fittings.
 - **Trust:** Why Zelqune · Buy with confidence
   - **Cash on delivery:** Pay in cash when it arrives, or send a ৳300 bKash or Nagad advance and pay the rest on delivery.

@@ -56,7 +56,7 @@ export const en = {
     cta: 'Pre-order now',
     benefits: [
       { title: 'Handcrafted', text: 'every panel is made with care after you order.' },
-      { title: 'Safe light', text: '5V USB lighting. No 220V wiring inside the wood.' },
+      { title: 'Warm light', text: 'a soft, warm glow that turns wood into a lamp.' },
       { title: 'Small advance', text: 'just ৳300 upfront, the rest when it arrives.' },
     ],
     bulkBanner: 'Need several for an office, café, restaurant or corporate gift?',
@@ -70,7 +70,7 @@ export const en = {
       whatYouGet: [
         'Size: 32 × 64 cm',
         'Wood: walnut-tone veneer with a cream frame',
-        'Light: 5V USB, warm white',
+        'Light: warm white',
         'Glass tubes: 6',
         'Wall-mounting kit (screws and hooks)',
       ],
@@ -103,7 +103,7 @@ export const en = {
         'A slatted half-moon, a walnut planter column and a warm LED ring: a living wall light.',
       whatYouGet: [
         'Size: 70 × 90 cm',
-        'Light: 5V USB, warm white LED ring',
+        'Light: warm white LED ring',
         'Three planter cups for real or faux plants',
         'Wall-mounting kit (screws and hooks)',
       ],
@@ -114,7 +114,7 @@ export const en = {
         'Fluted walnut with warm LED lines, a lit niche for a sculpture and two floating shelves.',
       whatYouGet: [
         'Size: 90 × 180 cm',
-        'Light: low-voltage warm white LED lines',
+        'Light: warm white LED lines',
         'Lit niche and two floating shelves',
         'Installation by our team (inside Dhaka)',
       ],
@@ -124,7 +124,7 @@ export const en = {
       short: 'A capsule frame with a soft LED halo and a glass vase for fresh stems.',
       whatYouGet: [
         'Size: 35 × 70 cm',
-        'Light: 5V USB, warm white halo',
+        'Light: warm white halo',
         'Removable glass vase',
         'Wall-mounting kit (screws and hooks)',
       ],
@@ -350,7 +350,7 @@ export const en = {
     items: [
       {
         q: 'Is the light safe?',
-        a: "Yes. It runs on 5V USB, like a phone charger. There's no 220V wiring inside the wood.",
+        a: 'Yes. Every light is put together and checked in our workshop before it leaves. Use it indoors and keep it away from water.',
       },
       {
         q: 'How do I hang it?',
@@ -891,7 +891,7 @@ export const en = {
     dayNightEyebrow: 'One piece, two moods',
     dayNightHeading: 'A vase by day. A soft lamp by night.',
     day: { label: 'Day', text: 'Fresh or dried flowers in glass tubes, framed in walnut.' },
-    night: { label: 'Night', text: 'Switch on the warm 5V glow and the flowers become a lamp.' },
+    night: { label: 'Night', text: 'Switch on the warm glow and the flowers become a lamp.' },
     craftEyebrow: 'The making',
     craftHeading: 'Made slowly, by hand',
     craftText:
@@ -913,7 +913,7 @@ export const en = {
     rooms: { living: 'Living room', bedroom: 'Bedroom', cafe: 'Café', office: 'Office' },
     values: [
       { title: 'Handcrafted', text: 'Made after you order' },
-      { title: 'Safe 5V light', text: 'No 220V inside the wood' },
+      { title: 'Warm light', text: 'A soft glow for every room' },
       { title: 'Cash on delivery', text: 'Or a ৳300 bKash advance' },
       { title: 'Across Bangladesh', text: 'Delivered to all 64 districts' },
     ],
@@ -1095,7 +1095,7 @@ export const en = {
     categoryLines: {
       'wall-panels': 'Sculpted wood and warm light for a feature wall.',
       shelves: 'Floating shelves in bold, handcrafted shapes.',
-      lighting: 'Soft, low-voltage light that turns wood into a lamp.',
+      lighting: 'Soft, warm light that turns wood into a lamp.',
     } as Record<string, string | undefined>,
   },
   services: {
@@ -1211,7 +1211,7 @@ export const en = {
           title: 'Solid wood',
           text: 'Cut, sanded and oiled by hand in our workshop. Mahogany and engineered wood.',
         },
-        { title: 'Warm 5V light', text: 'Low-voltage LEDs powered by USB, safe to touch.' },
+        { title: 'Warm light', text: 'Soft warm-white LEDs that make the wood glow.' },
         {
           title: 'Glass and detail',
           text: 'Clear glass and small metal details. Brass-finish fittings.',
