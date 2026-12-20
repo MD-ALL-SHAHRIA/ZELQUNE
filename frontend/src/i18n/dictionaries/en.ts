@@ -749,7 +749,7 @@ export const en = {
           heading: 'Your choices',
           items: [
             'You can ask us to show you the personal information we hold about you, to correct it, or to delete it. Some order records must be kept for accounting and tax; in that case we remove everything else.',
-            'To ask, use the privacy request form below, or message us on WhatsApp from the phone number you used. Before we show or change anything, we call that number to confirm it is you. We aim to reply within [[response time]].',
+            'To ask, use the privacy request form below, or message us on WhatsApp from the phone number you used. Before we show or change anything, we call that number to confirm it is you. We aim to reply within 7 days.',
             'You can change your cookie choice at any time with Cookie settings in the footer.',
           ],
         },
