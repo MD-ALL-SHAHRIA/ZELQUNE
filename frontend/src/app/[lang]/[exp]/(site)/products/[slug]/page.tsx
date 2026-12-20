@@ -58,6 +58,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
+/** Collections whose pieces hang on a wall (they get "See it on your wall"). */
+const WALL_CATEGORIES = new Set(['wall-panels', 'shelves']);
+
 export default async function ProductPage({ params }: { params: Params }) {
   const { lang, segment, dict, product, copy, name, description } = await load(params);
   const category = product.categories[0];
@@ -97,7 +100,10 @@ export default async function ProductPage({ params }: { params: Params }) {
         }),
     )
   ).filter((x): x is PairItem => x !== null);
-  const visualizer = hero ? (
+  // "See it on your wall" lays the photo on a wall: only for pieces that hang on one. Lamps and
+  // planters stand on a table or the floor, where a flat photo would mislead.
+  const hangs = product.categories.some((c) => WALL_CATEGORIES.has(c.slug));
+  const visualizer = hero && hangs ? (
     <VisualizerButton
       key="visualizer"
       label={dict.premium.visualizer.open}

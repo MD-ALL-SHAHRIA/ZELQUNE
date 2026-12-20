@@ -430,7 +430,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Size:** Size · {w} × {h} cm
 - **Delivery card:** Delivery across Bangladesh
 - **Arrival line:** Order today, delivered by {date}
-- **Cross-sell:** Complete the wall · Pieces that sit well beside this one · Add · Added
+- **Cross-sell:** Goes well with · Pieces that sit well beside this one · Add · Added
 
 ## Cookies and consent
 

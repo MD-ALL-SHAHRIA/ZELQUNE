@@ -164,7 +164,7 @@ export const en = {
     size: '{w} × {h} cm',
     deliveryHeading: 'Delivery across Bangladesh',
     arrival: 'Order today, delivered by {date}',
-    completeTheWall: 'Complete the wall',
+    completeTheWall: 'Goes well with',
     completeNote: 'Pieces that sit well beside this one',
     add: 'Add',
     addedShort: 'Added',

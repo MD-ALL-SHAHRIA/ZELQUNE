@@ -155,7 +155,7 @@ export const bn: Dictionary = {
     size: '{w} × {h} সেমি',
     deliveryHeading: 'সারা বাংলাদেশে ডেলিভারি',
     arrival: 'আজ অর্ডার করলে পৌঁছানোর শেষ তারিখ: {date}',
-    completeTheWall: 'দেয়ালটি সম্পূর্ণ করুন',
+    completeTheWall: 'এর সাথে মানানসই',
     completeNote: 'এর পাশে মানানসই আরও কিছু',
     add: 'যোগ করুন',
     addedShort: 'যোগ হয়েছে',
