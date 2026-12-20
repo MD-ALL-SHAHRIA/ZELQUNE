@@ -103,24 +103,26 @@ export default async function ProductPage({ params }: { params: Params }) {
   // "See it on your wall" lays the photo on a wall: only for pieces that hang on one. Lamps and
   // planters stand on a table or the floor, where a flat photo would mislead.
   const hangs = product.categories.some((c) => WALL_CATEGORIES.has(c.slug));
-  const visualizer = hero && hangs ? (
-    <VisualizerButton
-      key="visualizer"
-      label={dict.premium.visualizer.open}
-      slug={product.slug}
-      piece={{
-        src: hero.src,
-        alt: name,
-        sample: hero.sample,
-        aspect: dims?.widthMm && dims.heightMm ? pieceAspect(dims) : null,
-      }}
-      copy={{
-        text: dict.premium.visualizer,
-        close: dict.ui.close,
-        sampleNote: dict.landing.sampleNote,
-      }}
-    />
-  ) : null;
+  const isPlanter = product.categories.some((c) => c.slug === 'planters');
+  const visualizer =
+    hero && hangs ? (
+      <VisualizerButton
+        key="visualizer"
+        label={dict.premium.visualizer.open}
+        slug={product.slug}
+        piece={{
+          src: hero.src,
+          alt: name,
+          sample: hero.sample,
+          aspect: dims?.widthMm && dims.heightMm ? pieceAspect(dims) : null,
+        }}
+        copy={{
+          text: dict.premium.visualizer,
+          close: dict.ui.close,
+          sampleNote: dict.landing.sampleNote,
+        }}
+      />
+    ) : null;
   return (
     <>
       <script
@@ -301,7 +303,8 @@ export default async function ProductPage({ params }: { params: Params }) {
                 {
                   id: 'care',
                   title: dict.productSections.care,
-                  body: [faq[3]?.a, faq[2]?.a].filter(Boolean).join(' '),
+                  // General care for every piece; the planting tip only on planters.
+                  body: [faq[3]?.a, isPlanter ? faq[2]?.a : null].filter(Boolean).join(' '),
                 },
               ]}
             />
