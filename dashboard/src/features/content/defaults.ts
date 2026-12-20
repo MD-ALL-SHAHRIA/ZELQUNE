@@ -19,13 +19,13 @@ export const DEFAULT_HOME: HomeContent = {
       bn: 'ভাস্কর্যধর্মী দেয়াল সজ্জা · অর্ডারে বানানো',
     },
     heading: {
-      en: 'Handcrafted wood and gentle light, for walls that tell a',
-      bn: 'হাতে গড়া কাঠ আর নরম আলো, দেয়ালে বলুক এক',
+      en: 'Sculptural pieces and gentle light, for rooms that tell a',
+      bn: 'ভাস্কর্যধর্মী জিনিস আর নরম আলো, ঘরে বলুক এক',
     },
     accent: { en: 'quiet story.', bn: 'নিঃশব্দ গল্প।' },
     subline: {
-      en: 'Sculptural wall pieces, made to order in Dhaka.',
-      bn: 'ভাস্কর্যধর্মী দেয়াল সজ্জা, ঢাকায় অর্ডারে বানানো।',
+      en: 'Lamps, planters and wall pieces, made to order in Dhaka.',
+      bn: 'ল্যাম্প, প্ল্যান্টার আর দেয়াল সজ্জা, ঢাকায় অর্ডারে বানানো।',
     },
     scenes: [
       {
@@ -46,8 +46,8 @@ export const DEFAULT_HOME: HomeContent = {
   trust: [
     {
       icon: 'hammer',
-      title: { en: 'Handcrafted', bn: 'হাতে বানানো' },
-      text: { en: 'Made after you order', bn: 'অর্ডারের পর বানানো' },
+      title: { en: 'Made to order', bn: 'অর্ডারে বানানো' },
+      text: { en: 'Made for you after you order', bn: 'অর্ডারের পর আপনার জন্য বানানো' },
     },
     {
       icon: 'lightbulb',
