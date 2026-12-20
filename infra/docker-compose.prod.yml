@@ -8,12 +8,21 @@ x-logging: &logging # Rotate container logs so they can't fill the disk (5 x 20 
   driver: json-file
   options: { max-size: 20m, max-file: '5' }
 
+# Memory (docs/deploy.md, "Memory on a 4 GB server"): every container has a hard cap, so a leak or
+# spike stops at its own limit and the kernel kills that container only; `restart` brings it back.
+# Node's heap is capped below the container limit so V8 collects garbage before the kernel steps in.
+# App containers get no swap (fail fast and restart); oom_score_adj makes the kernel pick a
+# stateless app before Postgres, RabbitMQ, Redis or Caddy if the whole server ever runs out.
+# Sizes are env overrides (MEM_*) so an 8 GB server can raise them without editing this file.
 x-app: &app
   image: zelqune-backend:${RELEASE:-latest}
   pull_policy: never
   restart: unless-stopped
   logging: *logging
   networks: [backend]
+  mem_limit: ${MEM_SERVICE:-192m}
+  memswap_limit: ${MEM_SERVICE:-192m}
+  oom_score_adj: 300
   healthcheck:
     test:
       [
@@ -29,6 +38,7 @@ x-app: &app
 
 x-service-env: &service-env
   NODE_ENV: production
+  NODE_OPTIONS: --max-old-space-size=${HEAP_SERVICE_MB:-128}
   LOG_LEVEL: ${LOG_LEVEL:-info}
   TCP_HOST: 0.0.0.0
   RABBITMQ_URL: amqp://${RABBITMQ_USER:?}:${RABBITMQ_PASSWORD:?}@rabbitmq:5672
@@ -45,6 +55,14 @@ services:
     image: caddy:2.10-alpine
     restart: unless-stopped
     logging: *logging
+    mem_limit: ${MEM_CADDY:-128m}
+    oom_score_adj: -500
+    healthcheck:
+      # Caddy's admin API answers on localhost inside the container only.
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:2019/config/']
+      interval: 30s
+      timeout: 5s
+      retries: 3
     ports: ['80:80', '443:443', '443:443/udp']
     environment:
       DOMAIN: ${DOMAIN:?}
@@ -72,7 +90,13 @@ services:
     image: zelqune-frontend:${RELEASE:-latest}
     restart: unless-stopped
     logging: *logging
+    # Photo resizing (sharp/libvips) uses native memory outside the Node heap (measured: about
+    # 100 MB to WebP, 560 MB when AVIF was on), so the limit leaves room above the heap cap.
+    mem_limit: ${MEM_FRONTEND:-768m}
+    memswap_limit: ${MEM_FRONTEND:-768m}
+    oom_score_adj: 300
     environment:
+      NODE_OPTIONS: --max-old-space-size=${HEAP_FRONTEND_MB:-384}
       # Server-side rendering calls the gateway on the private network.
       API_URL: http://gateway:3000
       PRICE_EXPERIMENT: ${PRICE_EXPERIMENT:-}
@@ -107,12 +131,46 @@ services:
     image: zelqune-dashboard:${RELEASE:-latest}
     restart: unless-stopped
     logging: *logging
+    mem_limit: ${MEM_DASHBOARD:-192m}
+    memswap_limit: ${MEM_DASHBOARD:-192m}
+    oom_score_adj: 300
+    environment:
+      NODE_OPTIONS: --max-old-space-size=${HEAP_DASHBOARD_MB:-128}
     networks: [edge]
+    healthcheck:
+      # Any answer below 500 (the login redirect included) means the server is up.
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3200/',{redirect:'manual'}).then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
 
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
     logging: *logging
+    # Sized for 4 GB: 8 services x a pool of up to 10 = 80 connections at most.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=${PG_SHARED_BUFFERS:-128MB}
+      - -c
+      - effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-1GB}
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - max_connections=100
+    shm_size: 256m
+    mem_limit: ${MEM_POSTGRES:-640m}
+    oom_score_adj: -800
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
@@ -133,11 +191,15 @@ services:
     image: rabbitmq:4-alpine
     restart: unless-stopped
     logging: *logging
+    mem_limit: ${MEM_RABBITMQ:-384m}
+    oom_score_adj: -500
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?}
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
+      # Memory alarm at 256 MiB (below the container limit) instead of 40 % of the whole server.
+      - ./rabbitmq/10-memory.conf:/etc/rabbitmq/conf.d/10-memory.conf:ro
     networks: [backend]
     healthcheck:
       test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
@@ -149,7 +211,22 @@ services:
     image: redis:7-alpine
     restart: unless-stopped
     logging: *logging
-    command: ['redis-server', '--appendonly', 'yes', '--requirepass', '${REDIS_PASSWORD:?}']
+    # Redis only holds rate-limit counters and short public-cache entries, all with a TTL, so
+    # evicting the oldest of those when full is safe.
+    command:
+      [
+        'redis-server',
+        '--appendonly',
+        'yes',
+        '--requirepass',
+        '${REDIS_PASSWORD:?}',
+        '--maxmemory',
+        '48mb',
+        '--maxmemory-policy',
+        'volatile-lru',
+      ]
+    mem_limit: ${MEM_REDIS:-96m}
+    oom_score_adj: -500
     volumes:
       - redis-data:/data
     networks: [backend]
@@ -163,6 +240,8 @@ services:
 
   gateway:
     <<: *app
+    mem_limit: ${MEM_GATEWAY:-256m}
+    memswap_limit: ${MEM_GATEWAY:-256m}
     build:
       context: ..
       dockerfile: infra/docker/backend.Dockerfile
@@ -170,6 +249,7 @@ services:
     environment:
       APP: gateway
       NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=${HEAP_GATEWAY_MB:-160}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       HTTP_PORT: 3000
       REDIS_URL: redis://:${REDIS_PASSWORD:?}@redis:6379
