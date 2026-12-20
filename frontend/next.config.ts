@@ -98,9 +98,12 @@ export default function config(phase: string): NextConfig {
     },
     transpilePackages: ['@zelqune/api-client', '@zelqune/ui-tokens'],
     // Next's optimizer resizes every photo (uploads, samples) to the width each screen needs,
-    // as AVIF or WebP, and caches the result (.next/cache/images, a volume in production).
+    // as WebP, and caches the result (.next/cache/images, a volume in production).
     images: {
-      formats: ['image/avif', 'image/webp'],
+      // WebP only: Cloudflare's free plan keys its cache by URL, not by the Accept header, so an
+      // AVIF answer could be served to a browser that cannot show it; WebP works everywhere. It is
+      // also several times cheaper to encode than AVIF on a 2-vCPU server.
+      formats: ['image/webp'],
       qualities: [60, 75, 80],
       // Upload URLs never change content (a new photo gets a new key), so cache for 30 days.
       minimumCacheTTL: 60 * 60 * 24 * 30,
