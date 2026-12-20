@@ -58,9 +58,11 @@ DOCKER_DEFAULT_PLATFORM=linux/amd64 docker compose -f infra/docker-compose.prod.
 docker save zelqune-backend:$RELEASE zelqune-frontend:$RELEASE zelqune-dashboard:$RELEASE \
   | gzip | ssh deploy@SERVER 'gunzip | docker load'
 ```
-Then on the server:
+Then on the server (the first time, create the backup and monitoring folders before starting, or
+Docker creates `infra/backups` as root when Postgres mounts it and the nightly backup cannot write):
 ```sh
 cd /srv/zelqune && git pull
+mkdir -p infra/backups infra/monitoring
 export RELEASE=<the same commit>
 docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.production up -d --no-build
 docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.production ps   # all healthy
