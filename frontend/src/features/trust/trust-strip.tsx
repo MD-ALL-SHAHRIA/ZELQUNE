@@ -41,7 +41,7 @@ function ArchMark() {
 
 /**
  * The promise ribbon under the hero: a brass band (the logo's gold) where the four promises
- * (handcrafted, safe 5V light, the advance, delivery across Bangladesh) drift by in large
+ * (handcrafted, warm light, the advance, delivery across Bangladesh) drift by in large
  * espresso serif, each with the owner's icon, between small arches with a lamp in them. It
  * answers the visitor (RibbonMotion): scrolling pushes it and it leans with its speed, it can be
  * grabbed and thrown, and under the pointer it eases to a stop while the promise there stays
