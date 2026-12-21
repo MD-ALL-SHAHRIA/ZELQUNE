@@ -149,29 +149,44 @@ export const createCategoryInputSchema = z.object({
 });
 export type CreateCategoryInput = z.input<typeof createCategoryInputSchema>;
 
-const productFieldsSchema = z.object({
+/**
+ * Product fields without defaults. Updates use these as they are (partial): a field that is not
+ * sent stays as it is. Defaults belong only to create; inside `.partial()` they would fill every
+ * missing field and wipe it (categories, descriptions, SEO) on each partial save.
+ */
+const productChangesSchema = z.object({
   slug: slugSchema,
   nameBn: textBn,
   nameEn: textBn,
-  descriptionBn: longText.nullable().default(null),
-  descriptionEn: longText.nullable().default(null),
+  descriptionBn: longText.nullable(),
+  descriptionEn: longText.nullable(),
   saleMode: saleModeSchema,
-  leadTimeDays: z.number().int().nonnegative().max(365).nullable().default(null),
+  leadTimeDays: z.number().int().nonnegative().max(365).nullable(),
   /** Shortest making time when it is a range; must not be above `leadTimeDays`. */
-  leadTimeMinDays: z.number().int().nonnegative().max(365).nullable().default(null),
-  seoTitleBn: z.string().max(70).nullable().default(null),
-  seoTitleEn: z.string().max(70).nullable().default(null),
-  seoDescriptionBn: z.string().max(160).nullable().default(null),
-  seoDescriptionEn: z.string().max(160).nullable().default(null),
-  categoryIds: z.array(z.uuid()).default([]),
+  leadTimeMinDays: z.number().int().nonnegative().max(365).nullable(),
+  seoTitleBn: z.string().max(70).nullable(),
+  seoTitleEn: z.string().max(70).nullable(),
+  seoDescriptionBn: z.string().max(160).nullable(),
+  seoDescriptionEn: z.string().max(160).nullable(),
+  categoryIds: z.array(z.uuid()),
 });
 
-export const createProductInputSchema = productFieldsSchema;
+export const createProductInputSchema = productChangesSchema.extend({
+  descriptionBn: productChangesSchema.shape.descriptionBn.default(null),
+  descriptionEn: productChangesSchema.shape.descriptionEn.default(null),
+  leadTimeDays: productChangesSchema.shape.leadTimeDays.default(null),
+  leadTimeMinDays: productChangesSchema.shape.leadTimeMinDays.default(null),
+  seoTitleBn: productChangesSchema.shape.seoTitleBn.default(null),
+  seoTitleEn: productChangesSchema.shape.seoTitleEn.default(null),
+  seoDescriptionBn: productChangesSchema.shape.seoDescriptionBn.default(null),
+  seoDescriptionEn: productChangesSchema.shape.seoDescriptionEn.default(null),
+  categoryIds: productChangesSchema.shape.categoryIds.default([]),
+});
 export type CreateProductInput = z.input<typeof createProductInputSchema>;
 
 export const updateProductInputSchema = z.object({
   productId: z.uuid(),
-  changes: productFieldsSchema.partial().refine((c) => Object.keys(c).length > 0, 'No changes'),
+  changes: productChangesSchema.partial().refine((c) => Object.keys(c).length > 0, 'No changes'),
 });
 export type UpdateProductInput = z.input<typeof updateProductInputSchema>;
 

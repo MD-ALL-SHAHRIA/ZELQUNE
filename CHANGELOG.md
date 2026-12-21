@@ -6,6 +6,9 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ## [Unreleased]
 
+### Fixed
+- Saving part of a product (the dashboard's product form, or any partial update) no longer wipes the fields it did not send: categories, descriptions, SEO texts and making time were reset by the update schema's defaults. Found in production after a making-time update; the data was restored from the catalog source.
+
 ### Changed
 - Home collections are back to the three-arch design (three across, the middle one lower; a swipe row on phones): the owner's three from the dashboard, else the catalog's first three, each with a photo of one of its own pieces.
 - The site opens in night mode (Dark Walnut) by default; day mode is one tap away and remembered.
