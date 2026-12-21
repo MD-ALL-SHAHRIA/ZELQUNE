@@ -90,6 +90,8 @@ export const productSummarySchema = z.object({
   nameEn: z.string(),
   saleMode: saleModeSchema,
   leadTimeDays: z.number().int().nonnegative().nullable(),
+  /** Shortest making time when it is a range ("3–5 days"); null = `leadTimeDays` alone. */
+  leadTimeMinDays: z.number().int().nonnegative().nullable(),
   /** Lowest resolved price across active variants. */
   fromPrice: resolvedPriceSchema.nullable(),
   primaryMedia: mediaSchema.nullable(),
@@ -155,6 +157,8 @@ const productFieldsSchema = z.object({
   descriptionEn: longText.nullable().default(null),
   saleMode: saleModeSchema,
   leadTimeDays: z.number().int().nonnegative().max(365).nullable().default(null),
+  /** Shortest making time when it is a range; must not be above `leadTimeDays`. */
+  leadTimeMinDays: z.number().int().nonnegative().max(365).nullable().default(null),
   seoTitleBn: z.string().max(70).nullable().default(null),
   seoTitleEn: z.string().max(70).nullable().default(null),
   seoDescriptionBn: z.string().max(160).nullable().default(null),
@@ -320,6 +324,7 @@ export const adminProductSchema = z.object({
   descriptionEn: z.string().nullable(),
   saleMode: saleModeSchema,
   leadTimeDays: z.number().int().nullable(),
+  leadTimeMinDays: z.number().int().nullable(),
   status: productStatusSchema,
   seoTitleBn: z.string().nullable(),
   seoTitleEn: z.string().nullable(),

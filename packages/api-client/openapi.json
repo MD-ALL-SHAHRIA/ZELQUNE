@@ -6227,6 +6227,12 @@
                   "maximum": 9007199254740991,
                   "nullable": true
                 },
+                "leadTimeMinDays": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "nullable": true
+                },
                 "fromPrice": {
                   "type": "object",
                   "properties": {
@@ -6360,6 +6366,7 @@
                 "nameEn",
                 "saleMode",
                 "leadTimeDays",
+                "leadTimeMinDays",
                 "fromPrice",
                 "primaryMedia"
               ],
@@ -6416,6 +6423,12 @@
             ]
           },
           "leadTimeDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "nullable": true
+          },
+          "leadTimeMinDays": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
@@ -6821,6 +6834,7 @@
           "nameEn",
           "saleMode",
           "leadTimeDays",
+          "leadTimeMinDays",
           "fromPrice",
           "primaryMedia",
           "descriptionBn",
@@ -11116,6 +11130,12 @@
                   "maximum": 9007199254740991,
                   "nullable": true
                 },
+                "leadTimeMinDays": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "nullable": true
+                },
                 "status": {
                   "type": "string",
                   "enum": [
@@ -11170,6 +11190,7 @@
                 "descriptionEn",
                 "saleMode",
                 "leadTimeDays",
+                "leadTimeMinDays",
                 "status",
                 "seoTitleBn",
                 "seoTitleEn",
@@ -11253,6 +11274,13 @@
             "default": null,
             "nullable": true
           },
+          "leadTimeMinDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365,
+            "default": null,
+            "nullable": true
+          },
           "seoTitleBn": {
             "type": "string",
             "maxLength": 70,
@@ -11328,6 +11356,12 @@
             ]
           },
           "leadTimeDays": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "nullable": true
+          },
+          "leadTimeMinDays": {
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
@@ -11602,6 +11636,7 @@
           "descriptionEn",
           "saleMode",
           "leadTimeDays",
+          "leadTimeMinDays",
           "status",
           "seoTitleBn",
           "seoTitleEn",
@@ -11655,6 +11690,13 @@
             ]
           },
           "leadTimeDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365,
+            "default": null,
+            "nullable": true
+          },
+          "leadTimeMinDays": {
             "type": "integer",
             "minimum": 0,
             "maximum": 365,

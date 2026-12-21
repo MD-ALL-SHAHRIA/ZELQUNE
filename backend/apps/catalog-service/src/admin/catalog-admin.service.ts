@@ -110,6 +110,7 @@ export class CatalogAdminService {
 
   async createProduct(raw: CreateProductInput): Promise<{ id: string; slug: string }> {
     const { categoryIds, ...fields } = createProductInputSchema.parse(raw);
+    assertLeadTimeRange(fields.leadTimeMinDays, fields.leadTimeDays);
     return this.prisma.$transaction(async (tx) => {
       const product = await tx.product.create({
         data: {
@@ -140,6 +141,10 @@ export class CatalogAdminService {
         (c) => c.categoryId,
       );
       const { categoryIds, ...fields } = changes;
+      assertLeadTimeRange(
+        fields.leadTimeMinDays !== undefined ? fields.leadTimeMinDays : current.leadTimeMinDays,
+        fields.leadTimeDays !== undefined ? fields.leadTimeDays : current.leadTimeDays,
+      );
       const changed = changedFields(
         { ...current, categoryIds: currentCategoryIds },
         { ...fields, categoryIds },
@@ -527,5 +532,17 @@ export class CatalogAdminService {
     const value = await promise;
     if (!value) throw new AppError(code, code.replace(/_/g, ' ').toLowerCase(), 404);
     return value;
+  }
+}
+
+/** A making-time range ("3–5 days") needs its shortest number at or below the longest. */
+function assertLeadTimeRange(min: number | null | undefined, max: number | null | undefined) {
+  if (min == null) return;
+  if (max == null || min > max) {
+    throw new AppError(
+      'INVALID_LEAD_TIME',
+      'The shortest making time must be set together with, and not above, the longest',
+      422,
+    );
   }
 }

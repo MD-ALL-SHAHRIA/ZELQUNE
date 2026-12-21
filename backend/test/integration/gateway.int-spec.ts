@@ -215,6 +215,7 @@ describe('gateway end-to-end on real infrastructure', () => {
         nameBn: SEED.product.nameBn,
         nameEn: 'Alo-Arch Panel',
         leadTimeDays: null,
+        leadTimeMinDays: null,
         categories: [expect.objectContaining({ slug: 'lighting' })],
       });
       expect(res.body.variants[0]).toMatchObject({

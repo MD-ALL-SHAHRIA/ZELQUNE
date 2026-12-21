@@ -10,6 +10,7 @@ const detail: ProductDetail = {
   nameEn: 'Alo-Arch Panel',
   saleMode: 'PRE_ORDER',
   leadTimeDays: null,
+  leadTimeMinDays: null,
   fromPrice: { amountPaisa: 429000, compareAtPaisa: null, currency: 'BDT', experimentKey: 'b' },
   primaryMedia: null,
   descriptionBn: null,

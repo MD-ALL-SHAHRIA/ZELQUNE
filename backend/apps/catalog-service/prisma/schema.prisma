@@ -92,6 +92,8 @@ model Product {
   descriptionEn    String?       @map("description_en")
   saleMode         SaleMode      @map("sale_mode")
   leadTimeDays     Int?          @map("lead_time_days")
+  /// Shortest making time when it is a range (e.g. 3 of "3–5 days"); null = one number.
+  leadTimeMinDays  Int?          @map("lead_time_min_days")
   status           ProductStatus @default(DRAFT)
   seoTitleBn       String?       @map("seo_title_bn")
   seoTitleEn       String?       @map("seo_title_en")
