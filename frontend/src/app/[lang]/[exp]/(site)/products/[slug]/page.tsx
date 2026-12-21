@@ -202,6 +202,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                   lang={lang}
                   saleMode={product.saleMode}
                   leadTimeDays={product.leadTimeDays}
+                  leadTimeMinDays={product.leadTimeMinDays}
                 />
                 {description ? <Lead className="text-pretty">{description}</Lead> : null}
               </div>
@@ -231,7 +232,13 @@ export default async function ProductPage({ params }: { params: Params }) {
                   estimate: dict.product.estimate,
                   unavailable: dict.product.unavailable,
                   preOrder,
-                  leadTime: saleBadgeText(dict, lang, product.saleMode, product.leadTimeDays),
+                  leadTime: saleBadgeText(
+                    dict,
+                    lang,
+                    product.saleMode,
+                    product.leadTimeDays,
+                    product.leadTimeMinDays,
+                  ),
                 }}
                 afterCta={
                   <div key="after-cta" className="space-y-3">
@@ -287,6 +294,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                             dict={dict}
                             lang={lang}
                             leadTimeDays={product.leadTimeDays}
+                            leadTimeMinDays={product.leadTimeMinDays}
                             bare
                           />
                         ),

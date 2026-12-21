@@ -267,7 +267,7 @@ export const en = {
     nextHeading: 'What happens next',
     steps: [
       'We check your bKash or Nagad advance and confirm your order.',
-      'We make your piece. Pre-orders are made and shipped within 10 days.',
+      'We make your piece. 3D-printed pieces are made in 3–5 days and wall panels in 7 days, then shipped.',
       'The courier delivers it, and you pay the rest in cash on delivery.',
     ],
     track: 'Track order',
@@ -366,7 +366,7 @@ export const en = {
       },
       {
         q: 'How long does delivery take?',
-        a: 'Pre-orders are made and shipped within 10 days. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.',
+        a: '3D-printed pieces are made in 3–5 days and wall panels in 7 days, then shipped. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.',
       },
       {
         q: 'When do I get my advance back?',
@@ -785,7 +785,7 @@ export const en = {
         {
           heading: 'Delivery',
           items: [
-            'Pre-orders are made and shipped within 10 days. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.',
+            '3D-printed pieces are made in 3–5 days and wall panels in 7 days, then shipped. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.',
           ],
         },
         {
@@ -902,7 +902,7 @@ export const en = {
         title: 'Reserve with ৳300',
         text: 'Pay a small advance by bKash or Nagad to confirm your piece.',
       },
-      { title: 'We make yours', text: 'Your piece is made and checked within 10 days.' },
+      { title: 'We make yours', text: 'Your piece is made and checked in 3–7 days.' },
       {
         title: 'Pay the rest on delivery',
         text: 'The courier brings it to your door. Pay the rest in cash.',

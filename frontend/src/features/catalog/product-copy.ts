@@ -17,15 +17,31 @@ export function variantLabel(options: Record<string, unknown>, dict: Dictionary)
 }
 
 /** Making time shown while a product has no lead time in the catalog. */
-export const DEFAULT_LEAD_DAYS = 10;
+export const DEFAULT_LEAD_DAYS = 7;
 
-/** "Made for you" steps: `{days}` becomes the product's lead time (or the default). */
+/**
+ * The making time as shown: one number ("7") or a range ("3–5") when the catalog has a shortest
+ * time below the longest. The longest (or the default) is what delivery dates count from.
+ */
+export function makingDays(
+  leadTimeDays: number | null | undefined,
+  lang: Locale,
+  leadTimeMinDays?: number | null,
+): string {
+  const max = leadTimeDays || DEFAULT_LEAD_DAYS;
+  const min =
+    leadTimeMinDays && leadTimeDays && leadTimeMinDays < leadTimeDays ? leadTimeMinDays : 0;
+  return min ? `${formatNumber(min, lang)}–${formatNumber(max, lang)}` : formatNumber(max, lang);
+}
+
+/** "Made for you" steps: `{days}` becomes the product's making time (or the default). */
 export function timelineSteps(
   steps: readonly { title: string; text: string }[],
   leadTimeDays: number | null | undefined,
   lang: Locale,
+  leadTimeMinDays?: number | null,
 ): { title: string; text: string }[] {
-  const days = formatNumber(leadTimeDays || DEFAULT_LEAD_DAYS, lang);
+  const days = makingDays(leadTimeDays, lang, leadTimeMinDays);
   return steps.map((s) => ({ ...s, text: s.text.replaceAll('{days}', days) }));
 }
 

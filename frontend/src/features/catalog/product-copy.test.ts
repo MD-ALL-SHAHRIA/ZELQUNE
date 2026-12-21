@@ -13,7 +13,17 @@ describe('timelineSteps', () => {
     expect(timelineSteps(bn.premium.timeline, 21, 'bn')[1]?.text).toBe('২১ দিনে আপনার জন্য বানানো');
   });
   it('uses the default making time while the lead time is unknown', () => {
-    expect(timelineSteps(en.premium.timeline, null, 'en')[1]?.text).toBe('Made for you in 10 days');
+    expect(timelineSteps(en.premium.timeline, null, 'en')[1]?.text).toBe('Made for you in 7 days');
+  });
+  it('shows a range when the catalog has a shortest making time', () => {
+    expect(timelineSteps(en.premium.timeline, 5, 'en', 3)[1]?.text).toBe(
+      'Made for you in 3–5 days',
+    );
+    expect(timelineSteps(bn.premium.timeline, 5, 'bn', 3)[1]?.text).toBe(
+      '৩–৫ দিনে আপনার জন্য বানানো',
+    );
+    // A shortest time at or above the longest is ignored.
+    expect(timelineSteps(en.premium.timeline, 7, 'en', 7)[1]?.text).toBe('Made for you in 7 days');
   });
 });
 

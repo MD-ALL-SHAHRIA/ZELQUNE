@@ -86,6 +86,7 @@ export function ProductCard({
             lang={lang}
             saleMode={product.saleMode}
             leadTimeDays={product.leadTimeDays}
+            leadTimeMinDays={product.leadTimeMinDays}
             marked={false}
           />
         </div>

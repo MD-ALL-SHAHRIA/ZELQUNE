@@ -36,8 +36,8 @@
   - Wall-mounting kit (screws and hooks)
 - **Variants:** Walnut (dark) · Natural (light)
 - **Badges:**
-  - Pre-order: "Pre-order · ships within 10 days"
-  - Made to order: "Made to order · 10 days"
+  - Pre-order: "Pre-order · ships within 3–5 days"
+  - Made to order: "Made to order · 3–5 days"
   - In stock: "In stock · delivered in 1–3 days" (only when actually in stock)
 - **Delivery fee field:** Delivery fee: shown when you choose your area
 - **Pre-order note (small box):** This is a pre-order, made for you. Pay cash on delivery, or a ৳300 advance and the rest on delivery. If we can't deliver on time, any advance is refunded in full.
@@ -104,7 +104,7 @@
 - **How do I hang a wall piece?** Wall pieces come with screws and hooks: drill two holes and hang it. Lamps, planters and desk pieces need no fitting.
 - **Can I put a real plant in a planter?** Yes. Each planter's page says whether it has drainage holes. If it has none, keep the plant in a small nursery pot inside it, or water lightly.
 - **How do I care for it?** Wipe with a soft, dry cloth. Keep it away from standing water, strong sun and heat.
-- **How long does delivery take?** Pre-orders are made and shipped within 10 days. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.
+- **How long does delivery take?** 3D-printed pieces are made in 3–5 days and wall panels in 7 days, then shipped. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.
 - **When do I get my advance back?** If we can't deliver on time, or we cancel your order, we refund the full advance to the same bKash/Nagad number within 7 days.
 - **What if it arrives damaged?** Tell us within 24 hours of delivery with a photo or video, and we'll replace it or refund you.
 
@@ -207,7 +207,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Process eyebrow:** How pre-order works
 - **Process steps:**
   - **Reserve with ৳300:** Pay a small advance by bKash or Nagad to confirm your piece.
-  - **We make yours:** Your piece is made and checked within 10 days.
+  - **We make yours:** Your piece is made and checked in 3–7 days.
   - **Pay the rest on delivery:** The courier brings it to your door. Pay the rest in cash.
 - **Rooms eyebrow:** Inspiration
 - **Rooms heading:** Warmth for every room
@@ -406,7 +406,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
   - **Refund if we are late:** If we can't deliver on time, your advance is refunded within 7 days.
   - **Damage covered:** Tell us within 24 hours with a photo and we replace it or refund you.
   - **Made in Dhaka:** Designed and made in our own workshop. Dhaka, Bangladesh.
-- **Product timeline:** Made for you · Today: Reserve with ৳300 · Our workshop: Made for you in 10 days · Your door: Delivered in 1–4 days
+- **Product timeline:** Made for you · Today: Reserve with ৳300 · Our workshop: Made for you in 3–5 days · Your door: Delivered in 1–4 days
 - **Wall preview:** See it on your wall · Add a photo of your wall, then drag and resize the piece. Your photo stays on your phone. · Choose a photo · Try a sample wall · Size · Reset · Save image · Drag to move · use the slider to resize
 - **WhatsApp:** Chat on WhatsApp · Hello Zelqune, I have a question about {item}
 - **Statement:** Wood, light and space, made for the way Bangladesh lives.
@@ -559,7 +559,7 @@ These terms apply when you use this website or order from Zelqune. Please read t
 
 **Delivery**
 
-- Pre-orders are made and shipped within 10 days. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.
+- 3D-printed pieces are made in 3–5 days and wall panels in 7 days, then shipped. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.
 
 **Cancellations, returns and refunds**
 
@@ -638,7 +638,7 @@ How to cancel an order, return an item or get your money back.
 - **order placed reassure:** Your order is saved. If anything is unclear, message us on WhatsApp with your order code.
 - **order placed next heading:** What happens next
 - **order placed next step:** We check your bKash or Nagad advance and confirm your order.
-- **order placed next step:** We make your piece. Pre-orders are made and shipped within 10 days.
+- **order placed next step:** We make your piece. 3D-printed pieces are made in 3–5 days and wall panels in 7 days, then shipped.
 - **order placed next step:** The courier delivers it, and you pay the rest in cash on delivery.
 - **required (checkout error):** This field is needed. Please fill it in.
 - **generic (checkout error):** Our server had a problem; it is not your fault. Your details are still here. Try again in a minute, or message us on WhatsApp.

@@ -11,7 +11,7 @@ describe('arrivalDate', () => {
   });
 
   it('uses the default lead time and the longer courier time when unknown', () => {
-    expect(formatArrival(arrivalDate(now, 'PRE_ORDER', null, null), 'en')).toBe('20 November');
+    expect(formatArrival(arrivalDate(now, 'PRE_ORDER', null, null), 'en')).toBe('17 November');
   });
 
   it('in stock: courier time only', () => {
