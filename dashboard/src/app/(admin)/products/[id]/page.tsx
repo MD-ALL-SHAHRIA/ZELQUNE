@@ -26,6 +26,8 @@ type Draft = {
   descriptionBn: string;
   saleMode: Product['saleMode'];
   leadTimeDays: number;
+  /** 0 = no range (one number). */
+  leadTimeMinDays: number;
 };
 const toDraft = (p: Product): Draft => ({
   nameEn: p.nameEn,
@@ -34,6 +36,7 @@ const toDraft = (p: Product): Draft => ({
   descriptionBn: p.descriptionBn ?? '',
   saleMode: p.saleMode,
   leadTimeDays: p.leadTimeDays ?? 0,
+  leadTimeMinDays: p.leadTimeMinDays ?? 0,
 });
 const STATUS_TONE = { ACTIVE: 'success', DRAFT: 'warning', ARCHIVED: 'neutral' } as const;
 
@@ -126,6 +129,11 @@ export default function ProductPage() {
             descriptionBn: draft.descriptionBn.trim() || null,
             saleMode: draft.saleMode,
             leadTimeDays: draft.leadTimeDays,
+            // A range only when "from" is set and below "to" (3–5); otherwise one number.
+            leadTimeMinDays:
+              draft.leadTimeMinDays > 0 && draft.leadTimeMinDays < draft.leadTimeDays
+                ? draft.leadTimeMinDays
+                : null,
           },
         }),
       'Product saved.',
@@ -366,7 +374,22 @@ export default function ProductPage() {
                   <option value="PRE_ORDER">Pre-order</option>
                 </Select>
               </Field>
-              <Field label="Days to make" hint="Shown as “ships within N days”.">
+              <Field
+                label="Days to make, from"
+                hint="Optional. Set it for a range: from 3, to 5 shows “3–5 days”. Leave 0 for one number."
+              >
+                <Input
+                  type="number"
+                  min={0}
+                  max={365}
+                  value={draft.leadTimeMinDays}
+                  onChange={(e) => set('leadTimeMinDays', Number(e.target.value))}
+                />
+              </Field>
+              <Field
+                label="Days to make, to"
+                hint="The longest it takes. Delivery dates count from this."
+              >
                 <Input
                   type="number"
                   min={0}

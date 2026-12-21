@@ -177,8 +177,8 @@ export const SITE_TEXTS: SiteText[] = [
     key: 'faq.items.4.a',
     group: 'FAQ',
     label: 'How long does delivery take?',
-    en: 'Pre-orders are made and shipped within 10 days. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.',
-    bn: 'প্রি-অর্ডারে ১০ দিনের মধ্যে তৈরি হয়ে পাঠানো হবে। কুরিয়ারে ঢাকায় ১–২ দিন, ঢাকার বাইরে ২–৪ দিন লাগে।',
+    en: '3D-printed pieces are made in 3–5 days and wall panels in 7 days, then shipped. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.',
+    bn: '3D প্রিন্টের জিনিস ৩–৫ দিনে আর ওয়াল প্যানেল ৭ দিনে তৈরি হয়ে পাঠানো হয়। কুরিয়ারে ঢাকায় ১–২ দিন, ঢাকার বাইরে ২–৪ দিন লাগে।',
     long: false,
   },
   {
@@ -201,8 +201,8 @@ export const SITE_TEXTS: SiteText[] = [
     key: 'landing.steps.1.text',
     group: 'Making and delivery',
     label: 'Home page: making step',
-    en: 'Your piece is made and checked within 10 days.',
-    bn: '১০ দিনের মধ্যে আপনার জিনিস বানিয়ে যাচাই করা হয়।',
+    en: 'Your piece is made and checked in 3–7 days.',
+    bn: '৩–৭ দিনে আপনার জিনিস বানিয়ে যাচাই করা হয়।',
     long: false,
   },
   {
