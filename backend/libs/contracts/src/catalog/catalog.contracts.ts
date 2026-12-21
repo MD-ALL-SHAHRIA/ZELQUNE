@@ -154,7 +154,7 @@ export type CreateCategoryInput = z.input<typeof createCategoryInputSchema>;
  * sent stays as it is. Defaults belong only to create; inside `.partial()` they would fill every
  * missing field and wipe it (categories, descriptions, SEO) on each partial save.
  */
-const productChangesSchema = z.object({
+export const productChangesSchema = z.object({
   slug: slugSchema,
   nameBn: textBn,
   nameEn: textBn,
@@ -375,19 +375,19 @@ export type AdminProductList = z.infer<typeof adminProductListSchema>;
 
 export const adminCategorySchema = categorySchema.extend({ isActive: z.boolean() });
 
+/** Category fields without defaults (see productChangesSchema): updates send only what changes. */
+export const categoryChangesSchema = z.object({
+  slug: slugSchema,
+  nameBn: textBn,
+  nameEn: textBn,
+  parentId: z.uuid().nullable(),
+  position: z.number().int(),
+  isActive: z.boolean(),
+});
+
 export const updateCategoryInputSchema = z.object({
   categoryId: z.uuid(),
-  changes: z
-    .object({
-      slug: slugSchema,
-      nameBn: textBn,
-      nameEn: textBn,
-      parentId: z.uuid().nullable(),
-      position: z.number().int(),
-      isActive: z.boolean(),
-    })
-    .partial()
-    .refine((c) => Object.keys(c).length > 0, 'No changes'),
+  changes: categoryChangesSchema.partial().refine((c) => Object.keys(c).length > 0, 'No changes'),
 });
 export type UpdateCategoryInput = z.input<typeof updateCategoryInputSchema>;
 

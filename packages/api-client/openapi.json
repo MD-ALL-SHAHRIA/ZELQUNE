@@ -11051,11 +11051,9 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "default": null,
             "nullable": true
           },
           "position": {
-            "default": 0,
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
@@ -11672,13 +11670,11 @@
           "descriptionBn": {
             "type": "string",
             "maxLength": 10000,
-            "default": null,
             "nullable": true
           },
           "descriptionEn": {
             "type": "string",
             "maxLength": 10000,
-            "default": null,
             "nullable": true
           },
           "saleMode": {
@@ -11693,42 +11689,35 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 365,
-            "default": null,
             "nullable": true
           },
           "leadTimeMinDays": {
             "type": "integer",
             "minimum": 0,
             "maximum": 365,
-            "default": null,
             "nullable": true
           },
           "seoTitleBn": {
             "type": "string",
             "maxLength": 70,
-            "default": null,
             "nullable": true
           },
           "seoTitleEn": {
             "type": "string",
             "maxLength": 70,
-            "default": null,
             "nullable": true
           },
           "seoDescriptionBn": {
             "type": "string",
             "maxLength": 160,
-            "default": null,
             "nullable": true
           },
           "seoDescriptionEn": {
             "type": "string",
             "maxLength": 160,
-            "default": null,
             "nullable": true
           },
           "categoryIds": {
-            "default": [],
             "type": "array",
             "items": {
               "type": "string",

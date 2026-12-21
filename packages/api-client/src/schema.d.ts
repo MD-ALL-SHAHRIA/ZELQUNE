@@ -3323,12 +3323,8 @@ export interface components {
       slug?: string;
       nameBn?: string;
       nameEn?: string;
-      /**
-       * Format: uuid
-       * @default null
-       */
+      /** Format: uuid */
       parentId?: string | null;
-      /** @default 0 */
       position?: number;
       isActive?: boolean;
     };
@@ -3463,25 +3459,16 @@ export interface components {
       slug?: string;
       nameBn?: string;
       nameEn?: string;
-      /** @default null */
       descriptionBn?: string | null;
-      /** @default null */
       descriptionEn?: string | null;
       /** @enum {string} */
       saleMode?: 'IN_STOCK' | 'MADE_TO_ORDER' | 'PRE_ORDER';
-      /** @default null */
       leadTimeDays?: number | null;
-      /** @default null */
       leadTimeMinDays?: number | null;
-      /** @default null */
       seoTitleBn?: string | null;
-      /** @default null */
       seoTitleEn?: string | null;
-      /** @default null */
       seoDescriptionBn?: string | null;
-      /** @default null */
       seoDescriptionEn?: string | null;
-      /** @default [] */
       categoryIds?: string[];
     };
     UpsertVariantDto: {
