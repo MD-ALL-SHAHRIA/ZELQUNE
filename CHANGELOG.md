@@ -7,6 +7,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 ## [Unreleased]
 
 ### Changed
+- Home collections are back to the three-arch design (three across, the middle one lower; a swipe row on phones): the owner's three from the dashboard, else the catalog's first three, each with a photo of one of its own pieces.
 - The site opens in night mode (Dark Walnut) by default; day mode is one tap away and remembered.
 - Making time can be a range: products have an optional shortest making time ("Days to make, from" in the dashboard), so a piece shows "Made to order · 3–5 days"; delivery dates still count from the longest. Default making time 7 days (was 10). General texts: 3D-printed pieces 3–5 days, wall panels 7 days.
 - Honest wording for a mix of 3D-printed and wood pieces (English and Bangla, dashboard defaults, copy docs): no more "Handcrafted", "Made by hand", "cut, sanded and oiled by hand", "Mahogany" or "handmade from wood"; "Made to order", "Designed and made in Dhaka", materials now Wood, Warm light and 3D printed. Product FAQ no longer talks about glass tubes, USB or wood care on lamp and planter pages (new: hanging wall pieces, real plants in planters, general care). Day/night section describes lamps, not a flower panel. Privacy and returns pages: the open [[placeholders]] for hosting (Microsoft Azure, Hong Kong), retention periods and cash-on-delivery refunds are filled in.
