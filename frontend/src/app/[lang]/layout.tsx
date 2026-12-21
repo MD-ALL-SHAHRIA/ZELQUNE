@@ -44,8 +44,9 @@ const jost = Jost({
  */
 const BANGLA_FONTS = ['/fonts/hind-siliguri-400-bengali.woff2'];
 
-/** Day is the default; the night theme only when the visitor chose it (theme-toggle.tsx). */
-const THEME_SCRIPT = `try{if(localStorage.getItem('${THEME_KEY}')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}`;
+/** Night is the default (set on <html> by the server); day only when the visitor chose it
+ * (theme-toggle.tsx). */
+const THEME_SCRIPT = `try{if(localStorage.getItem('${THEME_KEY}')==='light')delete document.documentElement.dataset.theme}catch(e){}`;
 
 /** First visit of a session: the intro curtain (features/layout/intro-curtain.tsx). Skipped for
     reduced motion and automated browsers. */
@@ -72,7 +73,7 @@ export async function generateMetadata({
 }
 
 export const viewport: Viewport = {
-  themeColor: '#F7F1E8',
+  themeColor: '#14110F',
   width: 'device-width',
   initialScale: 1,
 };
@@ -93,6 +94,7 @@ export default async function RootLayout({
   return (
     <html
       lang={lang}
+      data-theme="dark"
       suppressHydrationWarning
       className={`${wordmark.variable} ${wordmarkItalic.variable} ${jost.variable}`}
     >
