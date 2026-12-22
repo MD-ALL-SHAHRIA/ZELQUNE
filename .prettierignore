@@ -21,3 +21,5 @@ dashboard/next-env.d.ts
 
 # Vendored Impeccable skill (third-party, not formatted here)
 .claude/
+# Google Search Console ownership file: must stay byte for byte (deleting it ends the verification)
+frontend/public/google*.html
