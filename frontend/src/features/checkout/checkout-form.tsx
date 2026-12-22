@@ -1,10 +1,9 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { SAMPLE } from '@/content/sample-images';
+import { LinePhoto, type ProductPhotos } from '@/features/cart/line-photo';
 import { checkoutStarted, orderPlaced } from '@/features/analytics/events';
 import { forgetCart } from '@/features/cart/cart-thunks';
 import { useCart } from '@/features/cart/use-cart';
@@ -32,7 +31,10 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import { type SavedAddress } from '@/shared/api/types';
 import { AreaSelects, divisionOf } from './area-selects';
 
-type Copy = Pick<Dictionary, 'checkout' | 'ui' | 'cart' | 'products' | 'product' | 'offers'>;
+type Copy = Pick<Dictionary, 'checkout' | 'ui' | 'cart' | 'products' | 'product' | 'offers'> & {
+  /** Product photos by slug, for the order lines. */
+  photos: ProductPhotos;
+};
 
 interface Fields {
   name: string;
@@ -407,6 +409,7 @@ function CheckoutFormInner({
               division: c.fields.division,
               district: c.fields.district,
               area: c.fields.area,
+              choose: c.fields.choose,
             }}
             errors={errors}
           />
@@ -481,7 +484,7 @@ function CheckoutFormInner({
               </div>
               {advanceMethod && instructions ? (
                 <div className="space-y-5 border-l-2 border-amber bg-glow/25 px-6 py-5">
-                  <p className="text-[0.7rem] font-medium uppercase tracking-eyebrow text-walnut [:lang(bn)_&]:text-sm [:lang(bn)_&]:tracking-normal">
+                  <p className="text-xs font-medium uppercase tracking-eyebrow text-walnut [:lang(bn)_&]:text-sm [:lang(bn)_&]:tracking-normal">
                     {c.advanceHeading}
                   </p>
                   <p data-testid="advance-instructions" className="leading-relaxed">
@@ -507,9 +510,12 @@ function CheckoutFormInner({
         <ul className="space-y-4 border-b border-line pb-6">
           {items.map((item) => (
             <li key={item.variantId} className="flex items-center gap-4">
-              <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-t-full bg-sand">
-                <Image src={SAMPLE.zenith.src} alt="" fill sizes="64px" className="object-cover" />
-              </div>
+              <LinePhoto
+                photos={copy.photos}
+                slug={item.productSlug}
+                sizes="64px"
+                className="h-20 w-16"
+              />
               <div className="flex-1 text-sm">
                 <p className="font-display text-lg font-medium leading-tight">
                   {(item.productSlug && copy.products[item.productSlug]?.name) ??
@@ -600,7 +606,7 @@ function CheckoutFormInner({
             <dd>{quote ? formatTaka(quote.shippingFeePaisa, lang) : '—'}</dd>
           </div>
           <div className="flex items-baseline justify-between border-t border-line pt-4">
-            <dt className="text-[0.7rem] uppercase tracking-eyebrow">{c.summary.total}</dt>
+            <dt className="text-xs uppercase tracking-eyebrow">{c.summary.total}</dt>
             <dd data-testid="total" className="font-display text-3xl font-medium">
               {quote ? formatTaka(quote.totalPaisa, lang) : '—'}
             </dd>

@@ -387,7 +387,7 @@ export function DesignJourney({
                   </span>
                   <span
                     className={cn(
-                      'mt-2.5 hidden truncate text-[0.7rem] sm:block tracking-[0.16em] uppercase transition-colors sm:text-xs [:lang(bn)_&]:text-[0.8rem] [:lang(bn)_&]:tracking-normal [:lang(bn)_&]:normal-case',
+                      'mt-2.5 hidden truncate text-xs sm:block tracking-[0.16em] uppercase transition-colors sm:text-xs [:lang(bn)_&]:text-[0.8rem] [:lang(bn)_&]:tracking-normal [:lang(bn)_&]:normal-case',
                       roomIndex === k ? 'text-ivory' : 'text-ivory/55 group-hover:text-ivory/85',
                     )}
                   >
@@ -413,7 +413,7 @@ export function DesignJourney({
         <div
           aria-hidden
           className={cn(
-            'absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-[0.7rem] tracking-[0.24em] text-ivory/75 uppercase transition-opacity duration-500 [:lang(bn)_&]:tracking-normal [:lang(bn)_&]:normal-case',
+            'absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-xs tracking-[0.24em] text-ivory/75 uppercase transition-opacity duration-500 [:lang(bn)_&]:tracking-normal [:lang(bn)_&]:normal-case',
             active === 0 ? 'opacity-100' : 'opacity-0',
           )}
         >
@@ -428,7 +428,7 @@ export function DesignJourney({
 function ChapterWords({ c, label }: { c: Chapter; label?: string }) {
   return (
     <div className="max-w-xl space-y-4">
-      <p className="flex items-center gap-3 text-[0.72rem] tracking-[0.24em] text-glow uppercase tabular-nums [:lang(bn)_&]:text-[0.85rem] [:lang(bn)_&]:tracking-normal">
+      <p className="flex items-center gap-3 text-xs tracking-[0.24em] text-glow uppercase tabular-nums [:lang(bn)_&]:text-[0.85rem] [:lang(bn)_&]:tracking-normal">
         <span aria-hidden className="h-px w-10 bg-glow" />
         {label}
       </p>

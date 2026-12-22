@@ -41,7 +41,7 @@ export function FeaturedProduct({
   const lead = copy?.short ?? (lang === 'bn' ? record?.descriptionBn : record?.descriptionEn);
   const link = href(lang, `/products/${product.slug}`);
   return (
-    <section className="glow relative overflow-hidden py-24 sm:py-32 lg:pb-28 lg:pt-36">
+    <section className="glow relative overflow-hidden py-14 sm:py-32 lg:pb-28 lg:pt-36">
       <Container className="grid gap-16 lg:grid-cols-12 lg:items-center lg:gap-x-6">
         {/* Image group (first on mobile, right on desktop). */}
         <div className="reveal lg:order-2 lg:col-span-6 lg:col-start-7">
@@ -112,7 +112,7 @@ export function FeaturedProduct({
             </ul>
           ) : null}
           <div className="space-y-4 pt-2">
-            <ButtonLink href={link} size="lg">
+            <ButtonLink href={link} size="lg" className="w-full sm:w-auto">
               {dict.home.cta}
             </ButtonLink>
             <p className="max-w-sm text-sm text-stone">{dict.product.preOrderNote}</p>

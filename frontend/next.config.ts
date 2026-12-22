@@ -16,7 +16,7 @@ const origin = (value: string | undefined, fallback: string) => {
 
 /**
  * Security headers for every page. The CSP allows only what the site uses: the gateway API,
- * product media, Unsplash samples, Cloudflare Turnstile and (when configured) the Meta Pixel.
+ * product media, Cloudflare Turnstile and (when configured) the Meta Pixel.
  * Inline scripts stay allowed: the no-flash theme script and Next's own bootstrap are inline,
  * and nonces would force every page to render dynamically (no ISR).
  */
@@ -26,13 +26,15 @@ function securityHeaders(dev: boolean) {
   // Dev only: localhost:8400 is the Impeccable live-mode picker (never in production builds).
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval' http://localhost:8400" : ''} https://challenges.cloudflare.com https://connect.facebook.net`,
+    // 'wasm-unsafe-eval': the 3D view unpacks its models with WebAssembly (no JavaScript eval).
+    `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval' http://localhost:8400" : ''} https://challenges.cloudflare.com https://connect.facebook.net`,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${mediaBase.origin} https://www.facebook.com`,
     "font-src 'self' data:",
     // The construction film is read into memory (blob:) so the scroll can seek it smoothly.
     `media-src 'self' blob: ${mediaBase.origin}`,
-    `connect-src 'self' ${api} https://www.facebook.com https://connect.facebook.net${dev ? ' ws: wss: http://localhost:8400' : ''}`,
+    // blob: the 3D view reads the plant photos packed inside a model.
+    `connect-src 'self' blob: ${api} https://www.facebook.com https://connect.facebook.net${dev ? ' ws: wss: http://localhost:8400' : ''}`,
     'frame-src https://challenges.cloudflare.com https://www.facebook.com',
     "frame-ancestors 'none'",
     "base-uri 'self'",
@@ -90,7 +92,7 @@ export default function config(phase: string): NextConfig {
       ];
       return [
         { source: '/:path*', headers: securityHeaders(phase === PHASE_DEVELOPMENT_SERVER) },
-        ...['images', 'videos', 'fonts', 'email'].map((dir) => ({
+        ...['images', 'videos', 'fonts', 'email', 'models'].map((dir) => ({
           source: `/${dir}/:path*`,
           headers: publicCache,
         })),

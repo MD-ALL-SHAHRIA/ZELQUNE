@@ -202,12 +202,12 @@ export function AddressBook({
                 <p className="flex flex-wrap items-center gap-2 font-medium text-ink">
                   {a.recipientName} · {a.phone}
                   {a.label ? (
-                    <span className="border border-line px-2 py-0.5 text-[0.7rem] uppercase tracking-wide text-stone [:lang(bn)_&]:normal-case [:lang(bn)_&]:tracking-normal">
+                    <span className="border border-line px-2 py-0.5 text-xs uppercase tracking-wide text-stone [:lang(bn)_&]:normal-case [:lang(bn)_&]:tracking-normal">
                       {a.label === 'HOME' ? c.fields.labelHome : c.fields.labelOffice}
                     </span>
                   ) : null}
                   {a.isDefault ? (
-                    <span className="bg-ink px-2 py-0.5 text-[0.7rem] uppercase tracking-wide text-paper [:lang(bn)_&]:normal-case [:lang(bn)_&]:tracking-normal">
+                    <span className="bg-ink px-2 py-0.5 text-xs uppercase tracking-wide text-paper [:lang(bn)_&]:normal-case [:lang(bn)_&]:tracking-normal">
                       {c.defaultBadge}
                     </span>
                   ) : null}
@@ -267,6 +267,7 @@ export function AddressBook({
               division: c.fields.division,
               district: c.fields.district,
               area: c.fields.area,
+              choose: c.fields.choose,
             }}
             errors={errors}
             idPrefix="ab"

@@ -358,7 +358,7 @@ export default function VisualizerDialog({
                 <div className="flex items-baseline justify-between gap-4">
                   <label
                     htmlFor="visualizer-size"
-                    className="text-[0.7rem] font-medium uppercase tracking-eyebrow text-stone [:lang(bn)_&]:text-sm [:lang(bn)_&]:normal-case [:lang(bn)_&]:tracking-normal"
+                    className="text-xs font-medium uppercase tracking-eyebrow text-stone [:lang(bn)_&]:text-sm [:lang(bn)_&]:normal-case [:lang(bn)_&]:tracking-normal"
                   >
                     {t.size}
                   </label>

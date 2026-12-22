@@ -10,7 +10,8 @@ import { finishColor } from './finishes';
 import { productImages } from './product-images';
 import { productName } from './product-copy';
 import { PriceTag, priceCopy } from '@/features/offers/price-tag';
-import { SaleBadge } from './sale-badge';
+import { CopyText } from '@/shared/ui/copy-text';
+import { SaleBadge, saleBadgeText } from './sale-badge';
 
 const DEFAULT_SIZES = '(min-width: 1024px) 31vw, 48vw';
 
@@ -78,7 +79,8 @@ export function ProductCard({
             className="object-cover opacity-0 transition-opacity duration-700 ease-out-soft group-hover:opacity-100"
           />
         ) : null}
-        <div className="absolute left-2 top-2 right-2 @[15rem]:left-3 @[15rem]:top-3 @[15rem]:right-3">
+        {/* Two-up on phones the badge would cover the piece: it sits under the price instead. */}
+        <div className="absolute left-3 top-3 right-3 hidden @[15rem]:block">
           <SaleBadge
             dict={dict}
             lang={lang}
@@ -106,6 +108,17 @@ export function ProductCard({
             </div>
           ) : null}
         </div>
+        <p className="text-xs text-stone @[15rem]:hidden">
+          <CopyText>
+            {saleBadgeText(
+              dict,
+              lang,
+              product.saleMode,
+              product.leadTimeDays,
+              product.leadTimeMinDays,
+            )}
+          </CopyText>
+        </p>
         {finishes.length ? (
           <div className="flex items-center gap-2.5 text-xs text-stone">
             <span className="flex -space-x-0.5" aria-hidden>

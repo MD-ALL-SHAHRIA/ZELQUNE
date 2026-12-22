@@ -133,7 +133,8 @@ export function ListingPage({
       </header>
 
       <Container className="pb-24 pt-2 md:pt-4">
-        <nav aria-label={dict.nav2.byCategory} className="mb-2 md:mb-4">
+        {/* Phones have the same links in the strip under the header. */}
+        <nav aria-label={dict.nav2.byCategory} className="mb-4 hidden md:block">
           <ul className="scrollbar-none -mx-5 flex gap-7 overflow-x-auto px-5 md:mx-0 md:gap-10 md:px-0">
             {pills.map((p) => (
               <li key={p.key} className="shrink-0">

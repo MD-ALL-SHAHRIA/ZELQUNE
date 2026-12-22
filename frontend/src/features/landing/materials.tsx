@@ -21,7 +21,7 @@ const SWATCHES = [
 export function Materials({ dict }: { dict: Dictionary; lang: Locale }) {
   const m = dict.premium.materials;
   return (
-    <section aria-labelledby="materials-heading" className="py-24 sm:py-32 lg:py-44">
+    <section aria-labelledby="materials-heading" className="py-14 sm:py-32 lg:py-44">
       <Container>
         <div className="reveal mx-auto max-w-3xl space-y-6 text-center">
           <Eyebrow>{m.eyebrow}</Eyebrow>

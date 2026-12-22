@@ -185,7 +185,7 @@ function BuildFormInner({
         </Field>
         <Field id="b-district" label={c.fields.district}>
           <Select id="b-district" value={district} onChange={(e) => setDistrict(e.target.value)}>
-            <option value="">—</option>
+            <option value="">{copy.checkout.fields.choose}</option>
             {sorted.map((d) => (
               <option key={d.code} value={d.code}>
                 {lang === 'bn' ? d.nameBn : d.nameEn}

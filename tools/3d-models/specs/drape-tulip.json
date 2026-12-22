@@ -1,0 +1,36 @@
+{
+  "parts": [
+    {
+      "file": "Zelqune Drape Tulip Duo V14/STL/02_Cocoa_Drip_Saucer.stl",
+      "color": "cocoa",
+      "loc": [-75, 0, 0]
+    },
+    {
+      "file": "Zelqune Drape Tulip Duo V14/STL/01_Ivory_Draped_Pot.stl",
+      "color": "ivory",
+      "loc": [-75, 0, 5.5],
+      "plant": {
+        "model": "fern_02",
+        "variant": "fern_02_b",
+        "width_mm": 280,
+        "rot": 10
+      }
+    },
+    {
+      "file": "Zelqune Drape Tulip Duo V14/STL/03_Terracotta_2Leaf_Tulip.stl",
+      "color": "terracotta",
+      "loc": [75, 0, 0]
+    },
+    {
+      "file": "Zelqune Drape Tulip Duo V14/STL/04_DesertTan_Removable_Liner.stl",
+      "color": "tan",
+      "loc": [75, 0, 7.7],
+      "plant": {
+        "model": "calathea_orbifolia_01",
+        "variant": "calathea_orbifolia_01_b",
+        "width_mm": 230,
+        "rot": 40
+      }
+    }
+  ]
+}

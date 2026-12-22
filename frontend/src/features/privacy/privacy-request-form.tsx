@@ -97,7 +97,7 @@ export function PrivacyRequestForm({ lang, copy }: { lang: Locale; copy: Copy })
   return (
     <form onSubmit={submit} noValidate className="space-y-7">
       <fieldset>
-        <legend className="mb-3 text-[0.7rem] font-medium uppercase tracking-[0.16em] text-stone [:lang(bn)_&]:text-sm [:lang(bn)_&]:tracking-normal">
+        <legend className="mb-3 text-xs font-medium uppercase tracking-[0.16em] text-stone [:lang(bn)_&]:text-sm [:lang(bn)_&]:tracking-normal">
           {c.typeLabel}
         </legend>
         <div className="grid gap-3 sm:grid-cols-2">

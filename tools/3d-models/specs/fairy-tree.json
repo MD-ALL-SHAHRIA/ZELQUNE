@@ -1,0 +1,19 @@
+{
+  "parts": [
+    {
+      "file": "Zelqune Fairy Tree Planter/STL/01_Cocoa_FairyTree_Planter.stl",
+      "color": "cocoa"
+    },
+    {
+      "file": "Zelqune Fairy Tree Planter/STL/02_Cocoa_Removable_TopLiner.stl",
+      "color": "cocoa",
+      "plant": {
+        "model": "fern_02",
+        "variant": "fern_02_a",
+        "width_mm": 200,
+        "rot": 0,
+        "soil_depth_mm": 12
+      }
+    }
+  ]
+}

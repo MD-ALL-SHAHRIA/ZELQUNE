@@ -2,6 +2,7 @@ import { UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { cartCopy } from '@/features/cart/cart-copy';
+import { type ProductPhotos } from '@/features/cart/line-photo';
 import { type Locale } from '@/i18n/config';
 import { type Dictionary } from '@/i18n/dictionaries/en';
 import { type Category } from '@/shared/api/types';
@@ -32,6 +33,7 @@ export function Header({
   categories,
   searchIndex,
   sale,
+  photos,
 }: {
   lang: Locale;
   dict: Dictionary;
@@ -39,6 +41,8 @@ export function Header({
   searchIndex: SearchIndex;
   /** A live sale replaces the announcement with its name, discount and countdown. */
   sale?: ActiveSale | null;
+  /** Product photos for the cart drawer. */
+  photos: ProductPhotos;
 }) {
   const cats = categoryLinks(lang, categories);
   const services = serviceNav(lang, dict);
@@ -56,7 +60,7 @@ export function Header({
       {sale ? (
         <SaleBar sale={sale} lang={lang} dict={dict} />
       ) : (
-        <p className="tone-dark bg-night px-4 py-[0.7rem] text-center text-[0.6rem] uppercase leading-relaxed tracking-[0.2em] text-balance text-ivory/80 sm:text-[0.62rem] sm:tracking-[0.26em] [:lang(bn)_&]:py-2 [:lang(bn)_&]:text-[0.8rem] [:lang(bn)_&]:tracking-normal">
+        <p className="tone-dark bg-night px-4 py-2 text-center text-xs text-balance text-ivory/80 sm:py-[0.7rem] sm:text-[0.6875rem] sm:uppercase sm:tracking-[0.24em] [:lang(bn)_&]:py-2 [:lang(bn)_&]:text-[0.8rem] [:lang(bn)_&]:tracking-normal">
           {dict.layout.announcement}
         </p>
       )}
@@ -117,7 +121,7 @@ export function Header({
       </header>
       <Overlays
         lang={lang}
-        cartCopy={cartCopy(dict)}
+        cartCopy={cartCopy(dict, photos)}
         menu={{
           title: dict.layout.menu,
           closeLabel: dict.layout.closeMenu,

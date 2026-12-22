@@ -41,9 +41,7 @@ export function Picture({
         />
       </div>
       {note ? (
-        <figcaption className="mt-2.5 text-[0.6875rem] tracking-[0.06em] text-stone/90">
-          {note}
-        </figcaption>
+        <figcaption className="mt-2.5 text-xs tracking-[0.06em] text-stone/90">{note}</figcaption>
       ) : null}
     </figure>
   );

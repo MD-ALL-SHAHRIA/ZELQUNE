@@ -22,7 +22,7 @@ export function SaleBar({
       ? fill(dict.offers.bannerPercent, { name, n: formatNumber(sale.value, lang) })
       : fill(dict.offers.bannerFixed, { name, amount: formatTaka(sale.value, lang) });
   return (
-    <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-sale-fill px-4 py-[0.6rem] text-center text-[0.62rem] uppercase leading-relaxed tracking-[0.2em] text-ivory sm:text-[0.66rem] [:lang(bn)_&]:text-[0.8rem] [:lang(bn)_&]:tracking-normal [:lang(bn)_&]:normal-case">
+    <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-sale-fill px-4 py-[0.6rem] text-center text-xs uppercase leading-relaxed tracking-[0.2em] text-ivory sm:text-[0.66rem] [:lang(bn)_&]:text-[0.8rem] [:lang(bn)_&]:tracking-normal [:lang(bn)_&]:normal-case">
       <span className="font-medium">{text}</span>
       {sale.flash ? (
         <Countdown

@@ -43,7 +43,7 @@ export interface PurchaseCopy {
 const noSubscribe = () => () => undefined;
 
 const label =
-  'text-[0.7rem] font-medium uppercase tracking-eyebrow text-stone [:lang(bn)_&]:text-sm [:lang(bn)_&]:normal-case [:lang(bn)_&]:tracking-normal';
+  'text-xs font-medium uppercase tracking-eyebrow text-stone [:lang(bn)_&]:text-sm [:lang(bn)_&]:normal-case [:lang(bn)_&]:tracking-normal';
 
 /**
  * Price, finish swatches, the size, Buy now / Add to cart, then the delivery card with the
@@ -313,7 +313,7 @@ export function Purchase({
           aria-hidden={!barVisible}
           inert={!barVisible}
           className={cn(
-            'fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_30px_-20px_rgba(43,30,25,0.35)] transition-[transform,opacity] duration-500 ease-out-soft lg:hidden',
+            'fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_30px_-20px_rgba(43,30,25,0.35)] transition-[transform,opacity] duration-500 ease-out-soft lg:hidden',
             barVisible
               ? 'translate-y-0 opacity-100'
               : 'pointer-events-none translate-y-full opacity-0',

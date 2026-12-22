@@ -62,13 +62,13 @@ export function applyListing<T extends Pick<ListingItem, 'saleMode' | 'pricePais
 }
 
 const label =
-  'text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-stone [:lang(bn)_&]:text-[0.8rem] [:lang(bn)_&]:normal-case [:lang(bn)_&]:tracking-normal';
+  'text-xs font-medium uppercase tracking-[0.16em] text-stone [:lang(bn)_&]:text-[0.8rem] [:lang(bn)_&]:normal-case [:lang(bn)_&]:tracking-normal';
 
 const selectClass =
   'h-10 w-full min-w-0 cursor-pointer appearance-none border border-line bg-paper bg-[length:10px] bg-[right_0.85rem_center] bg-no-repeat pl-3 pr-8 text-sm text-ink transition-colors hover:border-ink/40 focus-visible:border-ink';
 
 const chevron =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%2316120f' stroke-width='1.2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E\")";
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23a08a6e' stroke-width='1.2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E\")";
 
 /**
  * Sticky offset under the site header. The header can publish its height as --header-h; until it
@@ -205,7 +205,7 @@ export function ListingGrid({
                   )}
                 >
                   {copy[f]}
-                  <sup className="ml-1 text-[0.7rem] tabular-nums text-ink">{n(counts[f])}</sup>
+                  <sup className="ml-1 text-xs tabular-nums text-ink">{n(counts[f])}</sup>
                 </button>
               ))}
             </div>
@@ -233,7 +233,7 @@ export function ListingGrid({
         {/* Mobile: two selects with their labels floating inside, one row. */}
         <div className="grid grid-cols-2 divide-x divide-line md:hidden">
           <label className="relative block min-w-0">
-            <span className={cn(label, 'pointer-events-none absolute left-0 top-2 text-[0.6rem]')}>
+            <span className={cn(label, 'pointer-events-none absolute left-0 top-2 text-xs')}>
               {copy.availability}
             </span>
             <select
@@ -250,7 +250,7 @@ export function ListingGrid({
             </select>
           </label>
           <label className="relative block min-w-0 pl-4">
-            <span className={cn(label, 'pointer-events-none absolute left-4 top-2 text-[0.6rem]')}>
+            <span className={cn(label, 'pointer-events-none absolute left-4 top-2 text-xs')}>
               {copy.sort}
             </span>
             <select

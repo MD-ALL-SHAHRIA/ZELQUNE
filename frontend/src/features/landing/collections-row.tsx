@@ -48,7 +48,7 @@ export function CollectionsRow({
   return (
     <section
       aria-labelledby="collections-heading"
-      className="overflow-hidden py-20 sm:py-28 lg:py-36"
+      className="overflow-hidden py-14 sm:py-28 lg:py-36"
     >
       <Container>
         <div className="reveal flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
@@ -60,7 +60,7 @@ export function CollectionsRow({
           </div>
           <Link
             href={href(lang, '/shop')}
-            className="group inline-flex items-center gap-3 border-b border-ink pb-1 text-[0.72rem] font-medium uppercase tracking-[0.18em] [:lang(bn)_&]:text-[0.9rem] [:lang(bn)_&]:normal-case [:lang(bn)_&]:tracking-normal"
+            className="group inline-flex items-center gap-3 border-b border-ink pb-1 text-xs font-medium uppercase tracking-[0.18em] [:lang(bn)_&]:text-[0.9rem] [:lang(bn)_&]:normal-case [:lang(bn)_&]:tracking-normal"
           >
             {h.categoriesAll}
             <ArrowRight

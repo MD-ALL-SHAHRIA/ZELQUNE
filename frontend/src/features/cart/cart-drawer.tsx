@@ -1,9 +1,7 @@
 'use client';
 
 import { Minus, Plus } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { SAMPLE } from '@/content/sample-images';
 import { type Locale } from '@/i18n/config';
 import { fill, formatNumber, formatTaka } from '@/i18n/format';
 import { href } from '@/shared/lib/site';
@@ -12,6 +10,7 @@ import { CopyText } from '@/shared/ui/copy-text';
 import { Sheet } from '@/shared/ui/sheet';
 import { cartErrorText, type CartCopy } from './cart-copy';
 import { MAX_QTY } from './cart-rules';
+import { LinePhoto } from './line-photo';
 import { useCart } from './use-cart';
 
 function optionLabel(options: Record<string, unknown>, copy: CartCopy): string {
@@ -35,9 +34,7 @@ export function CartDrawer({ lang, copy }: { lang: Locale; copy: CartCopy }) {
         items.length ? (
           <div className="space-y-4">
             <p className="flex items-baseline justify-between">
-              <span className="text-[0.7rem] uppercase tracking-eyebrow text-stone">
-                {copy.ui.total}
-              </span>
+              <span className="text-xs uppercase tracking-eyebrow text-stone">{copy.ui.total}</span>
               <span className="font-display text-3xl font-medium">
                 {formatTaka(cart?.subtotalPaisa ?? 0, lang)}
               </span>
@@ -58,7 +55,7 @@ export function CartDrawer({ lang, copy }: { lang: Locale; copy: CartCopy }) {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className={buttonClass('ghost', 'md', 'w-full justify-center text-[0.72rem]')}
+              className={buttonClass('ghost', 'md', 'w-full justify-center text-xs')}
             >
               {copy.cart.keepBrowsing}
             </button>
@@ -90,15 +87,12 @@ export function CartDrawer({ lang, copy }: { lang: Locale; copy: CartCopy }) {
               '';
             return (
               <li key={item.variantId} data-testid="cart-line" className="flex gap-4">
-                <div className="relative h-28 w-22 shrink-0 overflow-hidden rounded-t-full bg-sand">
-                  <Image
-                    src={SAMPLE.zenith.src}
-                    alt=""
-                    fill
-                    sizes="88px"
-                    className="object-cover"
-                  />
-                </div>
+                <LinePhoto
+                  photos={copy.photos}
+                  slug={item.productSlug}
+                  sizes="88px"
+                  className="h-28 w-22"
+                />
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex justify-between gap-3">
                     <div>
@@ -119,7 +113,7 @@ export function CartDrawer({ lang, copy }: { lang: Locale; copy: CartCopy }) {
                         aria-label={`${copy.ui.quantity} −`}
                         disabled={busy}
                         onClick={() => setQty(item.variantId, item.qty - 1)}
-                        className="grid size-9 place-items-center disabled:opacity-40"
+                        className="grid size-11 place-items-center disabled:opacity-40"
                       >
                         <Minus className="size-3.5" strokeWidth={1.5} />
                       </button>
@@ -131,7 +125,7 @@ export function CartDrawer({ lang, copy }: { lang: Locale; copy: CartCopy }) {
                         aria-label={`${copy.ui.quantity} +`}
                         disabled={busy || item.qty >= MAX_QTY}
                         onClick={() => setQty(item.variantId, item.qty + 1)}
-                        className="grid size-9 place-items-center disabled:opacity-40"
+                        className="grid size-11 place-items-center disabled:opacity-40"
                       >
                         <Plus className="size-3.5" strokeWidth={1.5} />
                       </button>
