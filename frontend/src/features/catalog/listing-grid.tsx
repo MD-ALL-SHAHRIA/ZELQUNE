@@ -68,7 +68,7 @@ const selectClass =
   'h-10 w-full min-w-0 cursor-pointer appearance-none border border-line bg-paper bg-[length:10px] bg-[right_0.85rem_center] bg-no-repeat pl-3 pr-8 text-sm text-ink transition-colors hover:border-ink/40 focus-visible:border-ink';
 
 const chevron =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%2316120f' stroke-width='1.2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E\")";
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23a08a6e' stroke-width='1.2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E\")";
 
 /**
  * Sticky offset under the site header. The header can publish its height as --header-h; until it
