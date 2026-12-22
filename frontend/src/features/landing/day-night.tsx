@@ -6,14 +6,15 @@ import { Eyebrow, Heading } from '@/shared/ui/typography';
 import { SplitText } from '@/shared/ui/split-text';
 
 /**
- * "A sculpture by day. A soft lamp by night." The same Ember Lamp in a full-bleed split: off in
- * daylight on the left, lit in the evening on the right, the heading sitting on the seam.
+ * "A sculpture by day. A soft lamp by night." The same Velora Lamp in a full-bleed split: off
+ * in daylight on the left, lit in the evening on the right, the heading sitting on the seam. (The
+ * Ember Lamp already leads the hero and the featured spread.)
  */
 export function DayNight({ dict }: { dict: Dictionary }) {
   const l = dict.landing;
   const moods = [
-    { ...l.day, image: OWN_PHOTOS.emberDay, night: false },
-    { ...l.night, image: OWN_PHOTOS.emberNight, night: true },
+    { ...l.day, image: OWN_PHOTOS.veloraDay, night: false },
+    { ...l.night, image: OWN_PHOTOS.veloraNight, night: true },
   ];
   return (
     <section className="relative isolate bg-night">
@@ -46,7 +47,8 @@ export function DayNight({ dict }: { dict: Dictionary }) {
             <div className="reveal flex flex-wrap items-end gap-x-8 gap-y-3 p-6 pb-10 sm:p-10 lg:p-14">
               <p
                 className={cn(
-                  'font-display text-[5.5rem] font-medium italic leading-[0.8] sm:text-[8rem] lg:text-[10rem] [:lang(bn)_&]:not-italic [:lang(bn)_&]:leading-none',
+                  // Room under the word for its tails (y, g), so they never touch the sentence.
+                  'pb-[0.2em] font-display text-[5.5rem] font-medium italic leading-[0.8] sm:text-[8rem] lg:text-[10rem] [:lang(bn)_&]:not-italic [:lang(bn)_&]:leading-none',
                   m.night && 'text-glow',
                 )}
               >
