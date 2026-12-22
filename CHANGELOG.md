@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Added
 
+- Search engines: every collection and product page has its own title and description in the words customers type, breadcrumbs for Google, Bangla pages in the sitemap, and an IndexNow key (`frontend/public/546803f39294f35f1b861d72498e8953.txt`, public by design) to tell Bing about new pages.
 - "View in 3D" on the product page of every 3D-printed piece (6 lamps, 4 planters, 2 desk pieces): turn and zoom the real model, switch a lamp on, and watch the piece print layer by layer (docs/3d-models.md). Nothing extra loads until it is opened.
 - Phones: a bottom bar with Home, Shop, Cart, Track order and WhatsApp (it replaces the floating WhatsApp button, which covered text).
 - Runs on a 4 GB server (measured: about 0.9 GB idle and 2.0 GB at peak for all 15 containers on a database seeded with a busy year). Every container has a memory cap and Node's heap is capped below it, so a leak or spike stops at its own container and the kernel kills that one only (stateless apps first, Postgres last); `restart` brings it back. Postgres, RabbitMQ and Redis are sized for the cap (128 MB shared buffers, a 256 MB queue memory alarm, Redis `maxmemory` 48 MB with eviction of expiring keys only). All caps can be raised from `.env.production` on a bigger server.

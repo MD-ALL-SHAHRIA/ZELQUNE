@@ -17,8 +17,9 @@ import { MODELS } from '@/features/view3d/models';
 import { View3dButton } from '@/features/view3d/view3d-button';
 import { VisualizerButton } from '@/features/visualizer/visualizer-button';
 import { getProduct, listDistricts } from '@/shared/api/server';
-import { jsonForScript, productJsonLd } from '@/shared/lib/json-ld';
+import { breadcrumbJsonLd, jsonForScript, productJsonLd } from '@/shared/lib/json-ld';
 import { resolvePage } from '@/shared/lib/page-params';
+import { productTitle } from '@/shared/lib/seo';
 import { alternates, href, SITE_URL } from '@/shared/lib/site';
 import { whatsappHref } from '@/shared/lib/whatsapp';
 import { Accordion } from '@/shared/ui/accordion';
@@ -52,7 +53,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { lang, product, name, description, dict } = await load(params);
   const seoTitle = lang === 'bn' ? product.seo.titleBn : product.seo.titleEn;
   return {
-    title: seoTitle ?? `${name} · ${dict.brand.name}`,
+    title: productTitle(dict, name, product.categories[0]?.slug, seoTitle),
     description:
       (lang === 'bn' ? product.seo.descriptionBn : product.seo.descriptionEn) ?? description,
     alternates: alternates(lang, `/products/${product.slug}`),
@@ -73,6 +74,18 @@ export default async function ProductPage({ params }: { params: Params }) {
   ]);
   const preOrder = product.saleMode !== 'IN_STOCK';
   const url = `${SITE_URL}${href(lang, `/products/${product.slug}`)}`;
+  const crumbs = breadcrumbJsonLd([
+    { name: dict.nav.shop, url: `${SITE_URL}${href(lang, '/shop')}` },
+    ...(category
+      ? [
+          {
+            name: lang === 'bn' ? category.nameBn : category.nameEn,
+            url: `${SITE_URL}${href(lang, `/category/${category.slug}`)}`,
+          },
+        ]
+      : []),
+    { name, url },
+  ]);
   const images = productImages(product.media, name, lang, product.slug);
   const faq = dict.faq.items;
   const chat = whatsappHref(chatMessage(dict, name));
@@ -140,7 +153,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: jsonForScript(productJsonLd(product, name, description, url)),
+          __html: jsonForScript([productJsonLd(product, name, description, url), crumbs]),
         }}
       />
       <ProductView

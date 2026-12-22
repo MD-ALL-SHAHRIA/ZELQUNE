@@ -33,10 +33,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...categories.map((c) => `/category/${c.slug}`),
     ...products.map((p) => `/products/${p.slug}`),
   ];
-  return paths.map((path) => ({
-    url: `${SITE_URL}${href('en', path)}`,
-    alternates: {
-      languages: Object.fromEntries(LOCALES.map((l) => [l, `${SITE_URL}${href(l, path)}`])),
-    },
-  }));
+  // One entry per language, so the Bangla pages are found as pages of their own.
+  return paths.flatMap((path) => {
+    const languages = {
+      ...Object.fromEntries(LOCALES.map((l) => [l, `${SITE_URL}${href(l, path)}`])),
+      'x-default': `${SITE_URL}${href('en', path)}`,
+    };
+    return LOCALES.map((l) => ({
+      url: `${SITE_URL}${href(l, path)}`,
+      alternates: { languages },
+    }));
+  });
 }
