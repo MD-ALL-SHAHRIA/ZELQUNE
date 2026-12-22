@@ -8,6 +8,7 @@ import { cn } from '@/shared/lib/cn';
 import { href } from '@/shared/lib/site';
 import { Container, Eyebrow, Heading, Lead } from '@/shared/ui/typography';
 import { type ListingProduct } from './listing-data';
+import { CollectionGuide } from './collection-guide';
 import { ListingGrid } from './listing-grid';
 import { ProductCard } from './product-card';
 
@@ -187,6 +188,14 @@ export function ListingPage({
             ),
           }))}
         />
+        {active ? (
+          <CollectionGuide
+            slug={active.slug}
+            prices={products.flatMap((p) => p.fromPrice?.amountPaisa ?? [])}
+            lang={lang}
+            dict={dict}
+          />
+        ) : null}
         {/* Only while some piece still stands in with a sample photo. */}
         {products.some((p) => !p.primaryMedia) ? (
           <p className="mt-16 text-[0.75rem] tracking-wide text-stone">{dict.landing.sampleNote}</p>

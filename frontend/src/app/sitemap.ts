@@ -28,6 +28,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     listProducts('base').catch(() => []),
     listCategories().catch(() => []),
   ]);
+  // Product photos, so they can be found in image search too.
+  const photos = new Map(
+    products.flatMap((p) => (p.primaryMedia ? [[`/products/${p.slug}`, p.primaryMedia.url]] : [])),
+  );
   const paths = [
     ...PAGES,
     ...categories.map((c) => `/category/${c.slug}`),
@@ -42,6 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return LOCALES.map((l) => ({
       url: `${SITE_URL}${href(l, path)}`,
       alternates: { languages },
+      ...(photos.has(path) ? { images: [photos.get(path)!] } : {}),
     }));
   });
 }
