@@ -66,7 +66,6 @@ export const submitPrivacyRequestSchema = z
     message: 'Tell us what should be corrected',
     path: ['details'],
   });
-export type SubmitPrivacyRequest = z.input<typeof submitPrivacyRequestSchema>;
 
 export const submitPrivacyResultSchema = z.object({ code: privacyCodeSchema });
 export type SubmitPrivacyResult = z.infer<typeof submitPrivacyResultSchema>;

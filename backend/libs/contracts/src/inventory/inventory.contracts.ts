@@ -5,7 +5,6 @@ export type ReservationStatus = (typeof RESERVATION_STATUSES)[number];
 
 export const RELEASE_REASONS = ['COMPENSATION', 'EXPIRED', 'ORDER_CANCELLED'] as const;
 export const releaseReasonSchema = z.enum(RELEASE_REASONS);
-export type ReleaseReason = z.infer<typeof releaseReasonSchema>;
 
 export const MOVEMENT_REASONS = ['RECEIPT', 'ADJUSTMENT', 'SALE', 'RETURN'] as const;
 export const movementReasonSchema = z.enum(MOVEMENT_REASONS);

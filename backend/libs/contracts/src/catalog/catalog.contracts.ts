@@ -6,7 +6,6 @@ export type SaleMode = z.infer<typeof saleModeSchema>;
 
 export const PRODUCT_STATUSES = ['DRAFT', 'ACTIVE', 'ARCHIVED'] as const;
 export const productStatusSchema = z.enum(PRODUCT_STATUSES);
-export type ProductStatus = z.infer<typeof productStatusSchema>;
 
 export const EXPERIMENT_KEYS = ['a', 'b'] as const;
 export const experimentKeySchema = z.enum(EXPERIMENT_KEYS);
