@@ -39,7 +39,12 @@ export function BuildTypes({
           </div>
           <Lead className="max-w-xl lg:justify-self-end">{dict.services.construction.text}</Lead>
         </div>
-        <ul className="reveal scrollbar-none -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-14 sm:overflow-visible sm:px-0 lg:grid-cols-4 lg:pb-16">
+        <ul
+          // Scrolls sideways on phones: keyboard users need to reach it.
+          tabIndex={0}
+          aria-label={d.typesHeading}
+          className="reveal scrollbar-none -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-14 sm:overflow-visible sm:px-0 lg:grid-cols-4 lg:pb-16"
+        >
           {d.types.map((t, i) => (
             <li
               key={t.title}

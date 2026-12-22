@@ -1,19 +1,19 @@
 import Image from 'next/image';
-import { SAMPLE } from '@/content/sample-images';
+import { OWN_PHOTOS } from '@/content/sample-images';
 import { type Dictionary } from '@/i18n/dictionaries/en';
 import { cn } from '@/shared/lib/cn';
 import { Eyebrow, Heading } from '@/shared/ui/typography';
 import { SplitText } from '@/shared/ui/split-text';
 
 /**
- * "A vase by day. A soft lamp by night." A full-bleed split, edge to edge: daylight on cream to
- * the left, the lamp glow on ink to the right, the heading sitting on the seam.
+ * "A sculpture by day. A soft lamp by night." The same Ember Lamp in a full-bleed split: off in
+ * daylight on the left, lit in the evening on the right, the heading sitting on the seam.
  */
 export function DayNight({ dict }: { dict: Dictionary }) {
   const l = dict.landing;
   const moods = [
-    { ...l.day, image: SAMPLE.dayVase, night: false },
-    { ...l.night, image: SAMPLE.nightVase, night: true },
+    { ...l.day, image: OWN_PHOTOS.emberDay, night: false },
+    { ...l.night, image: OWN_PHOTOS.emberNight, night: true },
   ];
   return (
     <section className="relative isolate bg-night">
@@ -27,11 +27,11 @@ export function DayNight({ dict }: { dict: Dictionary }) {
             )}
           >
             <Image
-              src={m.image.src}
+              src={m.image}
               alt=""
               fill
               sizes="(min-width: 768px) 50vw, 100vw"
-              className="-z-10 object-cover"
+              className="-z-10 object-cover object-[50%_70%]"
             />
             <div
               aria-hidden
@@ -72,7 +72,6 @@ export function DayNight({ dict }: { dict: Dictionary }) {
           </Heading>
         </div>
       </div>
-      <p className="absolute bottom-3 right-4 text-[0.75rem] text-ivory/80">{l.sampleNote}</p>
     </section>
   );
 }

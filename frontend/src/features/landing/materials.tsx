@@ -1,17 +1,17 @@
 import Image from 'next/image';
-import { SAMPLE } from '@/content/sample-images';
+import { OWN_PHOTOS, SAMPLE } from '@/content/sample-images';
 import { type Locale } from '@/i18n/config';
 import { type Dictionary } from '@/i18n/dictionaries/en';
 import { CopyText } from '@/shared/ui/copy-text';
 import { Container, Eyebrow, Heading } from '@/shared/ui/typography';
 import { SplitText } from '@/shared/ui/split-text';
 
-/** One close-up per material: wood grain, a warm bulb, clear glass. */
+/** One close-up per material: wood grain, a lit lamp, printed layers. */
 const FALLBACK = { ...SAMPLE.slats, position: 'center' };
 const SWATCHES = [
   { ...SAMPLE.slats, position: 'center' },
-  { ...SAMPLE.vela, position: 'center 30%' },
-  { ...SAMPLE.zenith, position: 'center 30%' },
+  { src: OWN_PHOTOS.arboraGlow, position: 'center 45%' },
+  { src: OWN_PHOTOS.crescentPrint, position: 'center 60%' },
 ];
 
 /**
@@ -58,9 +58,6 @@ export function Materials({ dict }: { dict: Dictionary; lang: Locale }) {
             </li>
           ))}
         </ol>
-        <p className="mt-6 text-center text-[0.75rem] text-stone md:mt-12">
-          {dict.landing.sampleNote}
-        </p>
       </Container>
     </section>
   );

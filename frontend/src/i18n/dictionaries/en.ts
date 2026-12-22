@@ -494,7 +494,7 @@ export const en = {
       'You can change or withdraw your choice at any time with Cookie settings, here or in the footer. Saying no to analytics deletes those cookies straight away. You can also delete cookies in your browser; the website will then ask again.',
     thirdHeading: 'Other services',
     third:
-      'Sample room photos load from Unsplash, which receives your IP address like any web request. Cloudflare provides the bot check on forms. Meta receives data only if you accept marketing cookies.',
+      'Cloudflare provides the bot check on forms. Meta receives data only if you accept marketing cookies.',
     footer: 'Cookie Policy',
   },
   privacyRequest: {
@@ -724,7 +724,6 @@ export const en = {
           items: [
             'The delivery courier receives your name, phone number and address to deliver your order.',
             'Cloudflare runs the bot check on our forms and receives your IP address and basic browser information.',
-            'Sample photos load from Unsplash, which receives your IP address like any website does.',
             'Meta (Facebook) receives data only if you accept marketing cookies and we run ads.',
             'WhatsApp receives only the messages you choose to send us.',
             'Our website and data are hosted by Microsoft Azure, in its Hong Kong data centre.',
@@ -918,7 +917,7 @@ export const en = {
       { title: 'Across Bangladesh', text: 'Delivered to all 64 districts' },
     ],
     businessEyebrow: 'For business',
-    sampleNote: 'Sample photo. Real product photos are coming soon.',
+    sampleNote: 'Sample photo, for inspiration.',
   },
   productSections: { details: 'Details', delivery: 'Delivery and payment', care: 'Care' },
   story: {

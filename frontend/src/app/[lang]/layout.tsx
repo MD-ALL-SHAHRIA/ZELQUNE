@@ -102,8 +102,6 @@ export default async function RootLayout({
         {/* The visitor's saved theme, applied before the first paint (no flash), and the
             first-visit intro flag. */}
         <BootScript code={THEME_SCRIPT + INTRO_SCRIPT} />
-        {/* Sample photos come from Unsplash's CDN until real product photos exist. */}
-        <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="anonymous" />
         {lang === 'bn'
           ? BANGLA_FONTS.map((href) => (
               <link

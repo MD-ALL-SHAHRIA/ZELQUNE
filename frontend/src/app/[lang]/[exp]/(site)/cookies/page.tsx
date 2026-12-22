@@ -33,7 +33,7 @@ export default async function CookiesPage({ params }: { params: PageParams }) {
           </section>
           <section className="space-y-4">
             <h2 className="font-display text-2xl">{c.tableHeading}</h2>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" role="region" tabIndex={0} aria-label={c.tableHeading}>
               <table className="w-full min-w-[40rem] border-collapse text-left text-[0.9rem]">
                 <thead>
                   <tr className="border-b border-line">

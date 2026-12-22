@@ -218,7 +218,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
   - **Cash on delivery:** Or a ৳300 bKash advance
   - **Across Bangladesh:** Delivered to all 64 districts
 - **Business eyebrow:** For business
-- **Sample photo note:** Sample photo. Real product photos are coming soon.
+- **Sample photo note:** Sample photo, for inspiration.
 
 ### Product page
 - **Sections:** Details · Delivery and payment · Care
@@ -466,7 +466,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **changeHeading:** Changing your choice
 - **change:** You can change or withdraw your choice at any time with Cookie settings, here or in the footer. Saying no to analytics deletes those cookies straight away. You can also delete cookies in your browser; the website will then ask again.
 - **thirdHeading:** Other services
-- **third:** Sample room photos load from Unsplash, which receives your IP address like any web request. Cloudflare provides the bot check on forms. Meta receives data only if you accept marketing cookies.
+- **third:** Cloudflare provides the bot check on forms. Meta receives data only if you accept marketing cookies.
 - **footer link:** Cookie Policy
 
 ## Legal pages and form notices
@@ -509,7 +509,6 @@ This policy explains what personal information Zelqune collects through this web
 
 - The delivery courier receives your name, phone number and address to deliver your order.
 - Cloudflare runs the bot check on our forms and receives your IP address and basic browser information.
-- Sample photos load from Unsplash, which receives your IP address like any website does.
 - Meta (Facebook) receives data only if you accept marketing cookies and we run ads.
 - WhatsApp receives only the messages you choose to send us.
 - Our website and data are hosted by Microsoft Azure, in its Hong Kong data centre.

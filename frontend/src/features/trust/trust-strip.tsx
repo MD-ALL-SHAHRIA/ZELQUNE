@@ -66,7 +66,7 @@ export function TrustStrip({ dict, icons }: { dict: Dictionary; icons?: string[]
             <span className="whitespace-nowrap font-display text-[1.45rem] font-medium leading-none text-espresso sm:text-[2rem] [:lang(bn)_&]:font-normal">
               {title}
             </span>
-            <span className="whitespace-nowrap font-display text-[1.15rem] italic leading-none text-espresso/70 sm:text-[1.45rem] [:lang(bn)_&]:not-italic">
+            <span className="whitespace-nowrap font-display text-[1.15rem] italic leading-none text-espresso/90 sm:text-[1.45rem] [:lang(bn)_&]:not-italic">
               {text}
             </span>
           </span>
