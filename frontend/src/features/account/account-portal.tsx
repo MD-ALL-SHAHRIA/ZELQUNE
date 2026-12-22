@@ -102,9 +102,9 @@ export function AccountPortal({
     <div className="space-y-14">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="space-y-2">
-          <p className="font-display text-[2.6rem] leading-tight">
+          <h1 className="font-display text-[2.6rem] leading-tight">
             {fill(c.hello, { name: me.name ?? '' })}
-          </p>
+          </h1>
           <p className="flex items-center gap-2 text-stone">
             {me.email}
             {me.emailVerified ? (

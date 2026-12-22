@@ -76,7 +76,7 @@
 
 | Status | Label |
 |---|---|
-| PENDING_PAYMENT | Awaiting payment |
+| PENDING_PAYMENT | Order received |
 | PAYMENT_SUBMITTED | Checking payment |
 | CONFIRMED | Confirmed |
 | IN_PRODUCTION | Being made |

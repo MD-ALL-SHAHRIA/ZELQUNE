@@ -76,7 +76,7 @@
 
 | স্ট্যাটাস | লেখা |
 |---|---|
-| PENDING_PAYMENT | পেমেন্টের অপেক্ষায় |
+| PENDING_PAYMENT | অর্ডার পেয়েছি |
 | PAYMENT_SUBMITTED | পেমেন্ট যাচাই হচ্ছে |
 | CONFIRMED | অর্ডার নিশ্চিত |
 | IN_PRODUCTION | তৈরি হচ্ছে |

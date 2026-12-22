@@ -283,7 +283,7 @@ export const en = {
     sections: { history: 'Order history', payment: 'Payment', delivery: 'Delivery' },
     courierLink: 'Track with the courier',
     statuses: {
-      PENDING_PAYMENT: 'Awaiting payment',
+      PENDING_PAYMENT: 'Order received',
       PAYMENT_SUBMITTED: 'Checking payment',
       CONFIRMED: 'Confirmed',
       IN_PRODUCTION: 'Being made',

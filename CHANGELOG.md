@@ -7,6 +7,12 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 ## [Unreleased]
 
 ### Fixed
+- The storefront no longer runs out of memory when a crawler asks for many photo sizes at once (9 crashes in production in two days): stock room photos are kept on the site at 1920 px instead of loading 20+ megapixel originals from Unsplash, one thread per resize, no libvips cache, no 3840 px size. Same load: 307 failures and a crash before, none after (peak 367 MB of 768).
+- The WhatsApp button and footer link work: numbers typed as 01… get the country code wa.me needs.
+- Links shared on Facebook, Messenger and WhatsApp show the product photo and the current logo (WebP photos were skipped, and both cards still had the old logo and slogan). New home share card, iPhone and Android home-screen icons.
+- A new cash-on-delivery order says "Order received" instead of "Awaiting payment".
+- Day/night and materials sections show the owner's own lamps and planters instead of stock photos; "Real product photos are coming soon" is gone; Unsplash no longer receives visitors' IP addresses.
+- Accessibility: page title on the 404 page, names for the design-journey steps, keyboard access to sideways-scrolling lists, ribbon contrast, a main heading on the account page.
 - Saving part of a product (the dashboard's product form, or any partial update) no longer wipes the fields it did not send: categories, descriptions, SEO texts and making time were reset by the update schema's defaults. Found in production after a making-time update; the data was restored from the catalog source.
 
 ### Changed
