@@ -73,17 +73,12 @@ export function Footer({
         <div className="absolute bottom-[-20rem] left-[-16rem] size-[40rem] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-brass)_9%,transparent),transparent)]" />
       </div>
 
-      {/* The invitation: a walnut card that rests on the footer's top edge, half over the page,
-          with a room framed by the brand's arch. Fixed walnut tones, so it stands apart from
+      {/* The invitation: an espresso card that rests on the footer's top edge, half over the page,
+          with a room framed by the brand's arch. Fixed tones, so it stands apart from
           both the page and the footer in either theme. */}
       <Container data-footer-invite="">
-        <div className="relative -mt-28 overflow-hidden bg-[linear-gradient(135deg,#8c6a3b_0%,#6f522c_55%,#5b4224_100%)] shadow-[0_40px_90px_-40px_rgba(20,12,8,0.75)] ring-1 ring-[#e9b872]/25 sm:-mt-36">
-          {/* Fine grain of wood: soft vertical lines across the card. */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-0 opacity-[0.035] [background:repeating-linear-gradient(90deg,#fff_0_1px,transparent_1px_14px)]"
-          />
-          <div className="relative grid lg:grid-cols-12">
+        <div className="relative -mt-28 overflow-hidden bg-[radial-gradient(90%_120%_at_85%_20%,#4a3225_0%,transparent_60%),linear-gradient(135deg,#33231b_0%,#241812_100%)] shadow-[0_40px_90px_-40px_rgba(20,12,8,0.75)] ring-1 ring-[#e9b872]/20 sm:-mt-36">
+          <div className="relative grid grid-cols-1 lg:grid-cols-12">
             <div className="px-6 py-10 sm:px-12 sm:py-16 lg:col-span-7 lg:py-20 lg:pr-6 lg:pl-16">
               <p className="flex items-center gap-4 text-xs font-medium uppercase tracking-eyebrow text-[#fdf2e0] [:lang(bn)_&]:text-[0.85rem] [:lang(bn)_&]:tracking-normal">
                 <span aria-hidden className="h-px w-10 bg-[#f4dcb0]" />
@@ -99,7 +94,7 @@ export function Footer({
                 <ButtonLink
                   href={`${href(lang, '/design')}#consult`}
                   size="lg"
-                  className="bg-[#fdf8f0] text-espresso before:bg-[#f4dcb0]"
+                  className="px-5 tracking-[0.12em] bg-[#fdf8f0] text-espresso sm:px-10 sm:tracking-[0.18em] before:bg-[#f4dcb0]"
                 >
                   {f.ctaDesign}
                 </ButtonLink>
@@ -107,7 +102,7 @@ export function Footer({
                   href={href(lang, '/shop')}
                   size="lg"
                   variant="light"
-                  className="border-[#fdf8f0]/70 text-[#fdf8f0] before:bg-[#fdf8f0] hover:text-espresso"
+                  className="border-[#fdf8f0]/70 px-5 tracking-[0.12em] sm:px-10 sm:tracking-[0.18em] text-[#fdf8f0] before:bg-[#fdf8f0] hover:text-espresso"
                 >
                   {f.ctaShop}
                 </ButtonLink>

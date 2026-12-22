@@ -641,14 +641,8 @@ html.intro .intro-name > span {
   }
 }
 
-/* Promise ribbon (features/trust/trust-strip.tsx, ribbon-motion.tsx). Brass in both themes: the
-   logo's gold, set apart from the espresso hero and the paper page. */
-.ribbon {
-  color-scheme: light;
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, #fff 35%, transparent),
-    inset 0 -1px 0 color-mix(in oklab, var(--zq-espresso) 25%, transparent);
-}
+/* Promise ribbon (features/trust/trust-strip.tsx, ribbon-motion.tsx). Dark in both themes, brass
+   only in its hairlines and icons. */
 .ribbon-track {
   mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
   overflow-x: auto;

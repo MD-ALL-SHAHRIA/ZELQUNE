@@ -26,13 +26,13 @@ html[lang='bn'] .hero-slides .rise-word { padding-block: .25em .32em; margin-blo
   /* Four espresso bars part from the centre (transform only, on the GPU). The photo under them
      is painted at once, so it counts as the page's first large paint (LCP) instead of only
      after the reveal ends, as a clip-path reveal would. */
-  .slide-on .slide-reveal .reveal-bars { display: block; }
+  @media (min-width: 1024px) { .slide-on .slide-reveal .reveal-bars { display: block; } }
   .slide-on .reveal-bars > i { animation: 1.3s .9s cubic-bezier(.65,0,.15,1) both; }
   .slide-on .reveal-bars > i:nth-child(1) { animation-name: bar-up; }
   .slide-on .reveal-bars > i:nth-child(2) { animation-name: bar-down; }
   .slide-on .reveal-bars > i:nth-child(3) { animation-name: bar-left; }
   .slide-on .reveal-bars > i:nth-child(4) { animation-name: bar-right; }
-  .slide-on .slide-reveal ~ .slide-fade, .slide-on .slide-fade:has(~ .slide-reveal) { animation-delay: 2s; }
+  @media (min-width: 1024px) { .slide-on .slide-reveal ~ .slide-fade, .slide-on .slide-fade:has(~ .slide-reveal) { animation-delay: 2s; } }
   .slide-on .slide-card { animation: hero-fade 1s calc(1.7s + var(--i) * 150ms) cubic-bezier(.16,1,.3,1) both; }
   .slide-on .slide-zoom { animation: hero-zoom 8s cubic-bezier(.16,1,.3,1) both; }
   /* The loader comes first, the photo opens out behind it, then the loader goes. */
