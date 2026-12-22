@@ -92,9 +92,9 @@ export const SAMPLE = {
 
 /** The owner's own product photos (public/images/own), used where a section is about the pieces. */
 export const OWN_PHOTOS = {
-  /** The same Ember Lamp on the same bedside table: off in daylight, lit in the evening. */
-  emberDay: '/images/own/ember-day.webp',
-  emberNight: '/images/own/ember-night.webp',
+  /** The same Velora Lamp on the same ledge: off in daylight, lit in the evening. */
+  veloraDay: '/images/own/velora-day.webp',
+  veloraNight: '/images/own/velora-night.webp',
   arboraGlow: '/images/own/arbora-glow.webp',
   crescentPrint: '/images/own/crescent-print.webp',
 } as const;
