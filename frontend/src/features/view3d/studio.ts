@@ -1,8 +1,5 @@
 import {
-  AdditiveBlending,
   Box3,
-  CanvasTexture,
-  CircleGeometry,
   Color,
   ConeGeometry,
   DirectionalLight,
@@ -10,52 +7,99 @@ import {
   HemisphereLight,
   MathUtils,
   Mesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
   NeutralToneMapping,
   PCFShadowMap,
   PerspectiveCamera,
   Plane,
-  PlaneGeometry,
-  PMREMGenerator,
   PointLight,
   Scene,
-  ShadowMaterial,
+  ShaderMaterial,
   Spherical,
   Vector3,
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Model3d } from './models';
+import { lampGlow, softShadow, studioRoom } from './stage';
 
 const PRINT_SECONDS = 7;
-const WARM = new Color('#ffb066');
+/** Printed layers are 0.2 mm high; the models are in metres. */
+const LAYER = 0.0002;
+const WARM = new Color('#ffb27c');
+
+export type View = 'whole' | 'close' | 'above';
 
 export interface Studio {
   setLit(on: boolean): void;
   /** Builds the piece from the bottom up, like the printer does. */
   print(onDone: () => void): void;
+  /** Moves the camera smoothly to a set view. */
+  look(view: View): void;
   /** Turns the piece from the keyboard (radians). */
   turn(yaw: number, pitch: number): void;
   zoom(factor: number): void;
   dispose(): void;
 }
 
-/** A soft round glow for the table under a lit lamp. */
-function glowTexture() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const ctx = c.getContext('2d')!;
-  const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-  g.addColorStop(0, 'rgba(255,190,120,0.85)');
-  g.addColorStop(0.35, 'rgba(255,170,95,0.35)');
-  g.addColorStop(1, 'rgba(255,160,80,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 256, 256);
-  return new CanvasTexture(c);
+interface Options {
+  /** Start at night with the lamp coming on. */
+  lit: boolean;
+  /** The visitor asked for less motion. */
+  still: boolean;
+  /** Pixels at the top and bottom covered by the title and the buttons. */
+  inset: { top: number; bottom: number };
+  onProgress(share: number): void;
+  /** The visitor took the camera: no set view is active any more. */
+  onGrab(): void;
+}
+
+/**
+ * The surface of a printed piece: fine layer lines that show only up close (from afar they would
+ * flicker), and for a lampshade a glow that is strongest near the bulb.
+ */
+function printedSurface(mat: MeshStandardMaterial, layer: number, bulb: Vector3 | null) {
+  mat.customProgramCacheKey = () => (bulb ? 'printed-shade' : 'printed');
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uLayer = { value: layer };
+    if (bulb) shader.uniforms.uBulb = { value: bulb };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vAt;')
+      .replace(
+        '#include <project_vertex>',
+        '#include <project_vertex>\nvAt = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+      );
+    let fragment = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nvarying vec3 vAt;\nuniform float uLayer;\nuniform vec3 uBulb;',
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+        float line = vAt.y / uLayer;
+        vec3 up = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+        float side = 1.0 - abs(dot(normal, up));
+        float near = 1.0 - smoothstep(0.18, 0.5, fwidth(line));
+        normal = normalize(normal + up * sin(line * 6.28318) * 0.3 * near * side);`,
+      );
+    if (bulb) {
+      // Thin plastic lit from inside: bright near the bulb, darker where it turns away.
+      fragment = fragment.replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        float glowFar = distance(vAt, uBulb);
+        float glowFace = abs(dot(normalize(normal), normalize(vViewPosition)));
+        totalEmissiveRadiance *= (0.35 + 0.65 * pow(glowFace, 1.3)) * (0.3 + 0.95 / (1.0 + 9.0 * glowFar * glowFar));
+        #ifdef USE_COLOR
+          totalEmissiveRadiance *= mix(vec3(1.0), vColor.rgb, 0.5);
+        #endif`,
+      );
+    }
+    shader.fragmentShader = fragment;
+  };
 }
 
 /**
@@ -67,7 +111,7 @@ export async function createStudio(
   host: HTMLElement,
   url: string,
   model: Model3d,
-  options: { lit: boolean; still: boolean; onProgress(share: number): void },
+  options: Options,
 ): Promise<Studio> {
   // Throws when the device has no WebGL: the dialog then shows its message.
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
@@ -91,12 +135,8 @@ export async function createStudio(
   host.append(canvas);
 
   const scene = new Scene();
-  const pmrem = new PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const env = pmrem.fromScene(room, 0.04);
+  const env = studioRoom(renderer);
   scene.environment = env.texture;
-  room.dispose();
-  pmrem.dispose();
 
   // The piece, standing on y = 0 with its longest side 1 unit long.
   const piece = new Group();
@@ -113,47 +153,67 @@ export async function createStudio(
   const span = raw.getSize(new Vector3());
   const scale = 1 / Math.max(span.x, span.y, span.z);
   piece.scale.setScalar(scale);
-  const height = products.reduce((h, m) => Math.max(h, new Box3().setFromObject(m).max.y), 0);
+  piece.updateMatrixWorld(true);
   scene.add(piece);
+  const height = products.reduce((h, m) => Math.max(h, new Box3().setFromObject(m).max.y), 0);
   const box = new Box3().setFromObject(piece);
   const size = box.getSize(new Vector3());
-  const centre = box.getCenter(new Vector3());
+  // Turns around the piece itself, not around a leaf that reaches out to one side.
+  const solid = products.reduce((b, m) => b.expandByObject(m), new Box3());
+  const centre = solid.getCenter(new Vector3());
+  const radius = (b: Box3) =>
+    Math.hypot(
+      Math.max(b.max.x - centre.x, centre.x - b.min.x),
+      Math.max(b.max.z - centre.z, centre.z - b.min.z),
+    );
+  const reach = (radius(box) + radius(solid)) / 2;
 
-  // Light: a big soft key from the left, the room for everything else.
-  const key = new DirectionalLight('#fff1df', 2.2);
-  key.position.set(-1.3, 3.4, 1.7);
-  key.castShadow = true;
-  key.shadow.mapSize.set(768, 768);
-  key.shadow.radius = 9;
-  key.shadow.bias = -0.0006;
-  key.shadow.normalBias = 0.012;
-  Object.assign(key.shadow.camera, { left: -1.1, right: 1.1, top: 1.3, bottom: -0.9, far: 7 });
-  scene.add(key);
-  const table = new Mesh(new PlaneGeometry(8, 8), new ShadowMaterial({ opacity: 0.15 }));
-  table.rotation.x = -Math.PI / 2;
-  table.receiveShadow = true;
-  scene.add(table);
-
-  // The bulb: a light inside, and a shade that glows brightest near it.
-  const bulbAt = new Vector3(0, height * (model.bulb ?? 0), 0);
-  const bulb = new PointLight(WARM, 0, 4, 1.6);
-  bulb.position.copy(bulbAt);
-  // What the table throws back at the lamp.
-  const bounce = new HemisphereLight('#ffc48a', '#ffb070', 0);
-  const glowMap = glowTexture();
-  const pool = new Mesh(
-    new CircleGeometry(0.85, 48),
-    new MeshBasicMaterial({
-      map: glowMap,
-      transparent: true,
-      opacity: 0,
-      blending: AdditiveBlending,
-      depthWrite: false,
-    }),
+  const triangles = [...products, ...greens].reduce(
+    (n, m) => n + (m.geometry.index?.count ?? 0) / 3,
+    0,
   );
-  pool.rotation.x = -Math.PI / 2;
-  pool.position.y = 0.002;
-  if (model.bulb) scene.add(bulb, bounce, pool);
+  const shadow = softShadow(renderer, scene, reach, size.y, triangles);
+  scene.add(shadow.mesh);
+
+  // The big soft light on the left. Nothing on the table moves, so its shadow is drawn once.
+  const key = new DirectionalLight('#fff0dc', 0);
+  key.position.set(-1.9, 2.9, 1.9);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.radius = 6;
+  key.shadow.bias = -0.0016;
+  key.shadow.normalBias = 0.022;
+  key.shadow.autoUpdate = false;
+  key.shadow.needsUpdate = true;
+  Object.assign(key.shadow.camera, { left: -1.1, right: 1.1, top: 1.3, bottom: -0.9, far: 7 });
+
+  // The bulb: a light inside that the shade lets through and everything else blocks.
+  const bulbAt = new Vector3(0, height * (model.bulb ?? 0), 0);
+  const bulb = new PointLight(WARM, 0, 6, 1.7);
+  bulb.position.copy(bulbAt);
+  bulb.castShadow = true;
+  bulb.shadow.mapSize.set(512, 512);
+  bulb.shadow.radius = 5;
+  bulb.shadow.bias = -0.004;
+  bulb.shadow.normalBias = 0.002;
+  bulb.shadow.camera.near = 0.02;
+  bulb.shadow.autoUpdate = false;
+  bulb.shadow.needsUpdate = true;
+  // What the table throws back at the lamp.
+  const bounce = new HemisphereLight('#ffc48a', '#ff9d58', 0);
+
+  const seeThrough = new ShaderMaterial({
+    fragmentShader: 'void main() { gl_FragColor = vec4(1.0); discard; }',
+  });
+  for (const m of products) {
+    if (!(m.material as MeshStandardMaterial).name.startsWith('shade_')) continue;
+    m.customDistanceMaterial = m.customDepthMaterial = seeThrough;
+  }
+  const glow = model.bulb ? lampGlow(renderer, scene, bulbAt, size.y) : null;
+  // Daylight does not pass through the shade, only the bulb's light does.
+  for (const m of products) m.customDepthMaterial = undefined;
+  scene.add(key);
+  if (glow) scene.add(bulb, bounce, ...glow.all);
 
   // Printing: everything above the layer line is cut away.
   const cut = new Plane(new Vector3(0, -1, 0), 10);
@@ -161,36 +221,16 @@ export async function createStudio(
   const seen = new Set<MeshStandardMaterial>();
   for (const m of products) {
     const mat = m.material as MeshStandardMaterial;
+    const shade = mat.name.startsWith('shade_');
     if (seen.has(mat)) continue;
     seen.add(mat);
     mat.clippingPlanes = [cut];
     mat.clipShadows = true;
-    if (!mat.name.startsWith('shade_')) continue;
-    shades.push({ mat, amber: mat.name === 'shade_amber' });
-    mat.emissive.set(mat.name === 'shade_amber' ? '#ff9d42' : '#ffcf9c');
-    mat.emissiveIntensity = 0;
-    mat.onBeforeCompile = (shader) => {
-      shader.uniforms.uBulb = { value: bulbAt };
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vGlowPos;')
-        .replace(
-          '#include <project_vertex>',
-          '#include <project_vertex>\nvGlowPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
-        );
-      shader.fragmentShader = shader.fragmentShader
-        .replace(
-          '#include <common>',
-          '#include <common>\nvarying vec3 vGlowPos;\nuniform vec3 uBulb;',
-        )
-        // Thin plastic lit from inside: bright near the bulb, darker where it turns away.
-        .replace(
-          '#include <emissivemap_fragment>',
-          `#include <emissivemap_fragment>
-          float glowFar = distance(vGlowPos, uBulb);
-          float glowFace = abs(dot(normalize(normal), normalize(vViewPosition)));
-          totalEmissiveRadiance *= (0.35 + 0.65 * pow(glowFace, 1.3)) * (0.3 + 0.95 / (1.0 + 9.0 * glowFar * glowFar));`,
-        );
-    };
+    printedSurface(mat, LAYER * scale, shade ? bulbAt : null);
+    if (!shade) continue;
+    const amber = mat.name === 'shade_amber';
+    shades.push({ mat, amber });
+    mat.emissive.set(amber ? '#ff9d4a' : '#ffcf9f');
   }
 
   // A small brass nozzle drawing each layer.
@@ -205,55 +245,114 @@ export async function createStudio(
   nozzle.visible = false;
   scene.add(nozzle);
 
-  const camera = new PerspectiveCamera(30, 1, 0.05, 30);
+  const camera = new PerspectiveCamera(26, 1, 0.05, 30);
   const controls = new OrbitControls(camera, canvas);
-  controls.target.set(centre.x, size.y * 0.47, centre.z);
+  const middle = new Vector3(centre.x, size.y * 0.48, centre.z);
+  controls.target.copy(middle);
   controls.enablePan = false;
   controls.enableDamping = !options.still;
-  controls.dampingFactor = 0.07;
-  controls.rotateSpeed = 0.9;
+  controls.dampingFactor = 0.06;
+  controls.rotateSpeed = 0.85;
   controls.minPolarAngle = 0.35;
   controls.maxPolarAngle = Math.PI / 2 - 0.02;
-  controls.autoRotate = !options.still;
-  controls.autoRotateSpeed = 1.4;
+  controls.autoRotateSpeed = 0.9;
+  // The close-up: the upper part of the piece, or of one pot in a set.
+  const [aside, up] = model.focus ?? [0, 0.62];
+  const detail = new Vector3(
+    centre.x + (aside * (solid.max.x - solid.min.x)) / 2,
+    height * up,
+    centre.z,
+  );
   let dirty = true;
+  let flight: {
+    t: number;
+    seconds: number;
+    from: Spherical;
+    to: Spherical;
+    fromAt: Vector3;
+    toAt: Vector3;
+    spin: boolean;
+  } | null = null;
+  const grab = () => {
+    flight = null;
+    controls.autoRotate = false;
+    options.onGrab();
+  };
   controls.addEventListener('change', () => (dirty = true));
-  controls.addEventListener('start', () => (controls.autoRotate = false));
+  controls.addEventListener('start', grab);
 
-  const reach = Math.hypot(size.x, size.z) / 2;
   let fitted = 0;
+  const around = () => new Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+  const place = (s: Spherical) => {
+    camera.position.setFromSpherical(s).add(controls.target);
+    camera.lookAt(controls.target);
+    dirty = true;
+  };
+  const views: Record<View, () => [radius: number, phi: number, theta: number, at: Vector3]> = {
+    whole: () => [fitted, 1.3, 0.5, middle],
+    close: () => [fitted * 0.4, 1.36, 0.28, detail],
+    above: () => [fitted * 0.98, 0.62, 0.7, middle],
+  };
+  function fly(view: View, seconds: number) {
+    const [radius, phi, theta, at] = views[view]();
+    const from = around();
+    // The short way round.
+    const turn = MathUtils.euclideanModulo(theta - from.theta + Math.PI, Math.PI * 2) - Math.PI;
+    const to = new Spherical(radius, phi, from.theta + turn);
+    controls.autoRotate = false;
+    if (options.still) {
+      controls.target.copy(at);
+      return place(to);
+    }
+    const spin = view === 'whole';
+    flight = { t: 0, seconds, from, to, fromAt: controls.target.clone(), toAt: at, spin };
+  }
+
   function resize() {
     const { clientWidth: w, clientHeight: h } = host;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    // The piece stands in the middle of the free space between the title and the buttons.
+    const { top, bottom } = options.inset;
+    const free = Math.max(0.4, (h - top - bottom) / h);
+    camera.setViewOffset(w, h, 0, (bottom - top) / 2, w, h);
     camera.updateProjectionMatrix();
     // The whole piece fits, however tall or narrow the screen is.
-    const v = MathUtils.degToRad(camera.fov) / 2;
+    const v = Math.tan(MathUtils.degToRad(camera.fov) / 2);
     const fit =
-      Math.max(reach / (Math.tan(v) * camera.aspect), (size.y * 0.62) / Math.tan(v)) * 1.02 +
-      reach * 0.6;
-    if (fitted) camera.position.sub(controls.target).multiplyScalar(fit / fitted);
-    else camera.position.setFromSpherical(new Spherical(1, 1.28, 0.5)).multiplyScalar(fit);
-    camera.position.add(controls.target);
+      Math.max((reach * 0.86) / (v * camera.aspect), (size.y * 0.5 + reach * 0.2) / (v * free)) +
+      reach * 0.55;
+    if (fitted) {
+      const k = fit / fitted;
+      camera.position.sub(controls.target).multiplyScalar(k).add(controls.target);
+      if (flight) {
+        flight.from.radius *= k;
+        flight.to.radius *= k;
+      }
+    } else place(new Spherical(fit * 1.5, 1.08, -0.75));
     fitted = fit;
-    controls.minDistance = fit * 0.32;
-    controls.maxDistance = fit * 1.35;
+    controls.minDistance = fit * 0.22;
+    controls.maxDistance = fit * 1.5;
     dirty = true;
   }
   const watcher = new ResizeObserver(resize);
   watcher.observe(host);
   resize();
 
-  let light = options.lit && model.bulb ? 1 : 0;
-  let lightGoal = light;
+  // Two dimmers: the daylight in the room and the bulb. A lamp opened at night starts in the dark.
+  const night = { now: options.lit ? 1 : 0, goal: options.lit ? 1 : 0 };
+  const lamp = { now: 0, goal: options.lit ? 1 : 0 };
   function applyLight() {
-    key.intensity = MathUtils.lerp(2.2, 0.22, light);
-    scene.environmentIntensity = MathUtils.lerp(0.62, 0.1, light);
-    bulb.intensity = light * 1.7;
-    bounce.intensity = light * 0.32;
-    (pool.material as MeshBasicMaterial).opacity = light * 0.5;
-    for (const s of shades) s.mat.emissiveIntensity = light * (s.amber ? 1.9 : 2.1);
+    const on = MathUtils.smoothstep(lamp.now, 0, 1);
+    key.intensity = MathUtils.lerp(2.7, 0.11, night.now);
+    scene.environmentIntensity = MathUtils.lerp(0.86, 0.15, night.now);
+    shadow.setStrength(MathUtils.lerp(0.95, 0.4, night.now));
+    bulb.intensity = on * 1.35;
+    bounce.intensity = on * 0.18;
+    glow?.set(on);
+    for (const s of shades) s.mat.emissiveIntensity = on * (s.amber ? 1.5 : 1.3);
+    dirty = true;
   }
   applyLight();
 
@@ -261,16 +360,29 @@ export async function createStudio(
   const showGreens = (on: boolean) => greens.forEach((g) => (g.visible = on));
 
   let frame = 0;
+  let drawn = 0;
+  let slow = 0;
   let last = performance.now();
+  let opening = options.still ? 0 : 0.7;
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
-    const dt = Math.min((now - last) / 1000, 0.1);
+    const gap = now - last;
+    const dt = Math.min(gap / 1000, 0.12);
     last = now;
-    if (light !== lightGoal) {
-      const step = options.still ? 1 : dt * 2.2;
-      light = MathUtils.clamp(light + Math.sign(lightGoal - light) * step, 0, 1);
+    // A phone that cannot keep up gets fewer pixels instead of a stutter.
+    if (drawn > 4 && drawn < 40) {
+      slow += gap > 34 ? 1 : 0;
+      if (slow === 10) {
+        renderer.setPixelRatio(1);
+        resize();
+      }
+    }
+    opening -= dt;
+    if (night.now !== night.goal || (lamp.now !== lamp.goal && opening <= 0)) {
+      const step = options.still ? 1 : dt * 1.5;
+      night.now += MathUtils.clamp(night.goal - night.now, -step, step);
+      lamp.now += MathUtils.clamp(lamp.goal - lamp.now, -step, step);
       applyLight();
-      dirty = true;
     }
     if (printing) {
       const t = (now - printing.from) / 1000 / PRINT_SECONDS;
@@ -282,6 +394,8 @@ export async function createStudio(
         y,
         centre.z + Math.sin(a * 1.31) * size.z * 0.4,
       );
+      key.shadow.needsUpdate = true;
+      shadow.setStrength(0.95 * Math.min(1, 0.35 + t));
       dirty = true;
       if (t >= 1) {
         const { done } = printing;
@@ -292,34 +406,53 @@ export async function createStudio(
         done();
       }
     }
-    controls.update(dt);
+    if (flight) {
+      flight.t = Math.min(1, flight.t + dt / flight.seconds);
+      const { t, from, to, fromAt, toAt, spin } = flight;
+      const k = 1 - (1 - t) ** 4;
+      controls.target.lerpVectors(fromAt, toAt, k);
+      place(
+        new Spherical(
+          MathUtils.lerp(from.radius, to.radius, k),
+          MathUtils.lerp(from.phi, to.phi, k),
+          MathUtils.lerp(from.theta, to.theta, k),
+        ),
+      );
+      if (t === 1) {
+        flight = null;
+        controls.autoRotate = spin;
+      }
+    } else controls.update(dt);
     if (!dirty) return;
     dirty = false;
+    drawn++;
     renderer.render(scene, camera);
   }
+  fly('whole', 2.4);
   frame = requestAnimationFrame(tick);
 
   return {
     setLit(on) {
-      lightGoal = on && model.bulb ? 1 : 0;
+      night.goal = lamp.goal = on && model.bulb ? 1 : 0;
     },
     print(done) {
       showGreens(false);
       nozzle.visible = true;
       printing = { from: performance.now(), done };
     },
+    look: (view) => fly(view, 1.6),
     turn(yaw, pitch) {
-      controls.autoRotate = false;
-      const s = new Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+      grab();
+      const s = around();
       s.theta += yaw;
       s.phi = MathUtils.clamp(s.phi + pitch, controls.minPolarAngle, controls.maxPolarAngle);
-      camera.position.setFromSpherical(s).add(controls.target);
-      dirty = true;
+      place(s);
     },
     zoom(factor) {
-      controls.autoRotate = false;
-      camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target);
-      dirty = true;
+      grab();
+      const s = around();
+      s.radius = MathUtils.clamp(s.radius * factor, controls.minDistance, controls.maxDistance);
+      place(s);
     },
     dispose() {
       cancelAnimationFrame(frame);
@@ -332,9 +465,12 @@ export async function createStudio(
         mat.map?.dispose();
         mat.dispose();
       });
+      seeThrough.dispose();
+      shadow.dispose();
+      glow?.dispose();
       env.dispose();
-      glowMap.dispose();
-      key.shadow.dispose();
+      key.dispose();
+      bulb.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();

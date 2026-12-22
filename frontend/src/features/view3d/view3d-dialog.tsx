@@ -5,8 +5,8 @@ import { Layers, Lightbulb, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { type Dictionary } from '@/i18n/dictionaries/en';
 import { cn } from '@/shared/lib/cn';
-import { MODELS } from './models';
-import type { Studio } from './studio';
+import { MODELS, MODELS_VERSION } from './models';
+import type { Studio, View } from './studio';
 
 export interface View3dCopy {
   text: Dictionary['premium']['view3d'];
@@ -24,7 +24,14 @@ const KEYS: Record<string, (s: Studio) => void> = {
   '-': (s) => s.zoom(1.14),
 };
 
-/** Full-screen 3D view of one piece, with a light switch for lamps and a "watch it print" run. */
+const startsLit = (lamp: boolean) => lamp && document.documentElement.dataset.theme === 'dark';
+
+const VIEWS: View[] = ['whole', 'close', 'above'];
+
+/**
+ * Full-screen 3D studio for one piece: set views, a light switch for lamps and a "watch it print"
+ * run. On the Night theme a lamp opens in a dark room and comes on.
+ */
 export default function View3dDialog({
   open,
   onOpenChange,
@@ -45,7 +52,8 @@ export default function View3dDialog({
   const studio = useRef<Studio | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [progress, setProgress] = useState(0);
-  const [lit, setLit] = useState(false);
+  const [lit, setLit] = useState(() => startsLit(lamp));
+  const [view, setView] = useState<View | null>('whole');
   const [printing, setPrinting] = useState(false);
 
   useEffect(() => {
@@ -54,9 +62,11 @@ export default function View3dDialog({
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     void import('./studio')
       .then(({ createStudio }) =>
-        createStudio(host, `/models/${slug}.glb`, model, {
-          lit: false,
+        createStudio(host, `/models/${slug}.glb?v=${MODELS_VERSION}`, model, {
+          lit: startsLit(lamp),
           still,
+          inset: { top: 64, bottom: 168 },
+          onGrab: () => setView(null),
           onProgress: (share) => !gone && setProgress(Math.min(1, share)),
         }),
       )
@@ -74,17 +84,25 @@ export default function View3dDialog({
       studio.current = null;
       setState('loading');
       setProgress(0);
-      setLit(false);
+      setLit(startsLit(lamp));
+      setView('whole');
       setPrinting(false);
     };
-  }, [host, model, slug]);
+  }, [host, lamp, model, slug]);
 
   const light = (on: boolean) => {
     setLit(on);
     studio.current?.setLit(on);
   };
-  const chip =
-    'flex h-12 flex-1 items-center justify-center gap-2.5 border px-4 text-sm font-medium transition-colors disabled:opacity-50 sm:flex-none sm:px-7';
+  const names: Record<View, string> = {
+    whole: t.viewWhole,
+    close: t.viewClose,
+    above: t.viewAbove,
+  };
+  const ready = state === 'ready';
+  const button =
+    'flex h-12 flex-1 items-center justify-center gap-2.5 whitespace-nowrap px-4 text-sm font-medium ring-1 ring-inset transition-colors duration-300 disabled:opacity-50 sm:flex-none sm:px-8';
+  const quiet = 'ring-current/35 hover:bg-current/8';
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -94,28 +112,18 @@ export default function View3dDialog({
           data-testid="view-3d-dialog"
           data-state3d={state}
           className={cn(
-            'fixed inset-0 z-50 flex flex-col outline-none transition-colors duration-700 motion-safe:data-[state=open]:animate-[fade-in_300ms_ease-out]',
-            lit ? 'bg-[#17100c] text-[#f6eee2]' : 'bg-[#e9dfd0] text-[#3b2922]',
+            'fixed inset-0 z-[65] flex flex-col justify-between overflow-hidden outline-none transition-colors duration-1000 motion-safe:data-[state=open]:animate-[fade-in_400ms_ease-out]',
+            lit ? 'bg-[#140d09] text-[#f6eee2]' : 'bg-[#cbb59b] text-[#33221b]',
           )}
         >
+          {/* Daylight on a plaster wall; at night it fades and only the lamp is left. */}
           <div
             aria-hidden
             className={cn(
-              'pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,#f8f2e8,#e3d6c3_75%)] transition-opacity duration-700',
+              'pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_42%_38%,#efe4d5,#dccab3_55%,#c2a98c)] transition-opacity duration-1000',
               lit && 'opacity-0',
             )}
           />
-          <div className="relative z-10 flex items-center justify-between gap-4 py-3 pl-5 pr-3 md:px-10 md:py-5">
-            <Dialog.Title className="font-display text-2xl font-medium leading-tight">
-              {name}
-            </Dialog.Title>
-            <Dialog.Close
-              aria-label={copy.close}
-              className="grid size-12 shrink-0 place-items-center"
-            >
-              <X aria-hidden strokeWidth={1.3} className="size-6" />
-            </Dialog.Close>
-          </div>
 
           <div
             role="group"
@@ -127,16 +135,16 @@ export default function View3dDialog({
               e.preventDefault();
               act(studio.current);
             }}
-            className="relative min-h-0 flex-1 cursor-grab focus-visible:outline-2 focus-visible:-outline-offset-4 active:cursor-grabbing"
+            className="absolute inset-0 cursor-grab focus-visible:outline-2 focus-visible:-outline-offset-4 active:cursor-grabbing"
           >
             <div
               ref={setHost}
               className={cn(
-                'absolute inset-0 transition-opacity duration-700',
-                state === 'ready' ? 'opacity-100' : 'opacity-0',
+                'absolute inset-0 transition-opacity duration-1000',
+                ready ? 'opacity-100' : 'opacity-0',
               )}
             />
-            {state !== 'ready' ? (
+            {ready ? null : (
               <div
                 role="status"
                 className="absolute inset-0 grid place-items-center px-8 text-center"
@@ -144,9 +152,9 @@ export default function View3dDialog({
                 {state === 'failed' ? (
                   <p className="max-w-xs leading-relaxed">{t.failed}</p>
                 ) : (
-                  <div className="w-44 space-y-4">
-                    <p className="text-sm">{t.loading}</p>
-                    <div aria-hidden className="h-0.5 bg-current/15">
+                  <div className="w-52 space-y-5">
+                    <p className="font-display text-2xl font-medium">{t.loading}</p>
+                    <div aria-hidden className="h-px bg-current/20">
                       <div
                         className="h-full origin-left bg-current transition-transform duration-300"
                         style={{ transform: `scaleX(${Math.max(0.04, progress)})` }}
@@ -155,24 +163,89 @@ export default function View3dDialog({
                   </div>
                 )}
               </div>
-            ) : null}
+            )}
           </div>
 
-          {state !== 'failed' ? (
-            <div className="relative z-10 space-y-3 px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] pt-2 text-center md:pb-8">
-              <p className="text-sm opacity-75">{t.hint}</p>
-              <div className="mx-auto flex max-w-md justify-center gap-3">
+          {/* The title and the buttons stay readable when the piece fills the screen. */}
+          <div
+            aria-hidden
+            className={cn(
+              'pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b to-transparent transition-opacity duration-500',
+              lit ? 'from-[#140d09]' : 'from-[#dfcfba]',
+              view === 'whole' ? 'opacity-0' : 'opacity-100',
+            )}
+          />
+          <div
+            aria-hidden
+            className={cn(
+              'pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t to-transparent transition-opacity duration-500',
+              lit ? 'from-[#140d09] via-[#140d09]/75' : 'from-[#c9b295] via-[#c9b295]/75',
+              view === 'whole' ? 'opacity-0' : 'opacity-100',
+            )}
+          />
+
+          <div className="pointer-events-none relative flex items-start justify-between gap-4 pl-5 pr-3 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] md:px-10 md:pt-6">
+            <Dialog.Title className="pt-1.5 font-display text-3xl font-medium leading-tight md:text-4xl">
+              {name}
+            </Dialog.Title>
+            <Dialog.Close
+              aria-label={copy.close}
+              className="pointer-events-auto grid size-12 shrink-0 place-items-center transition-opacity hover:opacity-70"
+            >
+              <X aria-hidden strokeWidth={1.3} className="size-7" />
+            </Dialog.Close>
+          </div>
+
+          {state === 'failed' ? null : (
+            <div
+              className={cn(
+                'pointer-events-none relative px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] transition-opacity duration-1000 md:pb-8',
+                ready ? 'opacity-100' : 'opacity-0',
+              )}
+            >
+              <p
+                className={cn(
+                  'pb-1 text-center text-sm transition-opacity duration-500',
+                  view === 'whole' && !printing ? 'opacity-80' : 'opacity-0',
+                )}
+              >
+                {t.hint}
+              </p>
+              <div className="mx-auto flex max-w-sm justify-center sm:gap-4">
+                {VIEWS.map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    aria-pressed={view === v}
+                    disabled={!ready}
+                    onClick={() => {
+                      setView(v);
+                      studio.current?.look(v);
+                    }}
+                    className={cn(
+                      'pointer-events-auto h-12 flex-1 whitespace-nowrap px-2 text-sm underline-offset-8 transition-opacity duration-300 sm:flex-none sm:px-4',
+                      view === v
+                        ? 'font-medium underline decoration-1'
+                        : 'opacity-80 hover:opacity-100',
+                    )}
+                  >
+                    {names[v]}
+                  </button>
+                ))}
+              </div>
+              <div className="mx-auto flex max-w-md justify-center gap-3 pt-1">
                 {lamp ? (
                   <button
                     type="button"
                     aria-pressed={lit}
-                    disabled={state !== 'ready' || printing}
+                    disabled={!ready || printing}
                     onClick={() => light(!lit)}
                     className={cn(
-                      chip,
+                      button,
+                      'pointer-events-auto',
                       lit
-                        ? 'border-[#f2c58a] bg-[#f2c58a] text-[#2b1c14]'
-                        : 'border-current/40 hover:bg-current/5',
+                        ? 'bg-[#f2c58a] text-[#2b1c14] ring-[#f2c58a] hover:bg-[#f7d3a3]'
+                        : 'bg-[#33221b] text-[#f6eee2] ring-[#33221b] hover:bg-[#4a342a]',
                     )}
                   >
                     <Lightbulb aria-hidden strokeWidth={1.4} className="size-5" />
@@ -181,20 +254,22 @@ export default function View3dDialog({
                 ) : null}
                 <button
                   type="button"
-                  disabled={state !== 'ready' || printing}
+                  disabled={!ready || printing}
                   onClick={() => {
                     light(false);
+                    setView('whole');
                     setPrinting(true);
+                    studio.current?.look('whole');
                     studio.current?.print(() => setPrinting(false));
                   }}
-                  className={cn(chip, 'border-current/40 hover:bg-current/5')}
+                  className={cn(button, quiet, 'pointer-events-auto')}
                 >
                   <Layers aria-hidden strokeWidth={1.4} className="size-5" />
                   {printing ? t.printing : t.print}
                 </button>
               </div>
             </div>
-          ) : null}
+          )}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
