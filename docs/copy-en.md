@@ -394,6 +394,8 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
   - **Wall panels:** Sculpted wood and warm light for a feature wall.
   - **Shelves:** Floating shelves in bold, sculptural shapes.
   - **Lighting:** Sculptural lamps with a soft, warm glow.
+  - **Planters:** Sculptural planters for your favourite plants.
+  - **Desk accessories:** Small, sculptural pieces for a tidy desk.
 
 ### Premium build (for owner review)
 - **Scroll cue:** Scroll

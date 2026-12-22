@@ -1102,6 +1102,8 @@ export const en = {
       'wall-panels': 'Sculpted wood and warm light for a feature wall.',
       shelves: 'Floating shelves in bold, sculptural shapes.',
       lighting: 'Sculptural lamps with a soft, warm glow.',
+      planters: 'Sculptural planters for your favourite plants.',
+      desk: 'Small, sculptural pieces for a tidy desk.',
     } as Record<string, string | undefined>,
   },
   services: {

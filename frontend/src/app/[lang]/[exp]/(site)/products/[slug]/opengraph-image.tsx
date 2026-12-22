@@ -2,8 +2,9 @@ import { ImageResponse } from 'next/og';
 import { productImages } from '@/features/catalog/product-images';
 import { en } from '@/i18n/dictionaries/en';
 import { formatNumber } from '@/i18n/format';
-import { getProduct, REVALIDATE_SECONDS } from '@/shared/api/server';
+import { getProduct } from '@/shared/api/server';
 import { resolvePage } from '@/shared/lib/page-params';
+import { photoAsJpeg } from '@/shared/lib/photo-jpeg';
 
 // ISR like the page: rendered on first request, refreshed at most every 5 minutes.
 export const revalidate = 300;
@@ -40,25 +41,10 @@ async function googleFont(family: string, weight: number, text: string) {
 const LOGO =
   'M490 702V495.5A136.5 136.5 0 0 1 763 495.5V702Z M573.25 483.5A63 63 0 0 1 696.75 483.5Z M490 483.5H733.2L714.7 503.5H490Z M643.5 503.5H714.7L527.5 702H490V668.5Z';
 
-/**
- * The photo as a JPEG data URL (the renderer draws only JPEG and PNG). Uploads are WebP, so it goes
- * through this app's own image optimizer, which answers JPEG when WebP is not accepted.
- */
+/** The photo as a data URL, which the renderer can draw. */
 async function photo(src: string): Promise<string | null> {
-  try {
-    const origin = `http://127.0.0.1:${process.env.PORT ?? 3100}`;
-    const url = `${origin}/_next/image?url=${encodeURIComponent(src)}&w=1080&q=80`;
-    const res = await fetch(url, {
-      headers: { accept: 'image/jpeg,image/png' },
-      next: { revalidate: REVALIDATE_SECONDS },
-    });
-    const type = res.headers.get('content-type') ?? '';
-    if (!res.ok || !/image\/(jpeg|png)/.test(type)) return null;
-    const bytes = Buffer.from(await res.arrayBuffer());
-    return `data:${type.split(';')[0]};base64,${bytes.toString('base64')}`;
-  } catch {
-    return null;
-  }
+  const jpeg = await photoAsJpeg(src, 1080);
+  return jpeg && `data:${jpeg.type};base64,${Buffer.from(jpeg.bytes).toString('base64')}`;
 }
 
 /**

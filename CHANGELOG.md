@@ -15,6 +15,8 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Fixed
 
+- Order emails show the ordered product's own photo (`/email/products/<slug>.jpg`, made from its first photo; only six demo products had one, so real orders would have shown broken pictures) and no longer say "Handcrafted" or "Solid wood".
+- Planters and Desk accessories have their own line under the title, like the other categories.
 - The storefront no longer runs out of memory when a crawler asks for many photo sizes at once (9 crashes in production in two days): stock room photos are kept on the site at 1920 px instead of loading 20+ megapixel originals from Unsplash, one thread per resize, no libvips cache, no 3840 px size. Same load: 307 failures and a crash before, none after (peak 367 MB of 768).
 - The WhatsApp button and footer link work: numbers typed as 01… get the country code wa.me needs.
 - Links shared on Facebook, Messenger and WhatsApp show the product photo and the current logo (WebP photos were skipped, and both cards still had the old logo and slogan). New home share card, iPhone and Android home-screen icons.

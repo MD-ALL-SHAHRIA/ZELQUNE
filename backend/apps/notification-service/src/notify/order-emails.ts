@@ -26,13 +26,12 @@ export interface PlacedTotals {
 }
 
 const site = (base: string) => base.replace(/\/$/, '');
-/** Email-sized product photos served by the storefront (frontend/public/email/products). */
-const SIGNATURE_PIECE = 'alo-arch-panel';
+/** Email-sized product photos, made by the storefront from each product's first photo. */
 export const productPhoto = (base: string, slug?: string | null) =>
-  `${site(base)}/email/products/${slug || SIGNATURE_PIECE}.jpg`;
+  slug ? `${site(base)}/email/products/${slug}.jpg` : `${site(base)}/email/signature.jpg`;
 const hero = (base: string, c: { productSlug?: string | null; lang: Lang }) => ({
   url: productPhoto(base, c.productSlug),
-  alt: c.lang === 'bn' ? 'Zelqune-এর হাতে তৈরি পণ্য' : 'A handcrafted Zelqune piece',
+  alt: c.lang === 'bn' ? 'Zelqune-এর একটি পণ্য' : 'A Zelqune piece',
 });
 const qty = (lang: Lang, n: number) => (lang === 'bn' ? `পরিমাণ ${n}` : `Qty ${n}`);
 const track = (base: string, c: { code: string; lang: Lang }) => ({
@@ -187,8 +186,8 @@ export function orderStatusEmail(c: EmailContact, status: EmailedStatus, base: s
       eyebrow: bn ? 'তৈরি হচ্ছে' : 'In the workshop',
       heading: bn ? 'আপনার পণ্য তৈরি হচ্ছে।' : 'Your piece is being made.',
       line: bn
-        ? 'আমাদের ওয়ার্কশপে আপনার পণ্য হাতে তৈরি হচ্ছে। প্রস্তুত হলেই পাঠিয়ে দেব।'
-        : "It's being made by hand in our workshop. We'll send it as soon as it's ready.",
+        ? 'আমাদের ওয়ার্কশপে আপনার পণ্য তৈরি হচ্ছে। প্রস্তুত হলেই পাঠিয়ে দেব।'
+        : "It's being made in our workshop. We'll send it as soon as it's ready.",
     },
     SHIPPED: {
       at: 3,

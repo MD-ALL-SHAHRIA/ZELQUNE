@@ -131,8 +131,8 @@ export function authEmail(m: AuthMail, site: string): EmailMessage {
     heading: c.subject,
     site,
     hero: {
-      url: `${site.replace(/\/$/, '')}/email/products/alo-arch-panel.jpg`,
-      alt: m.lang === 'bn' ? 'Zelqune-এর হাতে তৈরি পণ্য' : 'A handcrafted Zelqune piece',
+      url: `${site.replace(/\/$/, '')}/email/signature.jpg`,
+      alt: m.lang === 'bn' ? 'Zelqune-এর একটি ল্যাম্প' : 'A Zelqune lamp',
     },
     lines: c.lines,
     button: { label: c.button ?? '', url: link(m, site) },

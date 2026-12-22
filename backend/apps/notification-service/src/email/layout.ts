@@ -12,7 +12,7 @@ export interface EmailItem {
   /** Second line, e.g. "Qty 1". */
   meta: string;
   price: string;
-  /** Absolute photo URL (storefront /email/products/<slug>.jpg). */
+  /** Absolute photo URL (storefront /email/products/<slug>.jpg, always answers). */
   image?: string;
 }
 
@@ -156,8 +156,8 @@ export function renderEmail(c: EmailContent): EmailMessage {
 
   const promises = c.site
     ? `<tr><td style="padding:48px 40px 0">${T}><tr>${(bn
-        ? ['ঢাকায় হাতে তৈরি', 'নিরেট কাঠ, উষ্ণ আলো', 'আপনার জন্য বানানো']
-        : ['Handcrafted in Dhaka', 'Solid wood, warm light', 'Made for you']
+        ? ['ঢাকায় তৈরি', 'উষ্ণ আলো', 'অর্ডারে বানানো']
+        : ['Made in Dhaka', 'Warm light', 'Made to order']
       )
         .map(
           (t, i) =>
@@ -184,7 +184,7 @@ export function renderEmail(c: EmailContent): EmailMessage {
     : '';
   const footer = `${T} style="max-width:600px;background:${NIGHT}"><tr><td align="center" style="padding:40px 24px 0">
 <img src="cid:${LOGO_CID}" width="96" height="63" alt="ZELQUNE" style="display:block;margin:0 auto;border:0;width:96px;height:auto;font-family:Georgia,serif;font-size:16px;letter-spacing:6px;color:${BRASS}"></td></tr>
-${nav}<tr><td align="center" style="padding:22px 24px 36px;font-family:${sans};font-size:12px;line-height:1.8;color:#A99683">${bn ? 'ঢাকায় হাতে তৈরি, বাংলাদেশ' : 'Handcrafted in Dhaka, Bangladesh'}<br><a href="mailto:support@zelqune.com" style="color:#A99683;text-decoration:underline">support@zelqune.com</a><br><span style="color:#7E6C5D">© 2026 Zelqune · ${bn ? 'অর্ডার বা অ্যাকাউন্টের কারণে এই ইমেইল পাঠানো হয়েছে।' : 'You received this email because of an order or account at Zelqune.'}</span></td></tr></table>`;
+${nav}<tr><td align="center" style="padding:22px 24px 36px;font-family:${sans};font-size:12px;line-height:1.8;color:#A99683">${bn ? 'ঢাকায় ডিজাইন ও তৈরি, বাংলাদেশ' : 'Designed and made in Dhaka, Bangladesh'}<br><a href="mailto:support@zelqune.com" style="color:#A99683;text-decoration:underline">support@zelqune.com</a><br><span style="color:#7E6C5D">© 2026 Zelqune · ${bn ? 'অর্ডার বা অ্যাকাউন্টের কারণে এই ইমেইল পাঠানো হয়েছে।' : 'You received this email because of an order or account at Zelqune.'}</span></td></tr></table>`;
 
   const html = `<!doctype html><html lang="${c.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>${esc(c.subject)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
