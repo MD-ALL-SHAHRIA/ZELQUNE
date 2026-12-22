@@ -48,6 +48,82 @@ export const en = {
       },
     },
   },
+  /** Questions buyers ask about each collection (under its products). */
+  guides: {
+    eyebrow: 'Good to know',
+    categories: {
+      lighting: [
+        {
+          q: 'How much does a table lamp cost?',
+          a: 'Our table lamps cost {from} to {to}, and you can pay cash on delivery. The delivery fee is shown before you order.',
+        },
+        {
+          q: 'Which lamp suits a bedside table or desk?',
+          a: 'Our lamps are 17 to 27 cm tall, so all of them fit a bedside table or a desk. Tap View in 3D on a lamp to see it from every side with its light on.',
+        },
+        {
+          q: 'How long does a lamp take to arrive?',
+          a: 'Each lamp is 3D printed for you in Dhaka in 3–5 days. The courier then takes 1–2 days in Dhaka and 2–4 days outside Dhaka.',
+        },
+      ],
+      planters: [
+        {
+          q: 'How much does an indoor planter cost?',
+          a: 'Our indoor planters cost {from} to {to}, and you can pay cash on delivery. The delivery fee is shown before you order.',
+        },
+        {
+          q: 'Which plants suit these planters?',
+          a: 'They are sized for small indoor plants. If a planter has no drainage holes, keep the plant in a small nursery pot inside it, or water lightly.',
+        },
+        {
+          q: 'How long does a planter take to arrive?',
+          a: 'Each planter is 3D printed for you in Dhaka in 3–5 days. The courier then takes 1–2 days in Dhaka and 2–4 days outside Dhaka.',
+        },
+      ],
+      desk: [
+        {
+          q: 'How much does a desk organizer or pen holder cost?',
+          a: 'Our desk pieces cost {from} to {to}, and you can pay cash on delivery. The delivery fee is shown before you order.',
+        },
+        {
+          q: 'What do they hold?',
+          a: 'The Ghost Pen Cup keeps pens and pencils together. The Desk Organizer has three cups for pens, markers, scissors, clips and other small things.',
+        },
+        {
+          q: 'How long does a desk piece take to arrive?',
+          a: 'Each piece is 3D printed for you in Dhaka in 3–5 days. The courier then takes 1–2 days in Dhaka and 2–4 days outside Dhaka.',
+        },
+      ],
+      shelves: [
+        {
+          q: 'How much does a wooden wall shelf cost?',
+          a: 'Our wall shelves cost {from} to {to}, and you can pay cash on delivery. The delivery fee is shown before you order.',
+        },
+        {
+          q: 'How do I know a shelf will suit my wall?',
+          a: 'Open a shelf and tap See it on your wall, then add a photo of your own wall to see the shelf there before you order.',
+        },
+        {
+          q: 'How long does a wall shelf take to arrive?',
+          a: 'Each one is made for you in Dhaka in 7 days. The courier then takes 1–2 days in Dhaka and 2–4 days outside Dhaka.',
+        },
+      ],
+      'wall-panels': [
+        {
+          q: 'How much does a decorative wall panel cost?',
+          a: 'Our wall panels cost {from} to {to}, and you can pay cash on delivery. The delivery fee is shown before you order.',
+        },
+        {
+          q: 'How do I hang a wall panel?',
+          a: 'It comes with screws and hooks: drill two holes and hang it. Tap See it on your wall first to choose the best place.',
+        },
+        {
+          q: 'How long does a wall panel take to arrive?',
+          a: 'Each one is made for you in Dhaka in 7 days. The courier then takes 1–2 days in Dhaka and 2–4 days outside Dhaka.',
+        },
+      ],
+    },
+  },
   nav: {
     home: 'Home',
     shop: 'Shop',
