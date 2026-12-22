@@ -6,10 +6,19 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ## [Unreleased]
 
+### Added
+- Runs on a 4 GB server (measured: about 0.9 GB idle and 2.0 GB at peak for all 15 containers on a database seeded with a busy year). Every container has a memory cap and Node's heap is capped below it, so a leak or spike stops at its own container and the kernel kills that one only (stateless apps first, Postgres last); `restart` brings it back. Postgres, RabbitMQ and Redis are sized for the cap (128 MB shared buffers, a 256 MB queue memory alarm, Redis `maxmemory` 48 MB with eviction of expiring keys only). All caps can be raised from `.env.production` on a bigger server.
+- Health checks for Caddy and the dashboard (every container now has one).
+- `infra/scripts/healthwatch.sh`, a watchdog for cron: low RAM, swap, CPU load, full disk, stopped, unhealthy or memory-killed containers and a stale backup. It restarts a container that stays unhealthy and posts problems and the all-clear to a webhook (`ALERT_WEBHOOK_URL`).
+- `infra/scripts/restore-test.sh`: a weekly proof that the newest backup restores, into a throwaway database with no network. `backup.sh` can copy each backup off the server (`BACKUP_REMOTE`, an rclone remote).
+- docs/deploy.md: build on the Mac and send the images to the server (a 4 GB server cannot build), swap, one-off commands with `run --rm`, the owner seed command, Cloudflare caching rules, monitoring, measured memory and restore times.
+
 ### Changed
 - Product cards: real photos fill the 4:5 frame edge to edge (they were shrunk inside a sand box), the product's second photo now fades in on hover (the card never received one), and products without a named finish no longer show their SKU under the name. The "Sample photo" note under the shop grid only appears while a product still uses a sample photo.
 - Product page: Details lists width, height and depth from the product's measurements (cm / সেমি) and where it is made; it was empty for every product created in the dashboard.
 - Home: the featured spread leads with Ember Lamp, with a real detail photo and the owner's description (it pointed at the archived Alo-Arch demo).
+- The admin site and every private API answer now say `Cache-Control: no-store` (set by Caddy). The orders CSV export had no cache header, and Cloudflare caches `.csv` files by default.
+- Photos are resized to WebP only (no AVIF): Cloudflare's free plan caches one copy per URL whatever the browser accepts, and WebP is about 4× faster to make on the server.
 - Faster pages: every photo (uploads and samples) is now resized by Next's image optimizer to the width each screen needs, as AVIF or WebP, and cached for 30 days (a volume in production). Uploaded product photos used to be sent at full size. Home page photos: 525 → 221 KB on phones, 983 → 408 KB on desktop; product page 127 → 49 KB.
 - The design and construction films download once instead of twice (the player no longer buffers its own copy while the full film loads): 17 MB instead of 35 MB on desktop.
 - Browsers keep photos, films and fonts for a week (they were re-checked on every visit).
