@@ -20,6 +20,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Fixed
 
+- Phones: the buttons in the "Start a project" card no longer run past its edge or cut their text.
 - The cookie message no longer covers the buttons of "View in 3D" and "See it on your wall"; it waits until they close.
 - 3D view: the bulb sat too low and "Watch it print" jumped to the finished piece near the end.
 - Cart and checkout show the ordered product's photo (every line showed the same sample photo of a wall shelf).
@@ -37,6 +38,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Changed
 
+- Home, a calmer and more premium look: on phones the first slide is one full-width photo with the words under the lamp and a solid button; the promise ribbon, the drifting words, Bulk & Corporate and the "Start a project" card are dark with brass hairlines instead of solid gold; the featured lamp is Mallow, lit photo first (Ember already leads the hero); on desktop "All products" is two rows of four with a link to the rest instead of a sideways scroll about seven screens long; the Construction text is readable on its photo.
 - 3D view: a photo-studio look with soft shadows and shading in every fold; lamps light the table and throw their real shadows; smooth camera moves with whole, close-up and from-above views; print layers show up close. Lamp N° 03's pleats are crisp and its file is half the size.
 - Home, day and night: the Velora Lamp instead of the Ember Lamp, which already leads two other sections; the big words no longer touch the text under them.
 - Product cards: real photos fill the 4:5 frame edge to edge (they were shrunk inside a sand box), the product's second photo now fades in on hover (the card never received one), and products without a named finish no longer show their SKU under the name. The "Sample photo" note under the shop grid only appears while a product still uses a sample photo.

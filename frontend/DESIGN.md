@@ -101,6 +101,7 @@ and flip per theme. Use the semantic name, never the hex.
 
 ### Secondary
 - **Brass / Glow** (#d9b47a / #e9b872): accents on dark bands and photos only (the gold "Light").
+  Hairlines, icons and single words, never a filled band or card.
 
 ### Neutral
 - **Paper** (#f7f1e8): page ground. **Cream** (#ece0ce) and **Sand** (#e9dcc8): calm panels.

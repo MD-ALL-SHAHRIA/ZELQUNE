@@ -17,9 +17,8 @@ const MARQUEE_CSS = `
 `;
 
 /**
- * The brand's sentence on cream, then its promises drifting by on a slim walnut ribbon that
- * runs straight into the dark Services band below (the ribbon is the seam between light and
- * dark, and the page's accent).
+ * The brand's sentence on cream, then its promises drifting by between two brass hairlines that
+ * runs straight into the dark Services band below.
  */
 /**
  * The workshop table (desktop): pieces laid around the sentence. Each drifts in from its own
@@ -142,7 +141,10 @@ export function Statement({
           </p>
         </Container>
       </div>
-      <div data-loop className="marquee overflow-hidden bg-walnut py-5 text-paper sm:py-6">
+      <div
+        data-loop
+        className="marquee overflow-hidden border-y border-walnut/30 py-5 text-walnut sm:py-6"
+      >
         <div className="loop-run flex w-max">
           {run(false)}
           {run(true)}

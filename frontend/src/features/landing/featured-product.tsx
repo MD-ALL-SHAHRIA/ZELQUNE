@@ -33,7 +33,8 @@ export function FeaturedProduct({
   const gallery = [...(record?.media ?? [])].sort((a, b) => a.position - b.position);
   const second = gallery.find((m) => m.id !== product.primaryMedia?.id) ?? null;
   const [main, detail] = productImages(
-    [product.primaryMedia, second].filter((m) => m != null),
+    // The second photo leads: for a lamp it is the lit one, which suits the dark page.
+    [second, product.primaryMedia].filter((m) => m != null),
     name,
     lang,
     product.slug,

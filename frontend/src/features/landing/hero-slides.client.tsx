@@ -116,17 +116,12 @@ function Spark({ className }: { className?: string }) {
   );
 }
 
-function Actions({ slide, light }: { slide: Slide; light?: boolean }) {
+function Actions({ slide }: { slide: Slide }) {
   return (
     <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
       <Link
         href={slide.primary.href}
-        className={cn(
-          'group inline-flex h-14 items-center gap-3 px-7 text-[0.95rem] font-medium transition-colors',
-          light
-            ? 'bg-ivory text-espresso hover:bg-glow'
-            : 'border border-ivory/60 text-ivory hover:bg-ivory hover:text-espresso',
-        )}
+        className="group inline-flex h-14 items-center gap-3 bg-ivory px-7 text-[0.95rem] font-medium text-espresso transition-colors hover:bg-glow"
       >
         {slide.primary.label}
         <ArrowUpRight
@@ -163,7 +158,7 @@ function Panels({
   load: boolean;
 }) {
   return (
-    <div className="relative grid h-full grid-rows-[auto_auto_auto_1fr] gap-6 px-5 pt-8 pb-28 md:px-10 lg:block lg:p-0">
+    <div className="relative isolate flex h-full flex-col justify-end bg-[rgb(20,13,10)] px-5 pb-20 md:px-10 lg:block lg:bg-transparent lg:p-0">
       {/* Faint column lines, like a drawing sheet. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 hidden lg:block">
         <span className="absolute inset-y-0 left-[34%] w-px bg-ivory/[0.07]" />
@@ -178,13 +173,14 @@ function Panels({
         <span className="hero-grain absolute inset-0" />
       </div>
 
-      <p className="slide-early max-w-[22rem] text-[0.98rem] leading-snug text-ivory/80 lg:absolute lg:top-10 lg:left-10 lg:text-[1.05rem]">
-        <span aria-hidden className="mb-4 block h-px w-10 bg-glow/70" />
+      <p className="slide-early order-1 max-w-[20rem] text-[0.95rem] leading-snug text-ivory/85 lg:absolute lg:max-w-[22rem] lg:text-ivory/80 lg:top-10 lg:left-10 lg:text-[1.05rem]">
+        <span aria-hidden className="mb-4 hidden h-px w-10 bg-glow/70 lg:block" />
         {s.top}
       </p>
 
-      {/* The tall photo in the middle column; it opens out from a small frame in the centre. */}
-      <figure className="slide-reveal relative order-4 aspect-[4/5] overflow-hidden bg-espresso lg:absolute lg:inset-y-0 lg:left-[34%] lg:aspect-auto lg:w-[32%]">
+      {/* Phones: the photo fills the slide and the words stand on it. Desktop: the tall photo in
+          the middle column; it opens out from a small frame in the centre. */}
+      <figure className="slide-reveal absolute inset-x-0 top-0 bottom-[27%] -z-10 overflow-hidden lg:bottom-0 bg-espresso lg:inset-x-auto lg:left-[34%] lg:z-auto lg:w-[32%]">
         {load ? (
           <Image
             src={s.main.src}
@@ -201,14 +197,14 @@ function Panels({
         ) : null}
         <span
           aria-hidden
-          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(26,18,15,.35),transparent_30%,transparent_65%,rgba(26,18,15,.7))]"
+          className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgba(20,13,10,.55)_78%,rgb(20,13,10))] lg:bg-[linear-gradient(180deg,rgba(26,18,15,.35),transparent_30%,transparent_65%,rgba(26,18,15,.7))]"
         />
         {/* A brass hairline just inside the photo, like a gallery mount. */}
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-3 border border-glow/30 lg:inset-4"
+          className="pointer-events-none absolute inset-4 hidden border border-glow/30 lg:block"
         />
-        <figcaption className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-3 text-center lg:bottom-24">
+        <figcaption className="absolute inset-x-0 bottom-24 hidden flex-col items-center gap-3 text-center lg:flex">
           <span aria-hidden className="h-px w-8 bg-glow/70" />
           <Link
             href={s.main.href}
@@ -226,7 +222,7 @@ function Panels({
       </figure>
 
       {/* The giant words, over everything, meeting at the photo. */}
-      <p className="pointer-events-none relative z-10 order-2 flex items-baseline justify-between font-display text-[clamp(3.6rem,15vw,6rem)] leading-[0.9] font-normal tracking-[-0.035em] text-ivory lg:absolute lg:inset-x-10 lg:top-[27%] lg:text-[clamp(6rem,11.5vw,12.5rem)] [:lang(bn)_&]:leading-[1.15] [:lang(bn)_&]:tracking-normal">
+      <p className="pointer-events-none relative z-10 order-2 mt-4 flex items-baseline gap-[0.22em] font-display text-[clamp(4.2rem,20vw,8rem)] leading-[0.9] lg:mt-0 lg:justify-between lg:gap-0 font-normal tracking-[-0.035em] text-ivory lg:absolute lg:inset-x-10 lg:top-[27%] lg:text-[clamp(6rem,11.5vw,12.5rem)] [:lang(bn)_&]:leading-[1.15] [:lang(bn)_&]:tracking-normal">
         {/* The letters are aria-hidden; a <p> cannot carry aria-label, so the words are read here. */}
         <span className="sr-only">{`${s.left} ${s.right}`}</span>
         <span className="rise">
@@ -272,10 +268,9 @@ function Panels({
         ))}
       </ul>
 
-      {/* The line and the way in, right column. On phones it comes straight after the words, so
-          the way in is on the first screen and the photo follows. */}
-      <div className="slide-fade order-3 space-y-5 lg:absolute lg:space-y-7 lg:top-[58%] lg:right-10 lg:w-[26%] lg:text-center">
-        <p className="text-[1.05rem] leading-relaxed text-ivory/80">{s.side}</p>
+      {/* The line and the way in, right column. On phones only the way in, under the words. */}
+      <div className="slide-fade order-3 mt-7 lg:absolute lg:mt-0 lg:space-y-7 lg:top-[58%] lg:right-10 lg:w-[26%] lg:text-center">
+        <p className="hidden text-[1.05rem] leading-relaxed text-ivory/80 lg:block">{s.side}</p>
         <div className="lg:flex lg:justify-center">
           <Actions slide={s} />
         </div>
@@ -287,7 +282,7 @@ function Panels({
 /** Slides 2–4: a full room, one very large headline, the words and two ways in. */
 function Full({ s, lang, load }: { s: FullSlide; lang: string; load: boolean }) {
   return (
-    <div className="relative flex h-full flex-col justify-end px-5 pt-[38svh] pb-28 md:px-10 lg:justify-between lg:pt-[15%] lg:pb-32">
+    <div className="relative flex h-full flex-col justify-end px-5 pt-32 pb-20 md:px-10 lg:justify-between lg:pt-[15%] lg:pb-32">
       {load ? (
         <Image
           src={s.photo.src}
@@ -302,7 +297,7 @@ function Full({ s, lang, load }: { s: FullSlide; lang: string; load: boolean }) 
       ) : null}
       <span
         aria-hidden
-        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(26,18,15,.55)_0%,rgba(26,18,15,.15)_35%,rgba(26,18,15,.35)_60%,rgba(26,18,15,.85)_100%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(20,13,10,.25)_0%,rgba(20,13,10,.1)_28%,rgba(20,13,10,.68)_55%,rgba(20,13,10,.94)_100%)] lg:bg-[linear-gradient(180deg,rgba(26,18,15,.55)_0%,rgba(26,18,15,.2)_35%,rgba(26,18,15,.5)_60%,rgba(26,18,15,.88)_100%)]"
       />
       <h2
         aria-label={s.title}
@@ -312,7 +307,7 @@ function Full({ s, lang, load }: { s: FullSlide; lang: string; load: boolean }) 
       </h2>
       <div className="slide-fade mt-8 max-w-xl space-y-7 lg:mt-0">
         <p className="text-[1.05rem] leading-relaxed text-ivory/90 sm:text-[1.15rem]">{s.text}</p>
-        <Actions slide={s} light />
+        <Actions slide={s} />
       </div>
     </div>
   );
@@ -392,7 +387,7 @@ export function HeroSlides({
   return (
     <div
       ref={root}
-      className="hero-slides relative isolate grid overflow-hidden bg-espresso text-ivory lg:h-[calc(100svh-11.5rem)] lg:min-h-[42rem] lg:max-h-[52rem]"
+      className="hero-slides relative isolate grid min-h-[min(calc(100svh-12.75rem),46rem)] overflow-hidden bg-espresso text-ivory lg:h-[calc(100svh-11.5rem)] lg:min-h-[42rem] lg:max-h-[52rem]"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
@@ -437,7 +432,7 @@ export function HeroSlides({
       {/* Where we are and the way round, in one small pill at the foot (clear of the words, the
           chat button and slide 1's tall photo caption). */}
       {slides.length > 1 ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center pb-5 lg:pb-7">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center pb-4 lg:pb-7">
           <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-ivory/15 bg-espresso/55 px-1.5 py-1 text-ivory backdrop-blur-md">
             <button
               type="button"

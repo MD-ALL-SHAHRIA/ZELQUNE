@@ -26,7 +26,7 @@ function More({ label }: { label: string }) {
 /**
  * Services as a statement and a bento of three panels, each with its own composition:
  * Interior Design tall with the text at its foot, Construction wide with the text at its head,
- * Bulk & Corporate as a walnut split.
+ * Bulk & Corporate as an espresso split.
  */
 export function Services({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const s = dict.services;
@@ -88,7 +88,7 @@ export function Services({ lang, dict }: { lang: Locale; dict: Dictionary }) {
               sizes="(min-width: 1024px) 40vw, 100vw"
               className="-z-10 object-cover transition-transform duration-[1.8s] ease-out-soft group-hover:scale-[1.03]"
             />
-            <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(43,30,25,0)_38%,rgba(43,30,25,0.55)_62%,rgba(43,30,25,0.88)_100%)]" />
+            <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(27,18,14,0)_18%,rgba(27,18,14,0.74)_55%,rgba(27,18,14,0.92)_100%)]" />
             <div className="flex items-start justify-between gap-6 p-6 sm:p-9">
               <div className="space-y-3">
                 <h3 className="font-display text-4xl font-medium leading-none sm:text-5xl [:lang(bn)_&]:leading-tight">
@@ -103,11 +103,10 @@ export function Services({ lang, dict }: { lang: Locale; dict: Dictionary }) {
             </div>
           </Link>
 
-          {/* 03 Bulk & Corporate: a walnut split, photo beside the words. Fixed walnut: the
-              walnut token turns light brass inside this dark band. */}
+          {/* 03 Bulk & Corporate: an espresso split, photo beside the words. */}
           <Link
             href={href(lang, '/bulk')}
-            className="reveal group grid overflow-hidden bg-[#7a5c30] sm:grid-cols-[1fr_1.1fr] lg:col-span-5"
+            className="reveal group grid overflow-hidden bg-[#2a1d17] ring-1 ring-inset ring-glow/15 sm:grid-cols-[1fr_1.1fr] lg:col-span-5"
           >
             <div className="relative aspect-[16/10] overflow-hidden sm:aspect-auto sm:min-h-[260px] lg:min-h-0">
               <Image

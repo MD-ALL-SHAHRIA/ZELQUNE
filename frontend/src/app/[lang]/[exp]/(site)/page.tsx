@@ -21,8 +21,8 @@ import { alternates } from '@/shared/lib/site';
 
 export const revalidate = 60;
 
-/** The flagship piece that leads the featured spread (falls back to the first product). */
-const FEATURED_SLUG = 'ember-lamp';
+/** Leads the featured spread (else the first product). Not the hero's lamp, nor another section's. */
+const FEATURED_SLUG = 'mallow-lamp';
 
 export async function generateMetadata({ params }: { params: PageParams }): Promise<Metadata> {
   const { lang, dict } = await resolvePage(params);

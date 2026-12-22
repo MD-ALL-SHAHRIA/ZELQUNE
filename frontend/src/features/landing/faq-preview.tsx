@@ -15,7 +15,7 @@ export function FaqPreview({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           <Heading>
             <SplitText text={dict.faq.title} />
           </Heading>
-          <ButtonLink href={href(lang, '/faq')} variant="outline">
+          <ButtonLink href={href(lang, '/faq')} variant="link">
             {dict.nav.faq}
           </ButtonLink>
         </div>

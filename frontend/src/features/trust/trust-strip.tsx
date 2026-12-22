@@ -31,7 +31,7 @@ function ArchMark() {
     <svg
       aria-hidden
       viewBox="0 0 14 18"
-      className="ribbon-arch h-[1.1rem] w-[0.85rem] shrink-0 text-espresso/70"
+      className="ribbon-arch h-[1.1rem] w-[0.85rem] shrink-0 text-glow/60"
     >
       <path d="M1 17.5V7a6 6 0 0 1 12 0v10.5" fill="none" stroke="currentColor" strokeWidth="1" />
       <circle cx="7" cy="9" r="1.6" fill="currentColor" className="ribbon-lamp" />
@@ -40,9 +40,9 @@ function ArchMark() {
 }
 
 /**
- * The promise ribbon under the hero: a brass band (the logo's gold) where the four promises
+ * The promise ribbon under the hero: a dark band with brass hairlines where the four promises
  * (handcrafted, warm light, the advance, delivery across Bangladesh) drift by in large
- * espresso serif, each with the owner's icon, between small arches with a lamp in them. It
+ * ivory serif, each with the owner's icon, between small arches with a lamp in them. It
  * answers the visitor (RibbonMotion): scrolling pushes it and it leans with its speed, it can be
  * grabbed and thrown, and under the pointer it eases to a stop while the promise there stays
  * bright and the others dim. Reduced motion: a still row you swipe. Screen readers get the
@@ -60,13 +60,13 @@ export function TrustStrip({ dict, icons }: { dict: Dictionary; icons?: string[]
         <span key={`${copy ? 'b' : 'a'}${k}`} className="ribbon-item flex shrink-0 items-center">
           <span className="flex items-baseline gap-3 px-7 sm:px-10">
             <Icon
-              className="size-[1.05rem] shrink-0 translate-y-[0.1rem] text-espresso/80 sm:size-5"
+              className="size-[1.05rem] shrink-0 translate-y-[0.1rem] text-glow sm:size-5"
               strokeWidth={1.2}
             />
-            <span className="whitespace-nowrap font-display text-[1.45rem] font-medium leading-none text-espresso sm:text-[2rem] [:lang(bn)_&]:font-normal">
+            <span className="whitespace-nowrap font-display text-[1.45rem] font-medium leading-none text-ivory sm:text-[1.7rem] [:lang(bn)_&]:font-normal">
               {title}
             </span>
-            <span className="whitespace-nowrap font-display text-[1.15rem] italic leading-none text-espresso/90 sm:text-[1.45rem] [:lang(bn)_&]:not-italic">
+            <span className="whitespace-nowrap font-display text-[1.15rem] italic leading-none text-ivory/65 sm:text-[1.3rem] [:lang(bn)_&]:not-italic">
               {text}
             </span>
           </span>
@@ -78,7 +78,7 @@ export function TrustStrip({ dict, icons }: { dict: Dictionary; icons?: string[]
   return (
     <section
       aria-label={dict.premium.trust.eyebrow}
-      className="ribbon relative overflow-clip bg-brass py-6 sm:py-8"
+      className="ribbon tone-dark relative overflow-clip border-y border-glow/20 bg-night py-5 text-ivory sm:py-6"
     >
       <ul className="sr-only">
         {items.map((v) => (
