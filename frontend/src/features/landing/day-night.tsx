@@ -23,7 +23,8 @@ export function DayNight({ dict }: { dict: Dictionary }) {
             key={m.label}
             className={cn(
               'relative isolate flex min-h-[78svh] flex-col justify-end overflow-hidden md:min-h-[92svh]',
-              m.night ? 'tone-dark bg-night text-ivory' : 'bg-cream text-ink',
+              // Fixed espresso on the day side: `text-ink` turns ivory in the night theme.
+              m.night ? 'tone-dark bg-night text-ivory' : 'bg-cream text-espresso',
             )}
           >
             <Image
@@ -54,7 +55,7 @@ export function DayNight({ dict }: { dict: Dictionary }) {
               <p
                 className={cn(
                   'max-w-[16rem] pb-2 text-sm leading-relaxed',
-                  m.night ? 'text-ivory/80' : 'text-ink/80',
+                  m.night ? 'text-ivory/80' : 'text-espresso',
                 )}
               >
                 {m.text}
@@ -63,8 +64,8 @@ export function DayNight({ dict }: { dict: Dictionary }) {
           </article>
         ))}
       </div>
-      {/* Heading on the seam (top on phones, centre on wider screens). */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center px-5 pt-14 md:pt-20">
+      {/* Heading on the seam, against the top edge so it stays clear of the lamps. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center px-5">
         <div className="reveal max-w-[46rem] bg-paper/90 px-7 py-8 text-center backdrop-blur-sm sm:px-12 sm:py-10">
           <Eyebrow className="mb-4">{l.dayNightEyebrow}</Eyebrow>
           <Heading level="h3" className="sm:text-[2.4rem]">
