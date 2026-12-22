@@ -26,13 +26,31 @@ www.{$DOMAIN} {
 	redir https://{$DOMAIN}{uri} permanent
 }
 
+# The admin is private: no browser or CDN (Cloudflare) may keep its pages. Only Next's hashed
+# build files (/_next/static/*, safe to share) keep their long cache.
 admin.{$DOMAIN} {
 	import common
+	@private not path /_next/static/*
+	# defer: applied after the upstream answers, so it replaces any header Next sent.
+	header @private {
+		Cache-Control "no-store"
+		defer
+	}
 	reverse_proxy dashboard:3200
 }
 
+# API answers are personal unless the gateway marks them public (the short storefront catalog
+# cache sends its own `public, max-age=30`). Everything else gets no-store, and admin, account and
+# auth routes always do: Cloudflare caches some file types by extension (e.g. /v1/admin/orders.csv)
+# when the origin says nothing.
 api.{$DOMAIN} {
 	import common
+	header ?Cache-Control "no-store"
+	@personal path /v1/admin/* /v1/me /v1/me/* /v1/auth/*
+	header @personal {
+		Cache-Control "no-store"
+		defer
+	}
 	reverse_proxy gateway:3000
 }
 

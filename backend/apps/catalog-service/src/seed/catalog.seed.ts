@@ -16,9 +16,9 @@ export const SEED = {
     saleMode: 'PRE_ORDER' as const,
     leadTimeDays: null,
     descriptionBn:
-      'ওয়ালনাট ভিনিয়ার আর ক্রিম ফ্রেমের দেয়ালে লাগানোর প্যানেল, কাচের টিউবের ভেতরে ৫V USB উষ্ণ আলো। মাপ ৩২×৬৪ সেমি, সাথে দেয়ালে লাগানোর কিট। অর্ডার অনুযায়ী বানানো হয় (প্রি-অর্ডার)।',
+      'ওয়ালনাট ভিনিয়ার আর ক্রিম ফ্রেমের দেয়ালে লাগানোর প্যানেল, কাচের টিউবের ভেতরে উষ্ণ আলো। মাপ ৩২×৬৪ সেমি, সাথে দেয়ালে লাগানোর কিট। অর্ডার অনুযায়ী বানানো হয় (প্রি-অর্ডার)।',
     descriptionEn:
-      'Wall-mounted panel in walnut veneer with a cream frame and warm 5V USB light inside a glass tube. 32 × 64 cm, wall-mounting kit included. Made to order (pre-order).',
+      'Wall-mounted panel in walnut veneer with a cream frame and warm light inside a glass tube. 32 × 64 cm, wall-mounting kit included. Made to order (pre-order).',
     seoTitleBn: 'আলো-আর্চ প্যানেল | Zelqune',
     seoTitleEn: 'Alo-Arch Panel | Zelqune',
   },

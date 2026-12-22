@@ -40,7 +40,6 @@ export const SPACE_TYPES = [
   'OTHER',
 ] as const;
 export const spaceTypeSchema = z.enum(SPACE_TYPES);
-export type SpaceType = z.infer<typeof spaceTypeSchema>;
 
 export const BUDGET_RANGES = [
   'UNDER_1_LAKH',
@@ -65,7 +64,6 @@ export const designBriefSchema = z.object({
   /** Construction only: planned number of floors. */
   floors: z.number().int().min(1).max(60).nullable().default(null),
 });
-export type DesignBrief = z.output<typeof designBriefSchema>;
 
 export const designBriefViewSchema = z.object({
   spaceType: spaceTypeSchema,

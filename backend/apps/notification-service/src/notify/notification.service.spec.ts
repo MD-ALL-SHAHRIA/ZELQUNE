@@ -299,10 +299,10 @@ describe('NotificationService', () => {
   });
 
   describe('order emails', () => {
-    const sentMail: { to: string; subject: string; text: string }[] = [];
+    const sentMail: { to: string; subject: string; text: string; html?: string }[] = [];
     const mail = {
       name: 'fake',
-      send: (m: { to: string; subject: string; text: string }) => {
+      send: (m: { to: string; subject: string; text: string; html?: string }) => {
         sentMail.push(m);
         return Promise.resolve({ providerRef: `m-${sentMail.length}` });
       },
@@ -314,6 +314,7 @@ describe('NotificationService', () => {
           items: [
             {
               variantId: randomUUID(),
+              productSlug: 'alo-arch-panel',
               sku: 'ALO-WAL',
               qty: 1,
               unitPricePaisa: 349000,
@@ -346,6 +347,9 @@ describe('NotificationService', () => {
       expect(sentMail[0].text).toContain('Alo-Arch Panel (Qty 1): ৳3,490');
       expect(sentMail[0].text).toContain('Pay now (advance): ৳300');
       expect(sentMail[1].subject).toMatch(/^New order ZQ-7K3M9P/);
+      expect(sentMail[0].html).toContain('/email/products/alo-arch-panel.jpg');
+      // Pieces are 3D printed or wood: no claim that is wrong for some of them.
+      for (const m of sentMail) expect(m.html).not.toMatch(/handcrafted|by hand|solid wood/i);
     });
 
     it('emails production, shipping and delivery steps, in Bangla for a Bangla order', async () => {

@@ -1,27 +1,27 @@
 import { expect, test } from '@playwright/test';
 
-/** Day (soft cream, the default) and night (Dark Walnut) themes. */
+/** Night (Dark Walnut, the default) and day (soft cream) themes. */
 
-// A dark system setting must not matter: day is the default. Desktop width: on phones the
+// A light system setting must not matter: night is the default. Desktop width: on phones the
 // toggle lives in the menu.
-test.use({ colorScheme: 'dark', viewport: { width: 1280, height: 800 } });
+test.use({ colorScheme: 'light', viewport: { width: 1280, height: 800 } });
 
-test('day by default; the visitor can pick night and it is kept', async ({ page }) => {
+test('night by default; the visitor can pick day and it is kept', async ({ page }) => {
   await page.goto('/en');
   const html = page.locator('html');
   const bg = () => html.evaluate((el) => getComputedStyle(el).backgroundColor);
-  await expect(html).not.toHaveAttribute('data-theme', /./);
-  expect(await bg()).toBe('rgb(247, 241, 232)');
-
-  const toggle = page.getByTestId('theme-toggle');
-  await expect(toggle).toHaveAccessibleName('Switch to dark mode');
-  await toggle.click();
   await expect(html).toHaveAttribute('data-theme', 'dark');
   expect(await bg()).toBe('rgb(20, 17, 15)');
 
-  await page.reload();
-  await expect(html).toHaveAttribute('data-theme', 'dark');
-  await page.getByTestId('theme-toggle').click();
+  const toggle = page.getByTestId('theme-toggle');
+  await expect(toggle).toHaveAccessibleName('Switch to light mode');
+  await toggle.click();
   await expect(html).not.toHaveAttribute('data-theme', /./);
   expect(await bg()).toBe('rgb(247, 241, 232)');
+
+  await page.reload();
+  await expect(html).not.toHaveAttribute('data-theme', /./);
+  await page.getByTestId('theme-toggle').click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  expect(await bg()).toBe('rgb(20, 17, 15)');
 });

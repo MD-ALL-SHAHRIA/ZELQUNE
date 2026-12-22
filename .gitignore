@@ -54,3 +54,4 @@ playwright-report/
 .claude/skills/impeccable/scripts/bin/
 .claude/settings.local.json
 infra/backups/
+infra/monitoring/

@@ -90,7 +90,6 @@ export const customerSummarySchema = z.object({
   isFriend: z.boolean(),
   channels: z.array(z.string()),
 });
-export type CustomerSummary = z.infer<typeof customerSummarySchema>;
 
 export const customerListSchema = z.object({
   items: z.array(customerSummarySchema),

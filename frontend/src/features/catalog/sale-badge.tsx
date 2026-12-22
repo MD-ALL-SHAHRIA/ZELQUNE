@@ -1,9 +1,9 @@
 import { type Dictionary } from '@/i18n/dictionaries/en';
-import { fill, formatNumber } from '@/i18n/format';
+import { fill } from '@/i18n/format';
 import { type Locale } from '@/i18n/config';
 import { type SaleMode } from '@/shared/api/types';
 import { CopyText } from '@/shared/ui/copy-text';
-import { DEFAULT_LEAD_DAYS } from './product-copy';
+import { makingDays } from './product-copy';
 
 /**
  * Badge text for a sale mode. The lead time comes from the catalog (the default making time
@@ -14,9 +14,11 @@ export function saleBadgeText(
   lang: Locale,
   saleMode: SaleMode,
   leadTimeDays: number | null | undefined,
+  leadTimeMinDays?: number | null,
 ): string {
-  const days = formatNumber(leadTimeDays || DEFAULT_LEAD_DAYS, lang);
-  return fill(dict.product.badge[saleMode], { days });
+  return fill(dict.product.badge[saleMode], {
+    days: makingDays(leadTimeDays, lang, leadTimeMinDays),
+  });
 }
 
 export function SaleBadge(props: {
@@ -24,6 +26,8 @@ export function SaleBadge(props: {
   lang: Locale;
   saleMode: SaleMode;
   leadTimeDays: number | null | undefined;
+  /** Shortest making time when it is a range ("3–5 days"). */
+  leadTimeMinDays?: number | null;
   /** Product cards pass false: only the page's own product carries data-sale-mode. */
   marked?: boolean;
 }) {
@@ -41,7 +45,13 @@ export function SaleBadge(props: {
         }
       />
       <CopyText>
-        {saleBadgeText(props.dict, props.lang, props.saleMode, props.leadTimeDays)}
+        {saleBadgeText(
+          props.dict,
+          props.lang,
+          props.saleMode,
+          props.leadTimeDays,
+          props.leadTimeMinDays,
+        )}
       </CopyText>
     </span>
   );

@@ -2,8 +2,9 @@ import { ImageResponse } from 'next/og';
 import { productImages } from '@/features/catalog/product-images';
 import { en } from '@/i18n/dictionaries/en';
 import { formatNumber } from '@/i18n/format';
-import { getProduct, REVALIDATE_SECONDS } from '@/shared/api/server';
+import { getProduct } from '@/shared/api/server';
 import { resolvePage } from '@/shared/lib/page-params';
+import { photoAsJpeg } from '@/shared/lib/photo-jpeg';
 
 // ISR like the page: rendered on first request, refreshed at most every 5 minutes.
 export const revalidate = 300;
@@ -36,20 +37,14 @@ async function googleFont(family: string, weight: number, text: string) {
   }
 }
 
-/** The photo as a data URL when it is a JPEG or PNG (the only formats the renderer draws). */
+/** The arch-Z symbol (shared/ui/logo.tsx). */
+const LOGO =
+  'M490 702V495.5A136.5 136.5 0 0 1 763 495.5V702Z M573.25 483.5A63 63 0 0 1 696.75 483.5Z M490 483.5H733.2L714.7 503.5H490Z M643.5 503.5H714.7L527.5 702H490V668.5Z';
+
+/** The photo as a data URL, which the renderer can draw. */
 async function photo(src: string): Promise<string | null> {
-  try {
-    const url = src.startsWith('https://images.unsplash.com/')
-      ? `${src}?w=900&h=1080&fit=crop&q=80&fm=jpg`
-      : src;
-    const res = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS } });
-    const type = res.headers.get('content-type') ?? '';
-    if (!res.ok || !/image\/(jpeg|png)/.test(type)) return null;
-    const bytes = Buffer.from(await res.arrayBuffer());
-    return `data:${type.split(';')[0]};base64,${bytes.toString('base64')}`;
-  } catch {
-    return null;
-  }
+  const jpeg = await photoAsJpeg(src, 1080);
+  return jpeg && `data:${jpeg.type};base64,${Buffer.from(jpeg.bytes).toString('base64')}`;
 }
 
 /**
@@ -121,14 +116,8 @@ export default async function Image({ params }: { params: Params }) {
               style={{ objectFit: 'cover' }}
             />
           ) : (
-            <svg width="150" height="225" viewBox="0 0 64 96">
-              <path
-                d="M4 92V32a28 28 0 0 1 56 0v60z"
-                fill="none"
-                stroke="#E3A857"
-                strokeWidth="3"
-              />
-              <path d="M20 84V44M32 84V36M44 84V44" stroke="#4A3426" strokeWidth="3" />
+            <svg width="150" height="188" viewBox="490 359 274 343">
+              <path fillRule="evenodd" fill="#4A3426" d={LOGO} />
             </svg>
           )}
         </div>
@@ -145,9 +134,8 @@ export default async function Image({ params }: { params: Params }) {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-          <svg width="30" height="45" viewBox="0 0 64 96">
-            <path d="M4 92V32a28 28 0 0 1 56 0v60z" fill="#16120F" />
-            <path d="M20 84V44M32 84V36M44 84V44" stroke="#FAF6EF" strokeWidth="5" />
+          <svg width="36" height="45" viewBox="490 359 274 343">
+            <path fillRule="evenodd" fill="#16120F" d={LOGO} />
           </svg>
           <div style={{ fontFamily: serif, fontSize: 30, letterSpacing: 12 }}>ZELQUNE</div>
         </div>

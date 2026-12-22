@@ -13,7 +13,7 @@ import { ShopTheRoom } from '@/features/landing/shop-the-room';
 import { Statement } from '@/features/landing/statement';
 import { TrustBand } from '@/features/trust/trust-band';
 import { TrustStrip } from '@/features/trust/trust-strip';
-import { listCategories, listProducts } from '@/shared/api/server';
+import { getProduct, listCategories, listProducts } from '@/shared/api/server';
 import { getHomeContent, withContent } from '@/shared/api/content';
 import { ClientsStrip } from '@/features/showcase/clients-strip';
 import { resolvePage, type PageParams } from '@/shared/lib/page-params';
@@ -21,7 +21,8 @@ import { alternates } from '@/shared/lib/site';
 
 export const revalidate = 60;
 
-const FEATURED_SLUG = 'alo-arch-panel';
+/** The flagship piece that leads the featured spread (falls back to the first product). */
+const FEATURED_SLUG = 'ember-lamp';
 
 export async function generateMetadata({ params }: { params: PageParams }): Promise<Metadata> {
   const { lang, dict } = await resolvePage(params);
@@ -56,14 +57,19 @@ export default async function Home({ params }: { params: PageParams }) {
     : categories.map((category) => ({ category, imageUrl: null }));
   const collections = (
     await Promise.all(
-      chosen.map(async (c) => ({
-        ...c,
-        count: (await listProducts(segment, c.category.slug)).length,
-      })),
+      chosen.map(async (c) => {
+        const pieces = await listProducts(segment, c.category.slug);
+        // A real piece from the collection is its cover when the owner has not chosen a photo.
+        const cover = pieces.find((p) => p.primaryMedia)?.primaryMedia?.url ?? null;
+        return { ...c, count: pieces.length, cover };
+      }),
     )
   ).filter((c) => c.count > 0);
-  // The pre-order test product leads the page while it exists (owner's GO test).
   const featured = products.find((p) => p.slug === FEATURED_SLUG) ?? products[0];
+  // Its full record gives the spread a real detail photo and the owner's description.
+  const featuredDetail = featured
+    ? await getProduct(featured.slug, segment).catch(() => null)
+    : null;
   return (
     <>
       <Hero
@@ -78,7 +84,9 @@ export default async function Home({ params }: { params: PageParams }) {
           before the story. */}
       {products.length > 1 ? <ProductRail products={products} lang={lang} dict={dict} /> : null}
       <CollectionsRow lang={lang} dict={dict} collections={collections} />
-      {featured ? <FeaturedProduct product={featured} lang={lang} dict={dict} /> : null}
+      {featured ? (
+        <FeaturedProduct product={featured} detail={featuredDetail} lang={lang} dict={dict} />
+      ) : null}
       <ShopTheRoom products={products} lang={lang} dict={dict} />
       <DayNight dict={dict} />
       <GlideStrip products={products} lang={lang} dict={dict} />

@@ -20,6 +20,7 @@ const productFields = (p: Prisma.ProductGetPayload<{ include: { categories: true
   descriptionEn: p.descriptionEn,
   saleMode: p.saleMode,
   leadTimeDays: p.leadTimeDays,
+  leadTimeMinDays: p.leadTimeMinDays,
   status: p.status,
   seoTitleBn: p.seoTitleBn,
   seoTitleEn: p.seoTitleEn,

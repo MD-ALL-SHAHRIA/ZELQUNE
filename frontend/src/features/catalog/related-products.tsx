@@ -53,6 +53,7 @@ export function RelatedProducts({
               lang={lang}
               dict={dict}
               finishes={p.finishes}
+              hoverMedia={p.hoverMedia}
               sizes="(min-width: 1440px) 330px, (min-width: 1024px) 23vw, (min-width: 640px) 44vw, 72vw"
             />
           </li>

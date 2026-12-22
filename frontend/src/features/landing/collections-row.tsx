@@ -21,15 +21,17 @@ const SCENE_FOR: Record<string, { src: string; position: string }> = {
 export interface Collection {
   category: Category;
   count: number;
-  /** The owner's cover photo (dashboard), else a built-in room scene. */
+  /** The owner's cover photo (dashboard). */
   imageUrl?: string | null;
+  /** A photo of a piece in the collection, used when the owner has not chosen a cover. */
+  cover?: string | null;
 }
 
 /**
  * "Find your perfect piece": each collection stands in a tall arch, the house's one curve, like
  * pieces hung in a gallery. Three across on desktop with the middle one set lower; a swipe row
- * on phones. Collections come from the catalog in its own order, so a new one appears here by
- * itself.
+ * on phones. The owner picks the three in the dashboard (else the catalog's first three); each
+ * shows a photo of one of its own pieces unless the owner chose a cover.
  */
 export function CollectionsRow({
   lang,
@@ -40,7 +42,8 @@ export function CollectionsRow({
   dict: Dictionary;
   collections: Collection[];
 }) {
-  if (!collections.length) return null;
+  const shown = collections.slice(0, 3);
+  if (!shown.length) return null;
   const h = dict.home2;
   return (
     <section
@@ -69,7 +72,7 @@ export function CollectionsRow({
         </div>
 
         <ul className="-mx-5 mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 [scrollbar-width:none] sm:mt-16 md:-mx-10 md:scroll-px-10 md:px-10 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-10 lg:overflow-visible lg:px-0 lg:pb-16 xl:gap-14 [&::-webkit-scrollbar]:hidden">
-          {collections.map(({ category: c, count, imageUrl }) => {
+          {shown.map(({ category: c, count, imageUrl, cover }) => {
             const name = lang === 'bn' ? c.nameBn : c.nameEn;
             const scene = SCENE_FOR[c.slug];
             return (
@@ -80,13 +83,14 @@ export function CollectionsRow({
                 <Link href={href(lang, `/category/${c.slug}`)} className="group block">
                   <div className="relative aspect-[4/5] overflow-hidden rounded-t-full bg-sand">
                     <Image
-                      src={imageUrl ?? scene?.src ?? SAMPLE.livingNeutral.src}
+                      src={imageUrl ?? cover ?? scene?.src ?? SAMPLE.livingNeutral.src}
                       alt=""
                       fill
                       sizes="(min-width: 1024px) 30vw, (min-width: 640px) 44vw, 74vw"
                       className="object-cover transition-transform duration-[1.6s] ease-out-soft group-hover:scale-[1.04]"
                       style={{
-                        objectPosition: imageUrl ? '50% 50%' : (scene?.position ?? '50% 50%'),
+                        objectPosition:
+                          imageUrl || cover ? '50% 50%' : (scene?.position ?? '50% 50%'),
                       }}
                     />
                     {/* A hairline arch just inside the photo, like a gallery mount. */}

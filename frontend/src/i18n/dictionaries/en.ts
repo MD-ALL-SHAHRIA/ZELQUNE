@@ -8,7 +8,7 @@ export const en = {
     name: 'Zelqune',
     tagline: 'The warmth of wood and light, at home.',
     seoDescription:
-      'Handcrafted wood and soft-light wall decor. Designed in Dhaka, delivered across Bangladesh.',
+      'Sculptural lamps, planters and wall decor in wood and warm light. Designed and made in Dhaka, delivered across Bangladesh.',
   },
   nav: {
     home: 'Home',
@@ -42,21 +42,21 @@ export const en = {
       'Tell us about your home, shop or café. We design it, make the woodwork and light in our workshop, and install it.',
     ctaDesign: 'Book a design consultation',
     ctaShop: 'Shop the collection',
-    made: 'Handcrafted in Dhaka, Bangladesh',
+    made: 'Designed and made in Dhaka, Bangladesh',
     call: 'Call',
     email: 'Email',
     follow: 'Follow',
     backToTop: 'Back to top',
   },
   home: {
-    heroHeading: 'Handcrafted wood and gentle light, for walls that tell a',
+    heroHeading: 'Sculptural pieces and gentle light, for rooms that tell a',
     heroHeadingAccent: 'quiet story.',
     explore: 'Explore the collection',
-    heroSubline: 'Sculptural wall pieces, made to order in Dhaka.',
+    heroSubline: 'Lamps, planters and wall pieces, made to order in Dhaka.',
     cta: 'Pre-order now',
     benefits: [
-      { title: 'Handcrafted', text: 'every panel is made with care after you order.' },
-      { title: 'Safe light', text: '5V USB lighting. No 220V wiring inside the wood.' },
+      { title: 'Made to order', text: 'every piece is made with care after you order.' },
+      { title: 'Warm light', text: 'a soft, warm glow that turns wood into a lamp.' },
       { title: 'Small advance', text: 'just ৳300 upfront, the rest when it arrives.' },
     ],
     bulkBanner: 'Need several for an office, café, restaurant or corporate gift?',
@@ -70,7 +70,7 @@ export const en = {
       whatYouGet: [
         'Size: 32 × 64 cm',
         'Wood: walnut-tone veneer with a cream frame',
-        'Light: 5V USB, warm white',
+        'Light: warm white',
         'Glass tubes: 6',
         'Wall-mounting kit (screws and hooks)',
       ],
@@ -103,7 +103,7 @@ export const en = {
         'A slatted half-moon, a walnut planter column and a warm LED ring: a living wall light.',
       whatYouGet: [
         'Size: 70 × 90 cm',
-        'Light: 5V USB, warm white LED ring',
+        'Light: warm white LED ring',
         'Three planter cups for real or faux plants',
         'Wall-mounting kit (screws and hooks)',
       ],
@@ -114,7 +114,7 @@ export const en = {
         'Fluted walnut with warm LED lines, a lit niche for a sculpture and two floating shelves.',
       whatYouGet: [
         'Size: 90 × 180 cm',
-        'Light: low-voltage warm white LED lines',
+        'Light: warm white LED lines',
         'Lit niche and two floating shelves',
         'Installation by our team (inside Dhaka)',
       ],
@@ -124,7 +124,7 @@ export const en = {
       short: 'A capsule frame with a soft LED halo and a glass vase for fresh stems.',
       whatYouGet: [
         'Size: 35 × 70 cm',
-        'Light: 5V USB, warm white halo',
+        'Light: warm white halo',
         'Removable glass vase',
         'Wall-mounting kit (screws and hooks)',
       ],
@@ -164,7 +164,7 @@ export const en = {
     size: '{w} × {h} cm',
     deliveryHeading: 'Delivery across Bangladesh',
     arrival: 'Order today, delivered by {date}',
-    completeTheWall: 'Complete the wall',
+    completeTheWall: 'Goes well with',
     completeNote: 'Pieces that sit well beside this one',
     add: 'Add',
     addedShort: 'Added',
@@ -267,7 +267,7 @@ export const en = {
     nextHeading: 'What happens next',
     steps: [
       'We check your bKash or Nagad advance and confirm your order.',
-      'We make your piece. Pre-orders are made and shipped within 10 days.',
+      'We make your piece. 3D-printed pieces are made in 3–5 days and wall panels in 7 days, then shipped.',
       'The courier delivers it, and you pay the rest in cash on delivery.',
     ],
     track: 'Track order',
@@ -283,7 +283,7 @@ export const en = {
     sections: { history: 'Order history', payment: 'Payment', delivery: 'Delivery' },
     courierLink: 'Track with the courier',
     statuses: {
-      PENDING_PAYMENT: 'Awaiting payment',
+      PENDING_PAYMENT: 'Order received',
       PAYMENT_SUBMITTED: 'Checking payment',
       CONFIRMED: 'Confirmed',
       IN_PRODUCTION: 'Being made',
@@ -350,23 +350,23 @@ export const en = {
     items: [
       {
         q: 'Is the light safe?',
-        a: "Yes. It runs on 5V USB, like a phone charger. There's no 220V wiring inside the wood.",
+        a: 'Yes. Every light is put together and checked in our workshop before it leaves. Use it indoors and keep it away from water.',
       },
       {
-        q: 'How do I hang it?',
-        a: "Screws and hooks are included. Drill two holes and hang it. You'll need a USB port or charger nearby.",
+        q: 'How do I hang a wall piece?',
+        a: 'Wall pieces come with screws and hooks: drill two holes and hang it. Lamps, planters and desk pieces need no fitting.',
       },
       {
-        q: 'What goes in the glass tubes?',
-        a: 'Fresh flowers with water (change it every 2–3 days), or dried flowers and pampas grass.',
+        q: 'Can I put a real plant in a planter?',
+        a: "Yes. Each planter's page says whether it has drainage holes. If it has none, keep the plant in a small nursery pot inside it, or water lightly.",
       },
       {
         q: 'How do I care for it?',
-        a: 'Wipe with a soft, dry cloth. Wipe off any water on the wood right away.',
+        a: 'Wipe with a soft, dry cloth. Keep it away from standing water, strong sun and heat.',
       },
       {
         q: 'How long does delivery take?',
-        a: 'Pre-orders are made and shipped within 10 days. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.',
+        a: '3D-printed pieces are made in 3–5 days and wall panels in 7 days, then shipped. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.',
       },
       {
         q: 'When do I get my advance back?',
@@ -385,7 +385,7 @@ export const en = {
       "If the advance doesn't arrive within 48 hours, the order is cancelled automatically.",
       'If you cancel before production starts, your advance is refunded. Once production has started, the advance is not refundable.',
       'Damaged or defective items reported within 24 hours are replaced or refunded. Returns for change of mind: unused items within 3 days, in the original box; you pay the return delivery.',
-      'Each piece is handmade from wood, so colour and grain may vary slightly.',
+      'Each piece is made to order, so colour, wood grain and print texture may vary slightly.',
       'Your phone number and address are used only for your order and delivery, never sold or shared.',
     ],
   },
@@ -494,7 +494,7 @@ export const en = {
       'You can change or withdraw your choice at any time with Cookie settings, here or in the footer. Saying no to analytics deletes those cookies straight away. You can also delete cookies in your browser; the website will then ask again.',
     thirdHeading: 'Other services',
     third:
-      'Sample room photos load from Unsplash, which receives your IP address like any web request. Cloudflare provides the bot check on forms. Meta receives data only if you accept marketing cookies.',
+      'Cloudflare provides the bot check on forms. Meta receives data only if you accept marketing cookies.',
     footer: 'Cookie Policy',
   },
   privacyRequest: {
@@ -693,7 +693,7 @@ export const en = {
         {
           heading: 'Who we are',
           items: [
-            'Zelqune makes handcrafted wood and light home decor in Dhaka, Bangladesh, and takes interior design, construction and bulk orders.',
+            'Zelqune designs and makes lamps, planters and wall decor in Dhaka, Bangladesh, and takes interior design, construction and bulk orders.',
             'This website is run by {business}. You can reach us on WhatsApp (link in the footer).',
           ],
         },
@@ -724,19 +724,18 @@ export const en = {
           items: [
             'The delivery courier receives your name, phone number and address to deliver your order.',
             'Cloudflare runs the bot check on our forms and receives your IP address and basic browser information.',
-            'Sample photos load from Unsplash, which receives your IP address like any website does.',
             'Meta (Facebook) receives data only if you accept marketing cookies and we run ads.',
             'WhatsApp receives only the messages you choose to send us.',
-            'Our website and data are hosted by [[hosting provider and country]].',
+            'Our website and data are hosted by Microsoft Azure, in its Hong Kong data centre.',
             'We share information with authorities only when the law requires it.',
           ],
         },
         {
           heading: 'How long we keep it',
           items: [
-            'Order and payment records: [[retention period for order and tax records]].',
-            'Design, construction and bulk requests that do not become an order: [[retention period for requests]].',
-            'Analytics data (no names or phone numbers): [[retention period for analytics]].',
+            'Order and payment records: as long as Bangladeshi tax and accounting law requires us to keep them.',
+            'Design, construction and bulk requests that do not become an order: up to 2 years after we last talk.',
+            'Analytics data (no names or phone numbers): up to 26 months.',
           ],
         },
         {
@@ -749,7 +748,7 @@ export const en = {
           heading: 'Your choices',
           items: [
             'You can ask us to show you the personal information we hold about you, to correct it, or to delete it. Some order records must be kept for accounting and tax; in that case we remove everything else.',
-            'To ask, use the privacy request form below, or message us on WhatsApp from the phone number you used. Before we show or change anything, we call that number to confirm it is you. We aim to reply within [[response time]].',
+            'To ask, use the privacy request form below, or message us on WhatsApp from the phone number you used. Before we show or change anything, we call that number to confirm it is you. We aim to reply within 7 days.',
             'You can change your cookie choice at any time with Cookie settings in the footer.',
           ],
         },
@@ -769,7 +768,7 @@ export const en = {
           heading: 'Products and prices',
           items: [
             'Prices are in Bangladeshi taka (৳). The total you pay, including delivery, is shown at checkout before you order.',
-            'Each piece is handmade from wood, so colour and grain may vary slightly.',
+            'Each piece is made to order, so colour, wood grain and print texture may vary slightly.',
             'Photos may show sample rooms, and colours on screen can look a little different in real life.',
           ],
         },
@@ -785,7 +784,7 @@ export const en = {
         {
           heading: 'Delivery',
           items: [
-            'Pre-orders are made and shipped within 10 days. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.',
+            '3D-printed pieces are made in 3–5 days and wall panels in 7 days, then shipped. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.',
           ],
         },
         {
@@ -839,7 +838,7 @@ export const en = {
           heading: 'Returns for change of mind',
           items: [
             'Unused items within 3 days, in the original box; you pay the return delivery.',
-            'Each piece is handmade from wood, so colour and grain may vary slightly. This alone is not a defect.',
+            'Each piece is made to order, so colour, wood grain and print texture may vary slightly. This alone is not a defect.',
           ],
         },
         {
@@ -859,7 +858,7 @@ export const en = {
           heading: 'How refunds are paid',
           items: [
             'Advances are refunded to the bKash or Nagad number they came from.',
-            'Money paid in cash on delivery is refunded by [[refund method for cash-on-delivery payments]].',
+            'Money paid in cash on delivery is refunded by bKash or Nagad, to a number you give us.',
           ],
         },
         {
@@ -889,20 +888,20 @@ export const en = {
       next: 'Next scene',
     },
     dayNightEyebrow: 'One piece, two moods',
-    dayNightHeading: 'A vase by day. A soft lamp by night.',
-    day: { label: 'Day', text: 'Fresh or dried flowers in glass tubes, framed in walnut.' },
-    night: { label: 'Night', text: 'Switch on the warm 5V glow and the flowers become a lamp.' },
+    dayNightHeading: 'A sculpture by day. A soft lamp by night.',
+    day: { label: 'Day', text: 'A sculptural piece in warm, natural tones.' },
+    night: { label: 'Night', text: 'Switch on the warm glow and it becomes a lamp.' },
     craftEyebrow: 'The making',
-    craftHeading: 'Made slowly, by hand',
+    craftHeading: 'Made to order in Dhaka',
     craftText:
-      'Each panel is cut, sanded and finished by hand after you order. No two pieces of grain are the same.',
+      'Each piece is made after you order: wood is cut and finished in our workshop, and lamps and planters are 3D printed layer by layer. Every piece is checked before it leaves.',
     processEyebrow: 'How pre-order works',
     steps: [
       {
         title: 'Reserve with ৳300',
         text: 'Pay a small advance by bKash or Nagad to confirm your piece.',
       },
-      { title: 'We make yours', text: 'Your panel is made and checked within 10 days.' },
+      { title: 'We make yours', text: 'Your piece is made and checked in 3–7 days.' },
       {
         title: 'Pay the rest on delivery',
         text: 'The courier brings it to your door. Pay the rest in cash.',
@@ -912,18 +911,25 @@ export const en = {
     roomsHeading: 'Warmth for every room',
     rooms: { living: 'Living room', bedroom: 'Bedroom', cafe: 'Café', office: 'Office' },
     values: [
-      { title: 'Handcrafted', text: 'Made after you order' },
-      { title: 'Safe 5V light', text: 'No 220V inside the wood' },
+      { title: 'Made to order', text: 'Made for you after you order' },
+      { title: 'Warm light', text: 'A soft glow for every room' },
       { title: 'Cash on delivery', text: 'Or a ৳300 bKash advance' },
       { title: 'Across Bangladesh', text: 'Delivered to all 64 districts' },
     ],
     businessEyebrow: 'For business',
-    sampleNote: 'Sample photo. Real product photos are coming soon.',
+    sampleNote: 'Sample photo, for inspiration.',
   },
   productSections: { details: 'Details', delivery: 'Delivery and payment', care: 'Care' },
+  productSpecs: {
+    width: 'Width',
+    height: 'Height',
+    depth: 'Depth',
+    cm: '{n} cm',
+    madeIn: 'Designed and made in Dhaka',
+  },
   story: {
     title: 'Our story',
-    text: 'Zelqune began in a small Dhaka workshop with one idea: wood and soft light make a home feel warm. Every panel, shelf and lamp is designed here, cut and finished by hand by local craftspeople, and checked before it reaches your door.',
+    text: 'Zelqune began in a small Dhaka workshop with one idea: wood and soft light make a home feel warm. Every piece is designed here and made in our workshop: wood is cut and finished by our team, lamps and planters are 3D printed in-house, and each one is checked before it reaches your door.',
   },
   nav2: {
     design: 'Interior Design',
@@ -963,7 +969,7 @@ export const en = {
         title: 'Restaurant & Café',
         text: 'Feature walls, lighting and corners your guests remember.',
       },
-      HOTEL: { title: 'Hotel', text: 'Lobbies and rooms with one handcrafted signature.' },
+      HOTEL: { title: 'Hotel', text: 'Lobbies and rooms with one signature piece.' },
       RETAIL: {
         title: 'Shop & Showroom',
         text: 'Displays and walls that make your products glow.',
@@ -1094,8 +1100,10 @@ export const en = {
     clear: 'Clear filters',
     categoryLines: {
       'wall-panels': 'Sculpted wood and warm light for a feature wall.',
-      shelves: 'Floating shelves in bold, handcrafted shapes.',
-      lighting: 'Soft, low-voltage light that turns wood into a lamp.',
+      shelves: 'Floating shelves in bold, sculptural shapes.',
+      lighting: 'Sculptural lamps with a soft, warm glow.',
+      planters: 'Sculptural planters for your favourite plants.',
+      desk: 'Small, sculptural pieces for a tidy desk.',
     } as Record<string, string | undefined>,
   },
   services: {
@@ -1205,16 +1213,13 @@ export const en = {
     },
     materials: {
       eyebrow: 'Materials',
-      heading: 'Honest materials, finished by hand',
+      heading: 'Honest materials, made in our workshop',
       items: [
+        { title: 'Wood', text: 'Cut and finished in our workshop for our wood pieces.' },
+        { title: 'Warm light', text: 'Soft warm-white LEDs that make the wood glow.' },
         {
-          title: 'Solid wood',
-          text: 'Cut, sanded and oiled by hand in our workshop. Mahogany and engineered wood.',
-        },
-        { title: 'Warm 5V light', text: 'Low-voltage LEDs powered by USB, safe to touch.' },
-        {
-          title: 'Glass and detail',
-          text: 'Clear glass and small metal details. Brass-finish fittings.',
+          title: '3D printed',
+          text: 'Lamps and planters are printed in-house in matte PLA, layer by layer.',
         },
       ],
     },
@@ -1243,7 +1248,7 @@ export const en = {
     madeForYou: 'Made for you',
     timeline: [
       { title: 'Today', text: 'Reserve with ৳300' },
-      { title: 'Our workshop', text: 'Made by hand in {days} days' },
+      { title: 'Our workshop', text: 'Made for you in {days} days' },
       { title: 'Your door', text: 'Delivered in 1–4 days' },
     ],
     visualizer: {
@@ -1262,7 +1267,13 @@ export const en = {
       message: 'Hello Zelqune, I have a question about {item}',
     },
     statement: 'Wood, light and space, made for the way Bangladesh lives.',
-    marquee: ['Solid wood', 'Warm LED light', 'Made in Dhaka', 'Made to order', 'Finished by hand'],
+    marquee: [
+      'Wood and 3D print',
+      'Warm LED light',
+      'Made in Dhaka',
+      'Made to order',
+      'Checked before it ships',
+    ],
   },
   offers: {
     flashSale: 'Flash sale',

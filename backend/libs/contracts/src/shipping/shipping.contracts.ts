@@ -41,7 +41,6 @@ export type DeliveryMethod = z.infer<typeof deliveryMethodSchema>;
 /** Where the parcel goes, as on a courier label. */
 export const ADDRESS_LABELS = ['HOME', 'OFFICE'] as const;
 export const addressLabelSchema = z.enum(ADDRESS_LABELS);
-export type AddressLabel = z.infer<typeof addressLabelSchema>;
 
 export interface AreaView {
   code: string;
@@ -148,7 +147,6 @@ export const shippingEstimateQuerySchema = z.object({
   // Sanity bound only; the cart enforces the real per-line limit.
   qty: z.coerce.number().int().min(1).max(100).default(1),
 });
-export type ShippingEstimateQuery = z.infer<typeof shippingEstimateQuerySchema>;
 
 export const shippingEstimateSchema = z.object({
   district: z.string(),

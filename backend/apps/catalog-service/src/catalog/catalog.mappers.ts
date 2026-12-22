@@ -93,6 +93,7 @@ export class CatalogMapper {
       nameEn: row.nameEn,
       saleMode: row.saleMode,
       leadTimeDays: row.leadTimeDays,
+      leadTimeMinDays: row.leadTimeMinDays,
       fromPrice: lowestPrice(row.variants.map((v) => variantPrice(v, p, now, sales))),
       primaryMedia: productMedia ? this.media(productMedia) : null,
     };

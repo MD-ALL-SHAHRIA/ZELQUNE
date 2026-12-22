@@ -28,7 +28,7 @@ function securityHeaders(dev: boolean) {
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval' http://localhost:8400" : ''} https://challenges.cloudflare.com https://connect.facebook.net`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: ${mediaBase.origin} https://images.unsplash.com https://www.facebook.com`,
+    `img-src 'self' data: blob: ${mediaBase.origin} https://www.facebook.com`,
     "font-src 'self' data:",
     // The construction film is read into memory (blob:) so the scroll can seek it smoothly.
     `media-src 'self' blob: ${mediaBase.origin}`,
@@ -96,11 +96,23 @@ export default function config(phase: string): NextConfig {
         })),
       ];
     },
+    // One thread per resize and no libvips cache: a crawler asking for dozens of sizes at once ran
+    // the 768 MB container out of memory in production. Refuse sources above 24 megapixels.
+    experimental: {
+      imgOptConcurrency: 1,
+      imgOptOperationCache: false,
+      imgOptMaxInputPixels: 24_000_000,
+    },
     transpilePackages: ['@zelqune/api-client', '@zelqune/ui-tokens'],
     // Next's optimizer resizes every photo (uploads, samples) to the width each screen needs,
-    // as AVIF or WebP, and caches the result (.next/cache/images, a volume in production).
+    // as WebP, and caches the result (.next/cache/images, a volume in production).
     images: {
-      formats: ['image/avif', 'image/webp'],
+      // WebP only: Cloudflare's free plan keys its cache by URL, not by the Accept header, so an
+      // AVIF answer could be served to a browser that cannot show it; WebP works everywhere. It is
+      // also several times cheaper to encode than AVIF on a 2-vCPU server.
+      formats: ['image/webp'],
+      // No source is wider than 2048 px, so the default 3840 step only cost memory.
+      deviceSizes: [640, 750, 828, 1080, 1200, 1600, 2048],
       qualities: [60, 75, 80],
       // Upload URLs never change content (a new photo gets a new key), so cache for 30 days.
       minimumCacheTTL: 60 * 60 * 24 * 30,
@@ -113,8 +125,6 @@ export default function config(phase: string): NextConfig {
           port: mediaBase.port,
           pathname: `${mediaBase.pathname.replace(/\/$/, '')}/**`,
         },
-        // Sample photography until real product photos exist (src/content/sample-images.ts).
-        { protocol: 'https', hostname: 'images.unsplash.com', pathname: '/photo-*' },
       ],
     },
   };
