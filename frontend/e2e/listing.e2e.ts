@@ -21,7 +21,8 @@ async function noSideScroll(page: Page) {
 test('shop: all products, availability filter, sort and clear', async ({ page }) => {
   await page.goto('/en/shop');
   await expect(page.getByRole('heading', { level: 1, name: 'All products' })).toBeVisible();
-  const pills = page.getByRole('navigation', { name: 'Shop by category' });
+  // On phones the header strip is the category menu (the page's own pills are for wide screens).
+  const pills = page.getByRole('banner').getByRole('navigation');
   await expect(pills.getByRole('link', { name: 'All products' })).toHaveAttribute(
     'aria-current',
     'page',
@@ -72,7 +73,7 @@ test('each category page has its own hero, active pill and products', async ({ p
   await expect(
     page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Shop' }),
   ).toBeVisible();
-  const pills = page.getByRole('navigation', { name: 'Shop by category' });
+  const pills = page.getByRole('banner').getByRole('navigation');
   await expect(pills.getByRole('link', { name: 'Shelves' })).toHaveAttribute(
     'aria-current',
     'page',
