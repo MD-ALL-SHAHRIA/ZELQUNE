@@ -4,7 +4,7 @@ import { SaleBadge } from '@/features/catalog/sale-badge';
 import { type Locale } from '@/i18n/config';
 import { type Dictionary } from '@/i18n/dictionaries/en';
 import { formatTaka } from '@/i18n/format';
-import { type ProductSummary } from '@/shared/api/types';
+import { type ProductDetail, type ProductSummary } from '@/shared/api/types';
 import { href } from '@/shared/lib/site';
 import { ButtonLink } from '@/shared/ui/button';
 import { CopyText } from '@/shared/ui/copy-text';
@@ -18,21 +18,27 @@ import { SplitText } from '@/shared/ui/split-text';
  */
 export function FeaturedProduct({
   product,
+  detail: record = null,
   lang,
   dict,
 }: {
   product: ProductSummary;
+  /** The product's full record: its gallery supplies the detail photo, its text the lead. */
+  detail?: ProductDetail | null;
   lang: Locale;
   dict: Dictionary;
 }) {
   const name = productName(product, lang, dict);
   const copy = dict.products[product.slug];
+  const gallery = [...(record?.media ?? [])].sort((a, b) => a.position - b.position);
+  const second = gallery.find((m) => m.id !== product.primaryMedia?.id) ?? null;
   const [main, detail] = productImages(
-    product.primaryMedia ? [product.primaryMedia] : [],
+    [product.primaryMedia, second].filter((m) => m != null),
     name,
     lang,
     product.slug,
   );
+  const lead = copy?.short ?? (lang === 'bn' ? record?.descriptionBn : record?.descriptionEn);
   const link = href(lang, `/products/${product.slug}`);
   return (
     <section className="glow relative overflow-hidden py-24 sm:py-32 lg:pb-28 lg:pt-36">
@@ -84,7 +90,7 @@ export function FeaturedProduct({
           <Heading level="display" className="lg:-mr-24">
             <SplitText text={name} />
           </Heading>
-          {copy ? <Lead className="max-w-md">{copy.short}</Lead> : null}
+          {lead ? <Lead className="max-w-md">{lead}</Lead> : null}
           {product.fromPrice ? (
             <p className="flex items-baseline gap-4 border-t border-ink/15 pt-6">
               <span className="font-display text-5xl font-medium leading-none sm:text-6xl">

@@ -7,6 +7,9 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 ## [Unreleased]
 
 ### Changed
+- Product cards: real photos fill the 4:5 frame edge to edge (they were shrunk inside a sand box), the product's second photo now fades in on hover (the card never received one), and products without a named finish no longer show their SKU under the name. The "Sample photo" note under the shop grid only appears while a product still uses a sample photo.
+- Product page: Details lists width, height and depth from the product's measurements (cm / সেমি) and where it is made; it was empty for every product created in the dashboard.
+- Home: the featured spread leads with Ember Lamp, with a real detail photo and the owner's description (it pointed at the archived Alo-Arch demo).
 - Faster pages: every photo (uploads and samples) is now resized by Next's image optimizer to the width each screen needs, as AVIF or WebP, and cached for 30 days (a volume in production). Uploaded product photos used to be sent at full size. Home page photos: 525 → 221 KB on phones, 983 → 408 KB on desktop; product page 127 → 49 KB.
 - The design and construction films download once instead of twice (the player no longer buffers its own copy while the full film loads): 17 MB instead of 35 MB on desktop.
 - Browsers keep photos, films and fonts for a week (they were re-checked on every visit).

@@ -1,17 +1,20 @@
 import 'server-only';
 import { getProduct, listProducts } from '@/shared/api/server';
-import { type Category, type ProductSummary } from '@/shared/api/types';
+import { type Category, type ProductDetail, type ProductSummary } from '@/shared/api/types';
 import { type PriceSegment } from '@/shared/lib/visitor';
-import { variantValue } from './finishes';
+import { finishOption } from './finishes';
 
 export interface ListingProduct extends ProductSummary {
   /** Finish option values of the product's variants, in catalog order (e.g. WALNUT, NATURAL). */
   finishes: string[];
+  /** The product's second photo, faded in on hover on the card (null when it has only one). */
+  hoverMedia: ProductDetail['media'][number] | null;
 }
 
 /**
- * Adds each product's finishes (for the card swatches). Product details are fetch-cached with
- * the same ISR window as the list, so this costs nothing after the first render.
+ * Adds each product's finishes (for the card swatches) and its second photo (for the hover
+ * swap). Product details are fetch-cached with the same ISR window as the list, so this costs
+ * nothing after the first render.
  */
 export async function withFinishes(
   products: ProductSummary[],
@@ -20,10 +23,15 @@ export async function withFinishes(
   const details = await Promise.all(
     products.map((p) => getProduct(p.slug, segment).catch(() => null)),
   );
-  return products.map((p, i) => ({
-    ...p,
-    finishes: [...new Set(details[i]?.variants.map(variantValue) ?? [])],
-  }));
+  return products.map((p, i) => {
+    const media = [...(details[i]?.media ?? [])].sort((a, b) => a.position - b.position);
+    return {
+      ...p,
+      // Only named finishes: a variant without options would otherwise show its SKU.
+      finishes: [...new Set(details[i]?.variants.flatMap((v) => finishOption(v) ?? []) ?? [])],
+      hoverMedia: media.find((m) => m.id !== p.primaryMedia?.id) ?? null,
+    };
+  });
 }
 
 /** Products for a listing page (all products, or one category), with finishes. */
