@@ -31,18 +31,6 @@ export const accessTokenResponseSchema = z.object({
 });
 export type AccessTokenResponse = z.infer<typeof accessTokenResponseSchema>;
 
-/** Claims of the ES256 access token issued by identity-service and verified by the gateway. */
-export interface AccessTokenClaims {
-  sub: string;
-  role: Role;
-  typ: 'access';
-  jti: string;
-  iss: string;
-  aud: string;
-  iat: number;
-  exp: number;
-}
-
 /** Client metadata recorded with each refresh token. */
 export interface SessionMeta {
   userAgent?: string;
@@ -90,7 +78,6 @@ export const customerRegisterSchema = z.object({
   password: newPasswordSchema,
   lang: localeSchema,
 });
-export type CustomerRegister = z.output<typeof customerRegisterSchema>;
 
 export const customerLoginSchema = z.object({
   email: emailSchema,

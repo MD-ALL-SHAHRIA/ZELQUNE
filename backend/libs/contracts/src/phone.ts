@@ -1,8 +1,5 @@
 import { z } from 'zod';
 
-/** Canonical Bangladeshi mobile number: +880 1[3-9] XXXXXXXX (e.g. +8801712345678). */
-export const BD_PHONE_E164 = /^\+8801[3-9]\d{8}$/;
-
 const BANGLA_DIGITS = '০১২৩৪৫৬৭৮৯';
 
 /**

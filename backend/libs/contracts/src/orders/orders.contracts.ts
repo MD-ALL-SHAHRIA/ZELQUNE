@@ -111,7 +111,6 @@ export const addressSchema = z.object({
   delivery: deliveryMethodSchema.default('HOME'),
   note: z.string().trim().max(300).nullable().default(null),
 });
-export type AddressInput = z.input<typeof addressSchema>;
 export type Address = z.output<typeof addressSchema>;
 
 export const quoteRequestSchema = z.object({
@@ -186,7 +185,6 @@ export const orderTotalsSchema = z.object({
   totalPaisa: paisaSchema,
   advanceRequiredPaisa: paisaSchema,
 });
-export type OrderTotals = z.infer<typeof orderTotalsSchema>;
 
 export const checkoutResponseSchema = z.object({
   orderCode: z.string(),

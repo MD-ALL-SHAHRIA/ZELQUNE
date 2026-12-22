@@ -160,7 +160,6 @@ export const homeContentViewSchema = z.object({
     clients: z.array(clientSchema.extend({ logoUrl: z.string().nullable() })),
   }),
 });
-export type HomeContentView = z.infer<typeof homeContentViewSchema>;
 /** `null` until the owner saves content for the first time (the storefront uses its copy). */
 export const homeContentResponseSchema = z.object({ home: homeContentViewSchema.nullable() });
 export type HomeContentResponse = z.infer<typeof homeContentResponseSchema>;
