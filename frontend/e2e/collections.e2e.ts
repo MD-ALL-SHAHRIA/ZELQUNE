@@ -8,7 +8,7 @@ test('collections come from the catalog, each an arch that links to its category
   page,
 }) => {
   await page.goto('/en');
-  await expect(page.getByRole('region', { name: 'Why Zelqune' })).toContainText('Handcrafted');
+  await expect(page.getByRole('region', { name: 'Why Zelqune' })).toContainText('Made to order');
   const section = page.getByRole('region', { name: 'Find your perfect piece' });
   const cards = section.getByRole('link').filter({ hasText: /pieces$/ });
   expect(await cards.count()).toBeGreaterThan(0);

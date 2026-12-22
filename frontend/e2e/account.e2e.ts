@@ -65,7 +65,7 @@ test('account: register, confirm by email, portal, sign out, sign in again', asy
   await page.locator('#ve-password').fill(password);
   await page.getByRole('button', { name: 'Confirm email and save password' }).click();
   await page.getByRole('link', { name: 'Go to my account' }).click();
-  await expect(page.getByText('Hello, E2E Customer')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hello, E2E Customer' })).toBeVisible();
   await expect(page.getByText('This device')).toBeVisible();
 
   await page.getByRole('button', { name: 'Sign out' }).first().click();
@@ -78,7 +78,7 @@ test('account: register, confirm by email, portal, sign out, sign in again', asy
   await expect(page.getByText('Wrong email or password.')).toBeVisible();
   await page.locator('#li-password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByText('Hello, E2E Customer')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hello, E2E Customer' })).toBeVisible();
 });
 
 test('forgot password: the same answer for any email', async ({ page }) => {

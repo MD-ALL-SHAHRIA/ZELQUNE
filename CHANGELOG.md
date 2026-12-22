@@ -13,13 +13,8 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 - `infra/scripts/restore-test.sh`: a weekly proof that the newest backup restores, into a throwaway database with no network. `backup.sh` can copy each backup off the server (`BACKUP_REMOTE`, an rclone remote).
 - docs/deploy.md: build on the Mac and send the images to the server (a 4 GB server cannot build), swap, one-off commands with `run --rm`, the owner seed command, Cloudflare caching rules, monitoring, measured memory and restore times.
 
-### Changed
-- Product cards: real photos fill the 4:5 frame edge to edge (they were shrunk inside a sand box), the product's second photo now fades in on hover (the card never received one), and products without a named finish no longer show their SKU under the name. The "Sample photo" note under the shop grid only appears while a product still uses a sample photo.
-- Product page: Details lists width, height and depth from the product's measurements (cm / সেমি) and where it is made; it was empty for every product created in the dashboard.
-- Home: the featured spread leads with Ember Lamp, with a real detail photo and the owner's description (it pointed at the archived Alo-Arch demo).
-- The admin site and every private API answer now say `Cache-Control: no-store` (set by Caddy). The orders CSV export had no cache header, and Cloudflare caches `.csv` files by default.
-- Photos are resized to WebP only (no AVIF): Cloudflare's free plan caches one copy per URL whatever the browser accepts, and WebP is about 4× faster to make on the server.
 ### Fixed
+
 - The storefront no longer runs out of memory when a crawler asks for many photo sizes at once (9 crashes in production in two days): stock room photos are kept on the site at 1920 px instead of loading 20+ megapixel originals from Unsplash, one thread per resize, no libvips cache, no 3840 px size. Same load: 307 failures and a crash before, none after (peak 367 MB of 768).
 - The WhatsApp button and footer link work: numbers typed as 01… get the country code wa.me needs.
 - Links shared on Facebook, Messenger and WhatsApp show the product photo and the current logo (WebP photos were skipped, and both cards still had the old logo and slogan). New home share card, iPhone and Android home-screen icons.
@@ -29,12 +24,18 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 - Saving part of a product (the dashboard's product form, or any partial update) no longer wipes the fields it did not send: categories, descriptions, SEO texts and making time were reset by the update schema's defaults. Found in production after a making-time update; the data was restored from the catalog source.
 
 ### Changed
+
+- Product cards: real photos fill the 4:5 frame edge to edge (they were shrunk inside a sand box), the product's second photo now fades in on hover (the card never received one), and products without a named finish no longer show their SKU under the name. The "Sample photo" note under the shop grid only appears while a product still uses a sample photo.
+- Product page: Details lists width, height and depth from the product's measurements (cm / সেমি) and where it is made; it was empty for every product created in the dashboard.
+- Home: the featured spread leads with Ember Lamp, with a real detail photo and the owner's description (it pointed at the archived Alo-Arch demo).
+- The admin site and every private API answer now say `Cache-Control: no-store` (set by Caddy). The orders CSV export had no cache header, and Cloudflare caches `.csv` files by default.
+- Photos are resized to WebP only (no AVIF): Cloudflare's free plan caches one copy per URL whatever the browser accepts, and WebP is about 4× faster to make on the server.
 - Home collections are back to the three-arch design (three across, the middle one lower; a swipe row on phones): the owner's three from the dashboard, else the catalog's first three, each with a photo of one of its own pieces.
 - The site opens in night mode (Dark Walnut) by default; day mode is one tap away and remembered.
 - Making time can be a range: products have an optional shortest making time ("Days to make, from" in the dashboard), so a piece shows "Made to order · 3–5 days"; delivery dates still count from the longest. Default making time 7 days (was 10). General texts: 3D-printed pieces 3–5 days, wall panels 7 days.
 - Honest wording for a mix of 3D-printed and wood pieces (English and Bangla, dashboard defaults, copy docs): no more "Handcrafted", "Made by hand", "cut, sanded and oiled by hand", "Mahogany" or "handmade from wood"; "Made to order", "Designed and made in Dhaka", materials now Wood, Warm light and 3D printed. Product FAQ no longer talks about glass tubes, USB or wood care on lamp and planter pages (new: hanging wall pieces, real plants in planters, general care). Day/night section describes lamps, not a flower panel. Privacy and returns pages: the open [[placeholders]] for hosting (Microsoft Azure, Hong Kong), retention periods and cash-on-delivery refunds are filled in.
 - No voltage anywhere on the site: "Safe 5V light / No 220V inside the wood" (promise ribbon, benefits, product values) is now "Warm light", the light-safety FAQ answer no longer mentions volts or USB, and product specs read "Light: warm white…" (English and Bangla, dashboard defaults, copy docs, demo seed).
-- Faster pages: every photo (uploads and samples) is now resized by Next's image optimizer to the width each screen needs, as AVIF or WebP, and cached for 30 days (a volume in production). Uploaded product photos used to be sent at full size. Home page photos: 525 → 221 KB on phones, 983 → 408 KB on desktop; product page 127 → 49 KB.
+- Faster pages: every photo (uploads and samples) is now resized by Next's image optimizer to the width each screen needs and cached for 30 days (a volume in production). Uploaded product photos used to be sent at full size. Home page photos: 525 → 221 KB on phones, 983 → 408 KB on desktop; product page 127 → 49 KB.
 - The design and construction films download once instead of twice (the player no longer buffers its own copy while the full film loads): 17 MB instead of 35 MB on desktop.
 - Browsers keep photos, films and fonts for a week (they were re-checked on every visit).
 - The header is solid again; scrolled content no longer shows through it.
