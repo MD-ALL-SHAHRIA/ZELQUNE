@@ -5,153 +5,65 @@
  * dashboard replace them automatically (the catalog's media always wins).
  * Shown with a "sample photo" note where they stand in for the product. Remove before launch.
  */
-const unsplash = (photo: string) => `https://images.unsplash.com/${photo}`;
+// Copies at most 2048 px wide in public/images/stock. They used to load from Unsplash at full size
+// (20+ megapixels); resizing several at once ran the storefront out of memory in production.
+const stock = (name: string) => `/images/stock/${name}.webp`;
 
 export const SAMPLE = {
-  hero: {
-    src: unsplash('photo-1781875483636-a5db78e2978d'),
-    credit: 'Leonardo Scharm (YoLzukVa7P8)',
-  },
-  productTubes: {
-    src: unsplash('photo-1723315420732-1b0973f529dd'),
-    credit: 'monica dahiya (TVjMalc515c)',
-  },
-  dayVase: {
-    src: unsplash('photo-1578500351865-d6c3706f46bc'),
-    credit: 'Katsia Jazwinska (jJi31q3OKog)',
-  },
-  nightVase: {
-    src: unsplash('photo-1744549259903-90606e3766d6'),
-    credit: 'nilufar nattaq (UwuZqIKgVWI)',
-  },
-  craft: {
-    src: unsplash('photo-1497219055242-93359eeed651'),
-    credit: 'Dominik Scythe (3cIvvzjE6Lk)',
-  },
-  craftDetail: {
-    src: unsplash('photo-1455297463052-94abc38ba022'),
-    credit: 'Roman Kraft (HNtcFpXeq4c)',
-  },
-  bedroom: {
-    src: unsplash('photo-1764760764956-fcb78be107a5'),
-    credit: 'Archee Lal (hkCXcR2mcds)',
-  },
-  living: {
-    src: unsplash('photo-1769117549887-d7ab37279060'),
-    credit: 'Helena Lopes (Kojm4nCE65c)',
-  },
-  cafe: { src: unsplash('photo-1749871615234-98bff62995ba'), credit: 'Kouji Tsuru (0i5clWZBit0)' },
-  office: {
-    src: unsplash('photo-1621293954908-907159247fc8'),
-    credit: 'Frames For Your Heart (zSG-kd-L6vw)',
-  },
-  testTubes: {
-    src: unsplash('photo-1536316754104-90daa92e4eb0'),
-    credit: 'bady abbas (uZoR8U2hyiw)',
-  },
-  pampas: {
-    src: unsplash('photo-1756767236316-1e8196a67fd2'),
-    credit: 'Martin Baron (Ixl9zMwdmEs)',
-  },
-  homeHero: {
-    src: unsplash('photo-1774200981075-a728eaaa3824'),
-    credit: 'Clay Banks (Hnec2oEbbxk)',
-  },
-  livingNeutral: {
-    src: unsplash('photo-1747336754870-ca7b10cc75f5'),
-    credit: 'Luis J. Corniel (bJGBQj5cf6w)',
-  },
-  livingShelves: {
-    src: unsplash('photo-1772797583328-f83bc3f94f80'),
-    credit: 'Puscas Adryan (2cfj0Y5ch00)',
-  },
-  shelvesPlants: {
-    src: unsplash('photo-1560105908-5d41e79c1043'),
-    credit: 'Tania Mirón (umYxSxMncT4)',
-  },
-  shelvesDecor: {
-    src: unsplash('photo-1746933156614-54eeb2dfaf3c'),
-    credit: 'Brooke Balentine (DyBC0dKD-jc)',
-  },
-  slats: {
-    src: unsplash('photo-1722109997425-40f920848aed'),
-    credit: 'Maksim Shutov (YpK65tUQipg)',
-  },
-  slatsWarm: {
-    src: unsplash('photo-1738666831048-fc9e53345692'),
-    credit: 'Declan Sun (MEUtre4hH3o)',
-  },
-  sconce: { src: unsplash('photo-1566739262652-879e15c9dcdb'), credit: 'unknown (ZT2MJ-8_B2I)' },
-  sconceNight: {
-    src: unsplash('photo-1501471984908-815b996862f4'),
-    credit: 'unknown (eIVJAkj1uCs)',
-  },
-  restaurant: {
-    src: unsplash('photo-1752758059740-fd250168138e'),
-    credit: 'Declan Sun (UtbfBl-umcA)',
-  },
-  cafeLights: {
-    src: unsplash('photo-1744561249162-c597c1670032'),
-    credit: 'Raymond Yeung (Wzo_34cS5bA)',
-  },
-  lobby: { src: unsplash('photo-1758448721205-8465cebc26af'), credit: 'Aalo Lens (tUcVQwXsNck)' },
-  hotelLobby: {
-    src: unsplash('photo-1758448093806-88b2089068ab'),
-    credit: 'Aalo Lens (Ypv0MH4izf8)',
-  },
-  retail: {
-    src: unsplash('photo-1689297651498-2395488aa1b0'),
-    credit: 'Markus Winkler (wd6xbwsjqpU)',
-  },
-  dining: { src: unsplash('photo-1773847521422-77ff84e29353'), credit: 'Clay Banks (bcaFHquzu3M)' },
-  villa: {
-    src: unsplash('photo-1613977257363-707ba9348227'),
-    credit: 'John Fornander (Id7u0EkTjBE)',
-  },
-  modernHouse: {
-    src: unsplash('photo-1783125127143-d4e18726bab3'),
-    credit: 'Salvo Media (W7XqqixNnII)',
-  },
-  classicHouse: {
-    src: unsplash('photo-1778910554261-837b19e25c26'),
-    credit: 'unknown (_TJ5YqJlJAE)',
-  },
-  woodFacade: {
-    src: unsplash('photo-1758450062546-4629a717c5fc'),
-    credit: 'Fer Troulik (LID9JdOx22I)',
-  },
-  plans: {
-    src: unsplash('photo-1608303588026-884930af2559'),
-    credit: 'Pedro Miranda (3QzMBrvCeyQ)',
-  },
-  foundation: {
-    src: unsplash('photo-1610079732288-72a77bd816c9'),
-    credit: 'Scott Blake (rsGd-rXFGkM)',
-  },
-  structure: { src: unsplash('photo-1684497404598-6e844dff9cde'), credit: 'unknown (4BTjXeMwcb8)' },
-  rebar: {
-    src: unsplash('photo-1489514354504-1653aa90e34e'),
-    credit: 'Guilherme Cunha (4zwozQxDbD4)',
-  },
-  engineers: {
-    src: unsplash('photo-1742112125567-3e8967bad60f'),
-    credit: 'Ronnakorn Triraganon (IvEYfb-3B70)',
-  },
+  // photo-1497219055242-93359eeed651
+  craft: { src: stock('craft'), credit: 'Dominik Scythe (3cIvvzjE6Lk)' },
+  // photo-1764760764956-fcb78be107a5
+  bedroom: { src: stock('bedroom'), credit: 'Archee Lal (hkCXcR2mcds)' },
+  // photo-1749871615234-98bff62995ba
+  cafe: { src: stock('cafe'), credit: 'Kouji Tsuru (0i5clWZBit0)' },
+  // photo-1621293954908-907159247fc8
+  office: { src: stock('office'), credit: 'Frames For Your Heart (zSG-kd-L6vw)' },
+  // photo-1756767236316-1e8196a67fd2
+  pampas: { src: stock('pampas'), credit: 'Martin Baron (Ixl9zMwdmEs)' },
+  // photo-1774200981075-a728eaaa3824
+  homeHero: { src: stock('homeHero'), credit: 'Clay Banks (Hnec2oEbbxk)' },
+  // photo-1747336754870-ca7b10cc75f5
+  livingNeutral: { src: stock('livingNeutral'), credit: 'Luis J. Corniel (bJGBQj5cf6w)' },
+  // photo-1772797583328-f83bc3f94f80
+  livingShelves: { src: stock('livingShelves'), credit: 'Puscas Adryan (2cfj0Y5ch00)' },
+  // photo-1722109997425-40f920848aed
+  slats: { src: stock('slats'), credit: 'Maksim Shutov (YpK65tUQipg)' },
+  // photo-1738666831048-fc9e53345692
+  slatsWarm: { src: stock('slatsWarm'), credit: 'Declan Sun (MEUtre4hH3o)' },
+  // photo-1752758059740-fd250168138e
+  restaurant: { src: stock('restaurant'), credit: 'Declan Sun (UtbfBl-umcA)' },
+  // photo-1744561249162-c597c1670032
+  cafeLights: { src: stock('cafeLights'), credit: 'Raymond Yeung (Wzo_34cS5bA)' },
+  // photo-1758448721205-8465cebc26af
+  lobby: { src: stock('lobby'), credit: 'Aalo Lens (tUcVQwXsNck)' },
+  // photo-1758448093806-88b2089068ab
+  hotelLobby: { src: stock('hotelLobby'), credit: 'Aalo Lens (Ypv0MH4izf8)' },
+  // photo-1689297651498-2395488aa1b0
+  retail: { src: stock('retail'), credit: 'Markus Winkler (wd6xbwsjqpU)' },
+  // photo-1773847521422-77ff84e29353
+  dining: { src: stock('dining'), credit: 'Clay Banks (bcaFHquzu3M)' },
+  // photo-1613977257363-707ba9348227
+  villa: { src: stock('villa'), credit: 'John Fornander (Id7u0EkTjBE)' },
+  // photo-1783125127143-d4e18726bab3
+  modernHouse: { src: stock('modernHouse'), credit: 'Salvo Media (W7XqqixNnII)' },
+  // photo-1758450062546-4629a717c5fc
+  woodFacade: { src: stock('woodFacade'), credit: 'Fer Troulik (LID9JdOx22I)' },
+  // photo-1608303588026-884930af2559
+  plans: { src: stock('plans'), credit: 'Pedro Miranda (3QzMBrvCeyQ)' },
+  // photo-1684497404598-6e844dff9cde
+  structure: { src: stock('structure'), credit: 'unknown (4BTjXeMwcb8)' },
+  // photo-1489514354504-1653aa90e34e
+  rebar: { src: stock('rebar'), credit: 'Guilherme Cunha (4zwozQxDbD4)' },
   // Home hero slides 2–4 (premium, warm-lit; Unsplash License).
-  woodLounge: {
-    src: unsplash('photo-1768144092684-c1a5dd6c7aad'),
-    credit: 'Unsplash (photo-1768144092684)',
-  },
-  duskHouse: {
-    src: unsplash('photo-1757359056339-22968344cce6'),
-    credit: 'Unsplash (photo-1757359056339)',
-  },
-  archModel: {
-    src: unsplash('photo-1624066969616-69b0b0301d4d'),
-    credit: 'Unsplash (photo-1624066969616)',
-  },
+  // photo-1768144092684-c1a5dd6c7aad
+  woodLounge: { src: stock('woodLounge'), credit: 'Unsplash (photo-1768144092684)' },
+  // photo-1757359056339-22968344cce6
+  duskHouse: { src: stock('duskHouse'), credit: 'Unsplash (photo-1757359056339)' },
+  // photo-1624066969616-69b0b0301d4d
+  archModel: { src: stock('archModel'), credit: 'Unsplash (photo-1624066969616)' },
+  // photo-1758448500688-3ababa93fd67
   woodReception: {
-    src: unsplash('photo-1758448500688-3ababa93fd67'),
+    src: stock('woodReception'),
     credit: 'Aalo Lens (Unsplash, photo-1758448500688)',
   },
   // The owner's own product renders (frontend/public/images/samples), first choice wherever a
@@ -176,6 +88,15 @@ export const SAMPLE = {
   nami: { src: '/images/samples/nami.webp', credit: 'Zelqune', w: 400, h: 470 },
   vela: { src: '/images/samples/vela.webp', credit: 'Zelqune', w: 400, h: 470 },
   terra: { src: '/images/samples/terra.webp', credit: 'Zelqune', w: 402, h: 470 },
+} as const;
+
+/** The owner's own product photos (public/images/own), used where a section is about the pieces. */
+export const OWN_PHOTOS = {
+  /** The same Ember Lamp on the same bedside table: off in daylight, lit in the evening. */
+  emberDay: '/images/own/ember-day.webp',
+  emberNight: '/images/own/ember-night.webp',
+  arboraGlow: '/images/own/arbora-glow.webp',
+  crescentPrint: '/images/own/crescent-print.webp',
 } as const;
 
 type SampleKey = keyof typeof SAMPLE;

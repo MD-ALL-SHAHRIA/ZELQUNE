@@ -6,7 +6,7 @@
 ## Brand
 - **Name:** Zelqune
 - **Tagline:** The warmth of wood and light, at home.
-- **SEO description:** Handcrafted wood and soft-light wall decor. Designed in Dhaka, delivered across Bangladesh.
+- **SEO description:** Sculptural lamps, planters and wall decor in wood and warm light. Designed and made in Dhaka, delivered across Bangladesh.
 
 ## Header and footer
 - **Menu:** Home · Shop · Bulk & Corporate · Track order · FAQ
@@ -15,13 +15,13 @@
 - **Copyright:** © 2026 Zelqune. All rights reserved.
 
 ## Home
-- **Hero heading:** Handcrafted wood and gentle light, for walls that tell a *quiet story.* (the last words set in italic)
+- **Hero heading:** Sculptural pieces and gentle light, for rooms that tell a *quiet story.* (the last words set in italic)
 - **Hero button:** Explore the collection
-- **Hero subline:** Sculptural wall pieces, made to order in Dhaka.
+- **Hero subline:** Lamps, planters and wall pieces, made to order in Dhaka.
 - **Button:** Pre-order now
 - **Three benefits:**
-  - **Handcrafted:** every panel is made with care after you order.
-  - **Safe light:** 5V USB lighting. No 220V wiring inside the wood.
+  - **Made to order:** every piece is made with care after you order.
+  - **Warm light:** a soft, warm glow that turns wood into a lamp.
   - **Small advance:** just ৳300 upfront, the rest when it arrives.
 - **Bulk banner:** Need several for an office, café, restaurant or corporate gift? [Request a bulk quote]
 
@@ -31,13 +31,13 @@
 - **What you get:**
   - Size: 32 × 64 cm
   - Wood: walnut-tone veneer with a cream frame
-  - Light: 5V USB, warm white
+  - Light: warm white
   - Glass tubes: 6
   - Wall-mounting kit (screws and hooks)
 - **Variants:** Walnut (dark) · Natural (light)
 - **Badges:**
-  - Pre-order: "Pre-order · ships within 10 days"
-  - Made to order: "Made to order · 10 days"
+  - Pre-order: "Pre-order · ships within 3–5 days"
+  - Made to order: "Made to order · 3–5 days"
   - In stock: "In stock · delivered in 1–3 days" (only when actually in stock)
 - **Delivery fee field:** Delivery fee: shown when you choose your area
 - **Pre-order note (small box):** This is a pre-order, made for you. Pay cash on delivery, or a ৳300 advance and the rest on delivery. If we can't deliver on time, any advance is refunded in full.
@@ -76,7 +76,7 @@
 
 | Status | Label |
 |---|---|
-| PENDING_PAYMENT | Awaiting payment |
+| PENDING_PAYMENT | Order received |
 | PAYMENT_SUBMITTED | Checking payment |
 | CONFIRMED | Confirmed |
 | IN_PRODUCTION | Being made |
@@ -100,11 +100,11 @@
 - **Quote statuses:** New (being priced) · Quoted (valid until {validUntil}) · Accepted · Declined · Expired
 
 ## FAQ
-- **Is the light safe?** Yes. It runs on 5V USB, like a phone charger. There's no 220V wiring inside the wood.
-- **How do I hang it?** Screws and hooks are included. Drill two holes and hang it. You'll need a USB port or charger nearby.
-- **What goes in the glass tubes?** Fresh flowers with water (change it every 2–3 days), or dried flowers and pampas grass.
-- **How do I care for it?** Wipe with a soft, dry cloth. Wipe off any water on the wood right away.
-- **How long does delivery take?** Pre-orders are made and shipped within 10 days. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.
+- **Is the light safe?** Yes. Every light is put together and checked in our workshop before it leaves. Use it indoors and keep it away from water.
+- **How do I hang a wall piece?** Wall pieces come with screws and hooks: drill two holes and hang it. Lamps, planters and desk pieces need no fitting.
+- **Can I put a real plant in a planter?** Yes. Each planter's page says whether it has drainage holes. If it has none, keep the plant in a small nursery pot inside it, or water lightly.
+- **How do I care for it?** Wipe with a soft, dry cloth. Keep it away from standing water, strong sun and heat.
+- **How long does delivery take?** 3D-printed pieces are made in 3–5 days and wall panels in 7 days, then shipped. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.
 - **When do I get my advance back?** If we can't deliver on time, or we cancel your order, we refund the full advance to the same bKash/Nagad number within 7 days.
 - **What if it arrives damaged?** Tell us within 24 hours of delivery with a photo or video, and we'll replace it or refund you.
 
@@ -113,7 +113,7 @@
 - If the advance doesn't arrive within 48 hours, the order is cancelled automatically.
 - If you cancel before production starts, your advance is refunded. Once production has started, the advance is not refundable.
 - Damaged or defective items reported within 24 hours are replaced or refunded. Returns for change of mind: unused items within 3 days, in the original box; you pay the return delivery.
-- Each piece is handmade from wood, so colour and grain may vary slightly.
+- Each piece is made to order, so colour, wood grain and print texture may vary slightly.
 - Your phone number and address are used only for your order and delivery, never sold or shared.
 
 ## SMS
@@ -189,7 +189,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Menu:** Menu · Close menu · Our story
 - **Footer columns:** Shop · Help · Company
 - **Footer invitation:** Start a project · Let’s bring warmth to your space. · Tell us about your home, shop or café. We design it, make the woodwork and light in our workshop, and install it. · Book a design consultation · Shop the collection
-- **Footer details:** Handcrafted in Dhaka, Bangladesh · Call · Email · Follow · Back to top
+- **Footer details:** Designed and made in Dhaka, Bangladesh · Call · Email · Follow · Back to top
 - **Announcement:** Pre-orders are open · Cash on delivery available
 
 ### Landing page
@@ -198,27 +198,27 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Hero wall:** Now on the wall · View piece · Pause the wall · Play the wall · Show {name} · Previous scene · Next scene
 - **Hero secondary button:** See how it's made
 - **Day and night eyebrow:** One piece, two moods
-- **Day and night heading:** A vase by day. A soft lamp by night.
-- **Day:** Day · Fresh or dried flowers in glass tubes, framed in walnut.
-- **Night:** Night · Switch on the warm 5V glow and the flowers become a lamp.
+- **Day and night heading:** A sculpture by day. A soft lamp by night.
+- **Day:** Day · A sculptural piece in warm, natural tones.
+- **Night:** Night · Switch on the warm glow and it becomes a lamp.
 - **Craft eyebrow:** The making
-- **Craft heading:** Made slowly, by hand
-- **Craft text:** Each panel is cut, sanded and finished by hand after you order. No two pieces of grain are the same.
+- **Craft heading:** Made to order in Dhaka
+- **Craft text:** Each piece is made after you order: wood is cut and finished in our workshop, and lamps and planters are 3D printed layer by layer. Every piece is checked before it leaves.
 - **Process eyebrow:** How pre-order works
 - **Process steps:**
   - **Reserve with ৳300:** Pay a small advance by bKash or Nagad to confirm your piece.
-  - **We make yours:** Your panel is made and checked within 10 days.
+  - **We make yours:** Your piece is made and checked in 3–7 days.
   - **Pay the rest on delivery:** The courier brings it to your door. Pay the rest in cash.
 - **Rooms eyebrow:** Inspiration
 - **Rooms heading:** Warmth for every room
 - **Room names:** Living room · Bedroom · Café · Office
 - **Values:**
-  - **Handcrafted:** Made after you order
-  - **Safe 5V light:** No 220V inside the wood
+  - **Made to order:** Made for you after you order
+  - **Warm light:** A soft glow for every room
   - **Cash on delivery:** Or a ৳300 bKash advance
   - **Across Bangladesh:** Delivered to all 64 districts
 - **Business eyebrow:** For business
-- **Sample photo note:** Sample photo. Real product photos are coming soon.
+- **Sample photo note:** Sample photo, for inspiration.
 
 ### Product page
 - **Sections:** Details · Delivery and payment · Care
@@ -226,7 +226,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 
 ### Our story
 - **Heading:** Our story
-- **Text:** Zelqune began in a small Dhaka workshop with one idea: wood and soft light make a home feel warm. Every panel, shelf and lamp is designed here, cut and finished by hand by local craftspeople, and checked before it reaches your door.
+- **Text:** Zelqune began in a small Dhaka workshop with one idea: wood and soft light make a home feel warm. Every piece is designed here and made in our workshop: wood is cut and finished by our team, lamps and planters are 3D printed in-house, and each one is checked before it reaches your door.
 
 ## Product range and interior design (added in step 1.4 interior design, for owner review)
 > New demo products (dev seed) and the Zelqune Interior Design service. Same structure in copy-bn.md.
@@ -244,17 +244,17 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
   - Wall-mounting kit (screws and hooks)
 - **Half-Moon Planter Light:** A slatted half-moon, a walnut planter column and a warm LED ring: a living wall light.
   - Size: 70 × 90 cm
-  - Light: 5V USB, warm white LED ring
+  - Light: warm white LED ring
   - Three planter cups for real or faux plants
   - Wall-mounting kit (screws and hooks)
 - **Fluted Niche Panel:** Fluted walnut with warm LED lines, a lit niche for a sculpture and two floating shelves.
   - Size: 90 × 180 cm
-  - Light: low-voltage warm white LED lines
+  - Light: warm white LED lines
   - Lit niche and two floating shelves
   - Installation by our team (inside Dhaka)
 - **Capsule Vase Light:** A capsule frame with a soft LED halo and a glass vase for fresh stems.
   - Size: 35 × 70 cm
-  - Light: 5V USB, warm white halo
+  - Light: warm white halo
   - Removable glass vase
   - Wall-mounting kit (screws and hooks)
 
@@ -287,7 +287,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
   - **Home:** Living rooms, bedrooms and entrances that feel warm and calm.
   - **Office:** Reception walls, meeting rooms and workspaces with character.
   - **Restaurant & Café:** Feature walls, lighting and corners your guests remember.
-  - **Hotel:** Lobbies and rooms with one handcrafted signature.
+  - **Hotel:** Lobbies and rooms with one signature piece.
   - **Shop & Showroom:** Displays and walls that make your products glow.
 - **Journey scroll cue:** Scroll to step inside
 - **Journey section label:** A walk through a home
@@ -392,26 +392,26 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Product page:** You may also like
 - **Category lines:**
   - **Wall panels:** Sculpted wood and warm light for a feature wall.
-  - **Shelves:** Floating shelves in bold, handcrafted shapes.
-  - **Lighting:** Soft, low-voltage light that turns wood into a lamp.
+  - **Shelves:** Floating shelves in bold, sculptural shapes.
+  - **Lighting:** Sculptural lamps with a soft, warm glow.
 
 ### Premium build (for owner review)
 - **Scroll cue:** Scroll
 - **Shop the room:** Shop the room · One room, lit by Zelqune · Tap a marker to see each piece in this room. · View piece
-- **Materials:** Materials · Honest materials, finished by hand
-  - **Solid wood:** Cut, sanded and oiled by hand in our workshop. Mahogany and engineered wood.
-  - **Warm 5V light:** Low-voltage LEDs powered by USB, safe to touch.
-  - **Glass and detail:** Clear glass and small metal details. Brass-finish fittings.
+- **Materials:** Materials · Honest materials, made in our workshop
+  - **Wood:** Cut and finished in our workshop for our wood pieces.
+  - **Warm light:** Soft warm-white LEDs that make the wood glow.
+  - **3D printed:** Lamps and planters are printed in-house in matte PLA, layer by layer.
 - **Trust:** Why Zelqune · Buy with confidence
   - **Cash on delivery:** Pay in cash when it arrives, or send a ৳300 bKash or Nagad advance and pay the rest on delivery.
   - **Refund if we are late:** If we can't deliver on time, your advance is refunded within 7 days.
   - **Damage covered:** Tell us within 24 hours with a photo and we replace it or refund you.
   - **Made in Dhaka:** Designed and made in our own workshop. Dhaka, Bangladesh.
-- **Product timeline:** Made for you · Today: Reserve with ৳300 · Our workshop: Made by hand in 10 days · Your door: Delivered in 1–4 days
+- **Product timeline:** Made for you · Today: Reserve with ৳300 · Our workshop: Made for you in 3–5 days · Your door: Delivered in 1–4 days
 - **Wall preview:** See it on your wall · Add a photo of your wall, then drag and resize the piece. Your photo stays on your phone. · Choose a photo · Try a sample wall · Size · Reset · Save image · Drag to move · use the slider to resize
 - **WhatsApp:** Chat on WhatsApp · Hello Zelqune, I have a question about {item}
 - **Statement:** Wood, light and space, made for the way Bangladesh lives.
-- **Marquee words:** Solid wood · Warm LED light · Made in Dhaka · Made to order · Finished by hand
+- **Marquee words:** Wood and 3D print · Warm LED light · Made in Dhaka · Made to order · Checked before it ships
 
 ## Offers and coupons (added with flash sales and coupons, for owner review)
 - **Sale badges:** Flash sale · Sale · {n}% off
@@ -431,7 +431,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Size:** Size · {w} × {h} cm
 - **Delivery card:** Delivery across Bangladesh
 - **Arrival line:** Order today, delivered by {date}
-- **Cross-sell:** Complete the wall · Pieces that sit well beside this one · Add · Added
+- **Cross-sell:** Goes well with · Pieces that sit well beside this one · Add · Added
 
 ## Cookies and consent
 
@@ -467,7 +467,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **changeHeading:** Changing your choice
 - **change:** You can change or withdraw your choice at any time with Cookie settings, here or in the footer. Saying no to analytics deletes those cookies straight away. You can also delete cookies in your browser; the website will then ask again.
 - **thirdHeading:** Other services
-- **third:** Sample room photos load from Unsplash, which receives your IP address like any web request. Cloudflare provides the bot check on forms. Meta receives data only if you accept marketing cookies.
+- **third:** Cloudflare provides the bot check on forms. Meta receives data only if you accept marketing cookies.
 - **footer link:** Cookie Policy
 
 ## Legal pages and form notices
@@ -485,7 +485,7 @@ This policy explains what personal information Zelqune collects through this web
 
 **Who we are**
 
-- Zelqune makes handcrafted wood and light home decor in Dhaka, Bangladesh, and takes interior design, construction and bulk orders.
+- Zelqune designs and makes lamps, planters and wall decor in Dhaka, Bangladesh, and takes interior design, construction and bulk orders.
 - This website is run by [[business name, address and trade licence, to be confirmed]]. You can reach us on WhatsApp (link in the footer).
 
 **What we collect**
@@ -510,17 +510,16 @@ This policy explains what personal information Zelqune collects through this web
 
 - The delivery courier receives your name, phone number and address to deliver your order.
 - Cloudflare runs the bot check on our forms and receives your IP address and basic browser information.
-- Sample photos load from Unsplash, which receives your IP address like any website does.
 - Meta (Facebook) receives data only if you accept marketing cookies and we run ads.
 - WhatsApp receives only the messages you choose to send us.
-- Our website and data are hosted by [[hosting provider and country]].
+- Our website and data are hosted by Microsoft Azure, in its Hong Kong data centre.
 - We share information with authorities only when the law requires it.
 
 **How long we keep it**
 
-- Order and payment records: [[retention period for order and tax records]].
-- Design, construction and bulk requests that do not become an order: [[retention period for requests]].
-- Analytics data (no names or phone numbers): [[retention period for analytics]].
+- Order and payment records: as long as Bangladeshi tax and accounting law requires us to keep them.
+- Design, construction and bulk requests that do not become an order: up to 2 years after we last talk.
+- Analytics data (no names or phone numbers): up to 26 months.
 
 **How we protect it**
 
@@ -529,7 +528,7 @@ This policy explains what personal information Zelqune collects through this web
 **Your choices**
 
 - You can ask us to show you the personal information we hold about you, to correct it, or to delete it. Some order records must be kept for accounting and tax; in that case we remove everything else.
-- To ask, use the privacy request form below, or message us on WhatsApp from the phone number you used. Before we show or change anything, we call that number to confirm it is you. We aim to reply within [[response time]].
+- To ask, use the privacy request form below, or message us on WhatsApp from the phone number you used. Before we show or change anything, we call that number to confirm it is you. We aim to reply within 7 days.
 - You can change your cookie choice at any time with Cookie settings in the footer.
 
 **Changes to this policy**
@@ -548,7 +547,7 @@ These terms apply when you use this website or order from Zelqune. Please read t
 **Products and prices**
 
 - Prices are in Bangladeshi taka (৳). The total you pay, including delivery, is shown at checkout before you order.
-- Each piece is handmade from wood, so colour and grain may vary slightly.
+- Each piece is made to order, so colour, wood grain and print texture may vary slightly.
 - Photos may show sample rooms, and colours on screen can look a little different in real life.
 
 **Orders and payment**
@@ -560,7 +559,7 @@ These terms apply when you use this website or order from Zelqune. Please read t
 
 **Delivery**
 
-- Pre-orders are made and shipped within 10 days. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.
+- 3D-printed pieces are made in 3–5 days and wall panels in 7 days, then shipped. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.
 
 **Cancellations, returns and refunds**
 
@@ -599,7 +598,7 @@ How to cancel an order, return an item or get your money back.
 **Returns for change of mind**
 
 - Unused items within 3 days, in the original box; you pay the return delivery.
-- Each piece is handmade from wood, so colour and grain may vary slightly. This alone is not a defect.
+- Each piece is made to order, so colour, wood grain and print texture may vary slightly. This alone is not a defect.
 
 **Cancelling an order**
 
@@ -613,7 +612,7 @@ How to cancel an order, return an item or get your money back.
 **How refunds are paid**
 
 - Advances are refunded to the bKash or Nagad number they came from.
-- Money paid in cash on delivery is refunded by [[refund method for cash-on-delivery payments]].
+- Money paid in cash on delivery is refunded by bKash or Nagad, to a number you give us.
 
 **How to ask**
 
@@ -639,7 +638,7 @@ How to cancel an order, return an item or get your money back.
 - **order placed reassure:** Your order is saved. If anything is unclear, message us on WhatsApp with your order code.
 - **order placed next heading:** What happens next
 - **order placed next step:** We check your bKash or Nagad advance and confirm your order.
-- **order placed next step:** We make your piece. Pre-orders are made and shipped within 10 days.
+- **order placed next step:** We make your piece. 3D-printed pieces are made in 3–5 days and wall panels in 7 days, then shipped.
 - **order placed next step:** The courier delivers it, and you pay the rest in cash on delivery.
 - **required (checkout error):** This field is needed. Please fill it in.
 - **generic (checkout error):** Our server had a problem; it is not your fault. Your details are still here. Try again in a minute, or message us on WhatsApp.

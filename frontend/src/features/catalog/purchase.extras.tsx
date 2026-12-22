@@ -69,15 +69,18 @@ export function MadeForYou({
   dict,
   lang,
   leadTimeDays,
+  leadTimeMinDays,
   bare = false,
 }: {
   dict: Dictionary;
   lang: Locale;
   leadTimeDays: number | null | undefined;
+  /** Shortest making time when it is a range ("3–5 days"). */
+  leadTimeMinDays?: number | null;
   /** Inside an accordion that already says "Made for you": no own heading or panel. */
   bare?: boolean;
 }) {
-  const steps = timelineSteps(dict.premium.timeline, leadTimeDays, lang);
+  const steps = timelineSteps(dict.premium.timeline, leadTimeDays, lang, leadTimeMinDays);
   return (
     <section
       aria-labelledby={bare ? undefined : 'made-for-you'}

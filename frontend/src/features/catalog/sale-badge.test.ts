@@ -12,8 +12,13 @@ describe('saleBadgeText', () => {
   });
 
   it('uses the default making time while the lead time is not set', () => {
-    expect(saleBadgeText(en, 'en', 'MADE_TO_ORDER', null)).toBe('Made to order · 10 days');
-    expect(saleBadgeText(bn, 'bn', 'MADE_TO_ORDER', null)).toBe('অর্ডারে বানানো · ১০ দিন');
+    expect(saleBadgeText(en, 'en', 'MADE_TO_ORDER', null)).toBe('Made to order · 7 days');
+    expect(saleBadgeText(bn, 'bn', 'MADE_TO_ORDER', null)).toBe('অর্ডারে বানানো · ৭ দিন');
+  });
+
+  it('shows a making-time range', () => {
+    expect(saleBadgeText(en, 'en', 'MADE_TO_ORDER', 5, 3)).toBe('Made to order · 3–5 days');
+    expect(saleBadgeText(bn, 'bn', 'MADE_TO_ORDER', 5, 3)).toBe('অর্ডারে বানানো · ৩–৫ দিন');
   });
 
   it('never says in stock unless the product is IN_STOCK', () => {

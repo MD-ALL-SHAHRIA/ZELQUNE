@@ -19,6 +19,8 @@ import {
   courierSchema,
   createCategoryInputSchema,
   createProductInputSchema,
+  categoryChangesSchema,
+  productChangesSchema,
   dashboardQuerySchema,
   dashboardStatsSchema,
   decideQuoteInputSchema,
@@ -82,11 +84,12 @@ export class AdminCategoryListDto extends createZodDto(
   z.object({ items: z.array(adminCategorySchema) }),
 ) {}
 export class CreateCategoryDto extends createZodDto(createCategoryInputSchema) {}
-export class UpdateCategoryDto extends createZodDto(
-  createCategoryInputSchema.extend({ isActive: z.boolean() }).partial(),
-) {}
+// Updates use the default-free field schemas: `.partial()` of a create schema would fill every
+// field left out with its default and overwrite it (a rename reset the parent and position; a
+// making-time change wiped categories, descriptions and SEO).
+export class UpdateCategoryDto extends createZodDto(categoryChangesSchema.partial()) {}
 export class CreateProductDto extends createZodDto(createProductInputSchema) {}
-export class UpdateProductDto extends createZodDto(createProductInputSchema.partial()) {}
+export class UpdateProductDto extends createZodDto(productChangesSchema.partial()) {}
 export class UpsertVariantDto extends createZodDto(
   upsertVariantInputSchema.omit({ productId: true, sku: true }),
 ) {}

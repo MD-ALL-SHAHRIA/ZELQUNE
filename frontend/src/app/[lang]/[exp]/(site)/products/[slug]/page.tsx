@@ -59,6 +59,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
+/** Collections whose pieces hang on a wall (they get "See it on your wall"). */
+const WALL_CATEGORIES = new Set(['wall-panels', 'shelves']);
+
 export default async function ProductPage({ params }: { params: Params }) {
   const { lang, segment, dict, product, copy, name, description } = await load(params);
   const category = product.categories[0];
@@ -107,24 +110,29 @@ export default async function ProductPage({ params }: { params: Params }) {
         }),
     )
   ).filter((x): x is PairItem => x !== null);
-  const visualizer = hero ? (
-    <VisualizerButton
-      key="visualizer"
-      label={dict.premium.visualizer.open}
-      slug={product.slug}
-      piece={{
-        src: hero.src,
-        alt: name,
-        sample: hero.sample,
-        aspect: dims?.widthMm && dims.heightMm ? pieceAspect(dims) : null,
-      }}
-      copy={{
-        text: dict.premium.visualizer,
-        close: dict.ui.close,
-        sampleNote: dict.landing.sampleNote,
-      }}
-    />
-  ) : null;
+  // "See it on your wall" lays the photo on a wall: only for pieces that hang on one. Lamps and
+  // planters stand on a table or the floor, where a flat photo would mislead.
+  const hangs = product.categories.some((c) => WALL_CATEGORIES.has(c.slug));
+  const isPlanter = product.categories.some((c) => c.slug === 'planters');
+  const visualizer =
+    hero && hangs ? (
+      <VisualizerButton
+        key="visualizer"
+        label={dict.premium.visualizer.open}
+        slug={product.slug}
+        piece={{
+          src: hero.src,
+          alt: name,
+          sample: hero.sample,
+          aspect: dims?.widthMm && dims.heightMm ? pieceAspect(dims) : null,
+        }}
+        copy={{
+          text: dict.premium.visualizer,
+          close: dict.ui.close,
+          sampleNote: dict.landing.sampleNote,
+        }}
+      />
+    ) : null;
   return (
     <>
       <script
@@ -204,6 +212,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                   lang={lang}
                   saleMode={product.saleMode}
                   leadTimeDays={product.leadTimeDays}
+                  leadTimeMinDays={product.leadTimeMinDays}
                 />
                 {description ? <Lead className="text-pretty">{description}</Lead> : null}
               </div>
@@ -233,7 +242,13 @@ export default async function ProductPage({ params }: { params: Params }) {
                   estimate: dict.product.estimate,
                   unavailable: dict.product.unavailable,
                   preOrder,
-                  leadTime: saleBadgeText(dict, lang, product.saleMode, product.leadTimeDays),
+                  leadTime: saleBadgeText(
+                    dict,
+                    lang,
+                    product.saleMode,
+                    product.leadTimeDays,
+                    product.leadTimeMinDays,
+                  ),
                 }}
                 afterCta={
                   <div key="after-cta" className="space-y-3">
@@ -302,6 +317,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                             dict={dict}
                             lang={lang}
                             leadTimeDays={product.leadTimeDays}
+                            leadTimeMinDays={product.leadTimeMinDays}
                             bare
                           />
                         ),
@@ -318,7 +334,8 @@ export default async function ProductPage({ params }: { params: Params }) {
                 {
                   id: 'care',
                   title: dict.productSections.care,
-                  body: [faq[3]?.a, faq[2]?.a].filter(Boolean).join(' '),
+                  // General care for every piece; the planting tip only on planters.
+                  body: [faq[3]?.a, isPlanter ? faq[2]?.a : null].filter(Boolean).join(' '),
                 },
               ]}
             />

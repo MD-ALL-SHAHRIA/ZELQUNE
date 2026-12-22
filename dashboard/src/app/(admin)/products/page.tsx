@@ -175,7 +175,11 @@ export default function ProductsPage() {
                       <td className="px-4 py-2.5 text-ink/80">
                         {humanize(p.saleMode)}
                         {p.leadTimeDays ? (
-                          <span className="text-stone"> · {p.leadTimeDays} days</span>
+                          <span className="text-stone">
+                            {' · '}
+                            {p.leadTimeMinDays ? `${p.leadTimeMinDays}–` : ''}
+                            {p.leadTimeDays} days
+                          </span>
                         ) : null}
                       </td>
                       <td className="px-4 py-2.5 text-ink/80 tabular">{p.variantCount}</td>

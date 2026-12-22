@@ -372,6 +372,7 @@ export function DesignJourney({
                 <button
                   type="button"
                   onClick={() => go(k + 2)}
+                  aria-label={r.title}
                   tabIndex={active === 0 ? -1 : 0}
                   aria-current={roomIndex === k ? 'step' : undefined}
                   className="group block w-full py-3 text-left sm:pb-0"

@@ -57,10 +57,12 @@ export default async function Home({ params }: { params: PageParams }) {
     : categories.map((category) => ({ category, imageUrl: null }));
   const collections = (
     await Promise.all(
-      chosen.map(async (c) => ({
-        ...c,
-        count: (await listProducts(segment, c.category.slug)).length,
-      })),
+      chosen.map(async (c) => {
+        const pieces = await listProducts(segment, c.category.slug);
+        // A real piece from the collection is its cover when the owner has not chosen a photo.
+        const cover = pieces.find((p) => p.primaryMedia)?.primaryMedia?.url ?? null;
+        return { ...c, count: pieces.length, cover };
+      }),
     )
   ).filter((c) => c.count > 0);
   const featured = products.find((p) => p.slug === FEATURED_SLUG) ?? products[0];

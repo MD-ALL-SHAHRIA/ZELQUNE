@@ -701,6 +701,7 @@ export type ProductListResponseDtoOutput = {
     nameEn: string;
     saleMode: 'IN_STOCK' | 'MADE_TO_ORDER' | 'PRE_ORDER';
     leadTimeDays: number | null;
+    leadTimeMinDays: number | null;
     fromPrice: {
       amountPaisa: number;
       compareAtPaisa: number | null;
@@ -736,6 +737,7 @@ export type ProductDetailDtoOutput = {
   nameEn: string;
   saleMode: 'IN_STOCK' | 'MADE_TO_ORDER' | 'PRE_ORDER';
   leadTimeDays: number | null;
+  leadTimeMinDays: number | null;
   fromPrice: {
     amountPaisa: number;
     compareAtPaisa: number | null;

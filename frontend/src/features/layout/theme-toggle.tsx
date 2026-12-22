@@ -6,7 +6,7 @@ import { cn } from '@/shared/lib/cn';
 import { iconButton } from './header-styles';
 import { THEME_KEY, type Theme } from './theme';
 
-/** The theme on screen: night only when chosen (set on <html> by the head script), else day. */
+/** The theme on screen: night (the default, set on <html>) unless the visitor chose day. */
 function currentTheme(): Theme {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
@@ -19,7 +19,7 @@ function subscribe(onChange: () => void) {
 }
 
 /**
- * Day (soft cream, the default) / night (Dark Walnut) switch. The choice is saved for later
+ * Night (Dark Walnut, the default) / day (soft cream) switch. The choice is saved for later
  * visits.
  */
 export function ThemeToggle({
@@ -29,7 +29,7 @@ export function ThemeToggle({
   labels: { themeDark: string; themeLight: string };
   className?: string;
 }) {
-  // Unknown on the server (the theme lives in the browser), so the first render shows the moon.
+  // Unknown on the server (the choice lives in the browser), so the first render shows the moon.
   const theme = useSyncExternalStore<Theme | null>(subscribe, currentTheme, () => null);
 
   const toggle = () => {

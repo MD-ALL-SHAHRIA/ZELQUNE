@@ -86,6 +86,7 @@ export function FeaturedProduct({
             lang={lang}
             saleMode={product.saleMode}
             leadTimeDays={product.leadTimeDays}
+            leadTimeMinDays={product.leadTimeMinDays}
           />
           <Heading level="display" className="lg:-mr-24">
             <SplitText text={name} />

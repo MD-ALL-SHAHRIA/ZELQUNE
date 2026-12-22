@@ -39,7 +39,7 @@ export interface VisualizerPiece {
   aspect: number | null;
 }
 
-/** Sample walls (Unsplash, CORS enabled), cycled by "Try a sample wall". */
+/** Sample walls, cycled by "Try a sample wall". */
 const SAMPLE_WALLS = [SAMPLE.bedroom.src, SAMPLE.livingNeutral.src, SAMPLE.homeHero.src];
 /** Two buttons side by side on a phone: tighter tracking, and wrapping rather than clipping. */
 const btn =
@@ -266,7 +266,7 @@ export default function VisualizerDialog({
                   <img
                     ref={wallImg}
                     key={wall.src}
-                    src={sized(wall.src, 1920)}
+                    src={sized(wall.src, 2048)}
                     crossOrigin={wall.own ? undefined : 'anonymous'}
                     alt=""
                     draggable={false}

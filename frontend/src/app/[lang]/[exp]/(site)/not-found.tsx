@@ -7,6 +7,7 @@ import { Container } from '@/shared/ui/typography';
 export default function NotFound() {
   return (
     <section className="glow relative overflow-hidden border-b border-line">
+      <title>{`${en.ui.notFound} · ${en.brand.name}`}</title>
       <Container className="grid min-h-[68svh] place-items-center py-20 text-center sm:py-28">
         <div className="flex flex-col items-center">
           {/* The arch, the brand's one curve, framing the number like a doorway. */}
