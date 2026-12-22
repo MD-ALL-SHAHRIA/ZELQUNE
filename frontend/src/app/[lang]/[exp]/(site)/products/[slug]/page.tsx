@@ -279,15 +279,17 @@ export default async function ProductPage({ params }: { params: Params }) {
                     </ul>
                   ) : (
                     // Products added in the dashboard: a quiet spec sheet from their measurements.
-                    <dl className="divide-y divide-line/70">
-                      {specs.map(([label, value]) => (
-                        <div key={label} className="flex justify-between gap-6 py-2.5 first:pt-0">
-                          <dt className="text-stone">{label}</dt>
-                          <dd className="text-right">{value}</dd>
-                        </div>
-                      ))}
-                      <div className="py-2.5 text-stone">{dict.productSpecs.madeIn}</div>
-                    </dl>
+                    <div className="divide-y divide-line/70">
+                      <dl className="divide-y divide-line/70">
+                        {specs.map(([label, value]) => (
+                          <div key={label} className="flex justify-between gap-6 py-2.5 first:pt-0">
+                            <dt className="text-stone">{label}</dt>
+                            <dd className="text-right">{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <p className="py-2.5 text-stone">{dict.productSpecs.madeIn}</p>
+                    </div>
                   ),
                 },
                 ...(preOrder
