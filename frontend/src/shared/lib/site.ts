@@ -14,6 +14,9 @@ export function href(lang: Locale, path = ''): string {
 export function alternates(lang: Locale, path = '') {
   return {
     canonical: href(lang, path),
-    languages: Object.fromEntries(LOCALES.map((l) => [l, href(l, path)])),
+    languages: {
+      ...Object.fromEntries(LOCALES.map((l) => [l, href(l, path)])),
+      'x-default': href('en', path),
+    },
   };
 }

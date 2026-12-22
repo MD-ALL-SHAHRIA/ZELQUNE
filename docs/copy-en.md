@@ -435,6 +435,17 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
   - **Planters:** Sculptural planters for your favourite plants.
   - **Desk accessories:** Small, sculptural pieces for a tidy desk.
 
+### Search results: page titles and descriptions (for owner review)
+
+- Zelqune · Lamps, planters and wall decor in Bangladesh
+- Lamps, planters, shelves and wall panels in Bangladesh
+- {name} · {kind} price in Bangladesh
+- **lighting:** Table lamps in Bangladesh · Table lamp · Sculptural table and bedside lamps with a soft, warm glow, 3D printed to order in Dhaka. See each lamp in 3D. Delivery across Bangladesh.
+- **planters:** Indoor planters and plant pots in Bangladesh · Indoor planter · Sculptural indoor planters and plant pots for your desk, shelf or window, 3D printed to order in Dhaka. Delivery across Bangladesh.
+- **desk:** Desk organizers and pen holders in Bangladesh · Desk accessory · Desk organizers and pen holders with character, 3D printed to order in Dhaka. A small gift for home or office. Delivery across Bangladesh.
+- **shelves:** Wooden wall shelves in Bangladesh · Wall shelf · Walnut wall shelves for books and plants, made to order in Dhaka. See one on your own wall before you order. Delivery across Bangladesh.
+- **wall-panels:** Decorative wall panels in Bangladesh · Wall panel · Decorative wooden wall panels with warm light behind them, made to order in Dhaka. See one on your own wall before you order.
+
 ### 3D view (for owner review)
 
 - **Empty dropdowns:** Choose

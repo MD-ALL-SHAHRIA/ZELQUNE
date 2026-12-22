@@ -10,6 +10,44 @@ export const en = {
     seoDescription:
       'Sculptural lamps, planters and wall decor in wood and warm light. Designed and made in Dhaka, delivered across Bangladesh.',
   },
+  /** Page titles and descriptions for search results. */
+  seo: {
+    home: 'Zelqune · Lamps, planters and wall decor in Bangladesh',
+    shop: 'Lamps, planters, shelves and wall panels in Bangladesh',
+    product: '{name} · {kind} price in Bangladesh',
+    categories: {
+      lighting: {
+        title: 'Table lamps in Bangladesh',
+        kind: 'Table lamp',
+        description:
+          'Sculptural table and bedside lamps with a soft, warm glow, 3D printed to order in Dhaka. See each lamp in 3D. Delivery across Bangladesh.',
+      },
+      planters: {
+        title: 'Indoor planters and plant pots in Bangladesh',
+        kind: 'Indoor planter',
+        description:
+          'Sculptural indoor planters and plant pots for your desk, shelf or window, 3D printed to order in Dhaka. Delivery across Bangladesh.',
+      },
+      desk: {
+        title: 'Desk organizers and pen holders in Bangladesh',
+        kind: 'Desk accessory',
+        description:
+          'Desk organizers and pen holders with character, 3D printed to order in Dhaka. A small gift for home or office. Delivery across Bangladesh.',
+      },
+      shelves: {
+        title: 'Wooden wall shelves in Bangladesh',
+        kind: 'Wall shelf',
+        description:
+          'Walnut wall shelves for books and plants, made to order in Dhaka. See one on your own wall before you order. Delivery across Bangladesh.',
+      },
+      'wall-panels': {
+        title: 'Decorative wall panels in Bangladesh',
+        kind: 'Wall panel',
+        description:
+          'Decorative wooden wall panels with warm light behind them, made to order in Dhaka. See one on your own wall before you order.',
+      },
+    },
+  },
   nav: {
     home: 'Home',
     shop: 'Shop',

@@ -4,7 +4,9 @@ import { listingProducts, orderCategories } from '@/features/catalog/listing-dat
 import { ListingPage } from '@/features/catalog/listing-page';
 import { listCategories } from '@/shared/api/server';
 import { resolvePage } from '@/shared/lib/page-params';
-import { alternates } from '@/shared/lib/site';
+import { breadcrumbJsonLd, jsonForScript } from '@/shared/lib/json-ld';
+import { categorySeo } from '@/shared/lib/seo';
+import { alternates, href, SITE_URL } from '@/shared/lib/site';
 
 export const revalidate = 60;
 
@@ -31,22 +33,33 @@ async function load(params: Params) {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { lang, dict, category, name } = await load(params);
+  const seo = categorySeo(dict, category.slug);
   return {
-    title: `${name} · ${dict.brand.name}`,
-    description: dict.brand.seoDescription,
+    title: `${seo?.title ?? name} · ${dict.brand.name}`,
+    description: seo?.description ?? dict.brand.seoDescription,
     alternates: alternates(lang, `/category/${category.slug}`),
   };
 }
 
 export default async function CategoryPage({ params }: { params: Params }) {
-  const { lang, segment, dict, categories, category } = await load(params);
+  const { lang, segment, dict, categories, category, name } = await load(params);
+  const crumbs = breadcrumbJsonLd([
+    { name: dict.nav.shop, url: `${SITE_URL}${href(lang, '/shop')}` },
+    { name, url: `${SITE_URL}${href(lang, `/category/${category.slug}`)}` },
+  ]);
   return (
-    <ListingPage
-      lang={lang}
-      dict={dict}
-      categories={categories}
-      active={category}
-      products={await listingProducts(segment, category.slug)}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonForScript(crumbs) }}
+      />
+      <ListingPage
+        lang={lang}
+        dict={dict}
+        categories={categories}
+        active={category}
+        products={await listingProducts(segment, category.slug)}
+      />
+    </>
   );
 }

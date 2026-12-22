@@ -10,7 +10,7 @@ export const revalidate = 60;
 export async function generateMetadata({ params }: { params: PageParams }): Promise<Metadata> {
   const { lang, dict } = await resolvePage(params);
   return {
-    title: `${dict.shop.title} · ${dict.brand.name}`,
+    title: `${dict.seo.shop} · ${dict.brand.name}`,
     description: dict.brand.seoDescription,
     alternates: alternates(lang, '/shop'),
   };

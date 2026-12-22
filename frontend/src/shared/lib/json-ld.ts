@@ -33,6 +33,20 @@ export function productJsonLd(
   };
 }
 
+/** schema.org BreadcrumbList: Google shows it instead of the bare address. */
+export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+}
+
 /** JSON for a <script> tag: `<` escaped so content can never close the tag. */
 export function jsonForScript(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c');
@@ -43,11 +57,21 @@ export function siteJsonLd(url: string, name: string, description: string) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', '@id': `${url}/#org`, name, url, logo: `${url}/icon.svg` },
+      {
+        '@type': 'OnlineStore',
+        '@id': `${url}/#org`,
+        name,
+        alternateName: ['ZELQUNE', new URL(url).host],
+        url,
+        logo: `${url}/icon-512.png`,
+        description,
+        areaServed: 'BD',
+      },
       {
         '@type': 'WebSite',
         '@id': `${url}/#site`,
         name,
+        alternateName: ['ZELQUNE', new URL(url).host],
         url,
         description,
         publisher: { '@id': `${url}/#org` },

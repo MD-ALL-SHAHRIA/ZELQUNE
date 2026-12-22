@@ -27,7 +27,7 @@ const FEATURED_SLUG = 'ember-lamp';
 export async function generateMetadata({ params }: { params: PageParams }): Promise<Metadata> {
   const { lang, dict } = await resolvePage(params);
   return {
-    title: `${dict.brand.name} · ${dict.brand.tagline}`,
+    title: dict.seo.home,
     description: dict.brand.seoDescription,
     alternates: alternates(lang),
   };
