@@ -90,8 +90,8 @@ services:
     image: zelqune-frontend:${RELEASE:-latest}
     restart: unless-stopped
     logging: *logging
-    # Photo resizing (sharp/libvips) uses native memory outside the Node heap (measured: about
-    # 100 MB to WebP, 560 MB when AVIF was on), so the limit leaves room above the heap cap.
+    # Photo resizing (sharp/libvips) uses native memory outside the Node heap (measured:
+    # 367 MB total under a crawler-style load), so the limit leaves room above the heap cap.
     mem_limit: ${MEM_FRONTEND:-768m}
     memswap_limit: ${MEM_FRONTEND:-768m}
     oom_score_adj: 300

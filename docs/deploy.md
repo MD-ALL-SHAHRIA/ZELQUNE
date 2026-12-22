@@ -131,7 +131,7 @@ under mixed load (storefront pages, photo resizing, public API, admin reports):
 |---|---|---|---|
 | 8 services | 55–110 MB each | 83–136 MB each | 192 MB each (Node heap 128 MB) |
 | Gateway | 45 MB | 70 MB | 256 MB (heap 160 MB) |
-| Storefront | 45 MB | ≈ 100 MB resizing 1600 × 2000 photos to WebP (560 MB with AVIF) | 768 MB (heap 384 MB) |
+| Storefront | 45 MB | 367 MB resizing 731 photo sizes, 40 at a time | 768 MB (heap 384 MB) |
 | Dashboard | 30 MB | 55 MB | 192 MB (heap 128 MB) |
 | Postgres | 55 MB | 594 MB, of which 48 MB its own and the rest reusable disk cache | 640 MB |
 | RabbitMQ | 120 MB | 196 MB | 384 MB (memory alarm at 256 MB) |
@@ -140,8 +140,9 @@ under mixed load (storefront pages, photo resizing, public API, admin reports):
 | **All** | **≈ 0.9 GB** | **≈ 2.0 GB** | |
 
 Ubuntu and Docker add about 0.4 GB, so a busy 4 GB server stays near 2.4 GB with room to spare.
-WebP-only photos (instead of AVIF and WebP) also made resizing about 4× faster on the same machine
-(48 vs 12 photos a second), which matters most on 2 vCPU.
+The storefront's figure was corrected on 2026-12-22: in production a crawler asking for many sizes of
+20+ megapixel stock photos ran it past its cap 9 times in two days. Photos are now at most 2048 px at
+the source and resized one thread at a time (frontend/next.config.ts); keep both when adding photos.
 Postgres used at most 26 of its 100 connections (8 services × a pool of up to 10).
 
 **When something runs out of memory**, only that container is affected:
