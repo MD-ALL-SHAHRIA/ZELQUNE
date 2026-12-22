@@ -44,7 +44,8 @@ export function WhatsappFabLink({
       aria-label={label}
       data-testid="whatsapp-fab"
       className={cn(
-        'no-print fixed right-4 z-20 flex h-14 items-center rounded-full tone-dark bg-night text-ivory',
+        // Phones and tablets have WhatsApp in the bottom tab bar instead.
+        'no-print fixed right-4 z-20 hidden h-14 lg:flex items-center rounded-full tone-dark bg-night text-ivory',
         'bottom-[calc(1rem+var(--sticky-bar-h,0px)+env(safe-area-inset-bottom,0px))] sm:right-6 sm:bottom-[calc(1.5rem+var(--sticky-bar-h,0px)+env(safe-area-inset-bottom,0px))]',
         'shadow-[0_14px_34px_-14px_rgba(43,30,25,0.55)] ring-1 ring-ivory/20',
         'transition-[background-color,translate,bottom,opacity,visibility] duration-500 ease-out-soft hover:-translate-y-0.5 hover:bg-walnut',
@@ -58,7 +59,7 @@ export function WhatsappFabLink({
       {/* Label on wide screens only; phones get the icon (the link keeps its aria-label). */}
       <span
         aria-hidden
-        className="hidden pr-6 -ml-1 text-[0.72rem] font-medium uppercase tracking-[0.16em] whitespace-nowrap lg:block [:lang(bn)_&]:text-[0.9rem] [:lang(bn)_&]:tracking-normal"
+        className="hidden pr-6 -ml-1 text-xs font-medium uppercase tracking-[0.16em] whitespace-nowrap lg:block [:lang(bn)_&]:text-[0.9rem] [:lang(bn)_&]:tracking-normal"
       >
         {label}
       </span>

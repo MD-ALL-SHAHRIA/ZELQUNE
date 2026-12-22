@@ -89,7 +89,7 @@ export function MadeForYou({
       {bare ? null : (
         <h2
           id="made-for-you"
-          className="text-[0.7rem] font-medium uppercase tracking-eyebrow text-stone [:lang(bn)_&]:text-sm [:lang(bn)_&]:normal-case [:lang(bn)_&]:tracking-normal"
+          className="text-xs font-medium uppercase tracking-eyebrow text-stone [:lang(bn)_&]:text-sm [:lang(bn)_&]:normal-case [:lang(bn)_&]:tracking-normal"
         >
           {dict.premium.madeForYou}
         </h2>

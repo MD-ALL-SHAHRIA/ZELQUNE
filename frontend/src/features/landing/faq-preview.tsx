@@ -8,7 +8,7 @@ import { SplitText } from '@/shared/ui/split-text';
 
 export function FaqPreview({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   return (
-    <section className="py-24 sm:py-32 lg:py-36">
+    <section className="py-14 sm:py-32 lg:py-36">
       <Container className="grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:items-start lg:gap-24">
         <div className="reveal space-y-6 lg:sticky lg:top-32">
           <Eyebrow>{dict.nav.faq}</Eyebrow>

@@ -7,6 +7,9 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 ## [Unreleased]
 
 ### Added
+
+- "View in 3D" on the product page of every 3D-printed piece (6 lamps, 4 planters, 2 desk pieces): turn and zoom the real model, switch a lamp on, and watch the piece print layer by layer (docs/3d-models.md). Nothing extra loads until it is opened.
+- Phones: a bottom bar with Home, Shop, Cart, Track order and WhatsApp (it replaces the floating WhatsApp button, which covered text).
 - Runs on a 4 GB server (measured: about 0.9 GB idle and 2.0 GB at peak for all 15 containers on a database seeded with a busy year). Every container has a memory cap and Node's heap is capped below it, so a leak or spike stops at its own container and the kernel kills that one only (stateless apps first, Postgres last); `restart` brings it back. Postgres, RabbitMQ and Redis are sized for the cap (128 MB shared buffers, a 256 MB queue memory alarm, Redis `maxmemory` 48 MB with eviction of expiring keys only). All caps can be raised from `.env.production` on a bigger server.
 - Health checks for Caddy and the dashboard (every container now has one).
 - `infra/scripts/healthwatch.sh`, a watchdog for cron: low RAM, swap, CPU load, full disk, stopped, unhealthy or memory-killed containers and a stale backup. It restarts a container that stays unhealthy and posts problems and the all-clear to a webhook (`ALERT_WEBHOOK_URL`).
@@ -15,6 +18,9 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Fixed
 
+- Cart and checkout show the ordered product's photo (every line showed the same sample photo of a wall shelf).
+- Dropdowns show their arrow again, and form fields have a visible box.
+- Phones: product labels no longer cover the photo, the announcement fits on one line, the footer folds into groups, the smallest text is 12 px, checkout has no other offers under it, and the gaps between home sections are smaller.
 - Order emails show the ordered product's own photo (`/email/products/<slug>.jpg`, made from its first photo; only six demo products had one, so real orders would have shown broken pictures) and no longer say "Handcrafted" or "Solid wood".
 - Planters and Desk accessories have their own line under the title, like the other categories.
 - The storefront no longer runs out of memory when a crawler asks for many photo sizes at once (9 crashes in production in two days): stock room photos are kept on the site at 1920 px instead of loading 20+ megapixel originals from Unsplash, one thread per resize, no libvips cache, no 3840 px size. Same load: 307 failures and a crash before, none after (peak 367 MB of 768).
@@ -58,6 +64,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 - Home "Find your perfect piece": collections stand in tall arches (three across, the middle set lower; a swipe row on phones) with each piece centred, instead of a wide-card carousel with arrows. Copying a heading no longer gives its text twice.
 
 ### Added
+
 - "Your password was changed" email after a password reset or change, in the customer's language, with a reset link in case it wasn't them.
 - Order and request emails (docs/email.md): customers who give an email (optional at checkout, filled in for signed-in customers) get order received (items, delivery, total, what to pay when, track link), payment received, COD order confirmed, being made, on its way, delivered, cancelled, and request received, in the language they ordered in; the owner gets new-order and new-request alerts (`OWNER_NOTIFY_EMAIL`). One shared email design with the account emails; each email is sent once per event; erasure forgets the email too.
 - Saved address book: signed-in customers keep up to 10 delivery addresses on their account page (add, edit, delete, choose the default). Checkout fills in the default, offers the others with one tap, and can save a newly typed address to the account. Addresses are deleted with the account and on privacy erasure.
@@ -69,6 +76,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 - Internal service calls carry a shared secret (`INTERNAL_RPC_SECRET`, ADR 0024): run `pnpm keys:dev` once; required in production.
 
 ### Security
+
 - Swagger UI and `/docs-json` can be turned off with `API_DOCS=false` (set it in production).
 - Next.js 16.4.1 → 16.4.6 in the storefront and dashboard (fixes GHSA-mfr8-8qww-v76h and GHSA-vc7v-qv4w-wrv8, 'use cache' data leaking across root params).
 - Customer sign-up: the password is now chosen on the email-confirmation page and the one typed at sign-up is discarded, so someone who signs up with another person's email can never sign in to that account.
@@ -77,11 +85,13 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 - Production-readiness audit (docs/audit/): next 16.4.1 (fixes two critical RCE advisories), zod 4.6.7, Nest 11.2.8, body-parser/multer overrides; gateway sends security headers (helmet); SMS console log masks the phone and omits the body outside development; SMTP requires STARTTLS when credentials are set.
 
 ### Changed
+
 - Sign-in, sign-up, verify, reset and the other account sign-in pages have no site header or footer; the logo leads back home.
 - Home hero: the slides start moving after the visitor's first scroll, tap, click or key; the photo reveal uses sliding bars, so the photo paints at once (mobile LCP).
 - The cookie settings dialog loads only when opened; the first row of shop photos loads first. Report: docs/audit/frontend-performance.md.
 
 ### Fixed
+
 - Accessibility: hero heading words readable by screen readers without an invalid label; slide counter and small text on product-page boxes meet AA contrast.
 - Checkout: a coupon that expires between the cart and placing the order is no longer applied (shows "expired").
 - Accounts: an owner adding a team member can no longer promote an existing customer account with that phone (409).
@@ -90,167 +100,213 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 - Backend tests: gateway e2e suites no longer time out on busy machines.
 
 ### Changed
+
 - Cookie notice: the card sits bottom right on wide screens (was bottom left); the WhatsApp button steps aside while it is open and returns after the choice.
 
 ### Added
+
 - Content protection: photos, videos and the logo can no longer be saved with right-click or long-press, or dragged out of the page, on every page including images added later (it cannot stop screenshots). Every page carries a copyright meta tag and `robots: noai, noimageai`; robots.txt blocks AI-training crawlers (GPTBot, CCBot, Google-Extended, ClaudeBot and others), not search engines. Terms (EN + BN) get a Copyright section: all rights reserved, no copying, downloading or AI training without written permission, action under the Copyright Act, 2023.
 
 ### Added
+
 - Product page: "Order today, delivered by 20 November" in the delivery card: the lead time plus the longest courier time we promise (2 days in Dhaka, 4 outside, 4 until a district is chosen), worked out in the browser in Dhaka time. The pre-order note now mentions cash on delivery.
 - SMS when a shop order is marked delivered: a thank-you that asks the customer to send a photo of the piece on their wall and a few words (by reply, WhatsApp or Facebook), so the shop can collect real reviews and customer photos. Sent once per order; bulk (B2B) orders are skipped. Goes out once an SMS provider is connected.
 
 ### Fixed
+
 - Checkout: the coupon "Apply" button (EN and BN) is no longer squeezed and cut off ("APP…"); the code field gives up the space instead.
 
 ### Added
+
 - Guest checkout (ADR 0023): anyone can order with name and phone; signing in is offered ("Have one? Sign in to fill in your details"), never required. A signed-in customer's order is still linked to the account. Bulk, interior design and construction requests still need an account.
 - Cash on delivery for pre-order and made-to-order items (ADR 0022): a new dashboard switch (Settings > Checkout, on by default). Checkout offers "Cash on delivery" beside the bKash/Nagad advance; a COD order takes no advance, the summary shows the whole total as "Pay on delivery", and staff confirm it by phone as before.
 - Checkout: the bKash/Nagad receiving number has a one-tap "Copy number" button, and the advance steps say exactly what to do in the app.
 
 ### Changed
+
 - Storefront copy (EN + BN): the announcement bar, the trust strip and the product page's "Buy with confidence" now lead with cash on delivery.
 
 ### Changed
+
 - Home (conversion): every piece with its price now follows the trust strip, straight under the hero (products start on the second phone screen instead of about the sixth); Materials moves to the Our story page, shortening the home page by about two phone screens.
 - Phones: the WhatsApp button arrives after the visitor scrolls past most of the first screen, so it no longer covers the hero line, the product title or the shop filters; the cookie banner is a short strip (no heading, tighter spacing, about 110px tall).
 - Shop and category pages (phones): the decorative photo strip is hidden so the first products are on the first screen; phones download only its smallest file.
 
 ### Changed
+
 - The shop's address is now support@zelqune.com (Cloudflare Email Routing to the owner's inbox): default `MAIL_FROM` and the dashboard email placeholder.
 
 ### Fixed
+
 - Storefront product page (wide screens): the floating WhatsApp button no longer covers "Add to cart"; it steps aside while the buy buttons are on screen.
 - Home hero (phones): the line and "Explore the collection" come straight after the Wood / Light words, so the way in is on the first screen.
 
 ### Changed
+
 - Shop and category pages: a compact title band (title and line beside a short photo strip), so the first products are on the first screen on laptops and phones; the product grid is two-up on phones, with cards that put the price under the name in a narrow column.
 - Home: the full product rail (every piece with its price) moves up to follow Shop the room, instead of sitting ninth; craft and pre-order steps now come before materials, keeping the paper / cream / espresso bands alternating.
 
 ### Changed
+
 - Home: the brand sentence now sits on cream and its promises drift by on a slim walnut ribbon that leads into the dark Services band, instead of two espresso bands in a row with a wide gap (70–20–10: cream field, espresso bands, brass/walnut accent). Services starts closer to the ribbon.
 - Footer redesigned: a walnut invitation card resting on the footer's top edge (book a design consultation or shop, beside a photo in the brand arch), so the footer stands apart from the page, the brand block with labelled contact details, link columns with a brass hover rule, a fading brass wordmark resting on a deeper bottom bar, and a back-to-top link.
 - Interior design page opens with a filmed "step inside" journey: real footage of a house, a walk up to its glass front, then through the living room, dining room, kitchen, bedroom and bathroom, scrubbed by the scroll both ways (one sticky stage, the film held in memory, 720p on phones). Each room's words rise as it arrives; a room list jumps to any room. Reduced motion and data saver get one still per chapter. Footage: Pexels License (public/videos/CREDITS.md).
 - Orders and requests need a customer account (ADR 0021): checkout and the bulk, interior design and construction forms show a "Sign in to continue" card to signed-out visitors (sign in or create an account, then come back), and start prefilled with the account's name, phone and email. The account id is taken from the verified token only. Order and quote tracking and privacy requests stay open without an account.
 
 ### Added
+
 - My account lists the customer's own orders (items, total, status, link to tracking) and requests, with empty states that explain and offer a next step; `/v1/me/orders` and `/v1/me/requests` return only the caller's records.
 - Dashboard: the order page shows the account behind the order (name, verified email, account phone, sign-in method); a new Customer accounts page lists sign-ups with search.
 - `AUTH_EMAILS_PER_HOUR` and `CUSTOMER_LOGIN_MAX_PER_IP` are configurable in the dev stack (raised only for the CI e2e run).
 
 ### Added
+
 - Customer sign-in pages (EN/BN, ADR 0021): sign in, create account (live password strength, show/hide), check-your-email with resend, email confirmation, forgot and reset password, Google/Facebook buttons (shown only when switched on) with a "complete your details" step, and the post-sign-in return. The account page is now the customer's portal: details (name, phone), password (change or set), signed-in devices (sign out one or all others), and links to orders and requests. Tokens are read from the URL fragment and wiped from the address bar; the access token is kept in memory only.
 
 ### Changed
+
 - Customer sign-in has its own per-IP limit (CUSTOMER_LOGIN_MAX_PER_IP, default 30 per 15 minutes) because mobile carriers share IPs; the per-account lock after 5 wrong passwords is unchanged. Admin sign-in keeps 5 per IP.
 
 ### Added
+
 - Customer accounts, backend (ADR 0021): /v1/auth register, verified-email sign-in, refresh/logout, email verification, forgot/reset password, profile, change password, signed-in devices (end one or all others), Google and Facebook sign-in (PKCE, state, nonce; off until keys are set). argon2id with NIST-style checks, no account enumeration, per-IP and per-account limits, single-use hashed links in URL fragments, sign-out everywhere after a reset.
 - Email sending in notification-service (SMTP or console) with EN/BN account emails; Mailpit in the dev stack (http://localhost:8025). Setup guide: docs/accounts-setup.md.
 
 ### Added
+
 - Interior design "How it works" as a scroll-driven orbit on desktop: the section pins, a ring carries the numbered steps and turns so the current step faces its text (lit in amber, with a connector), pausing on each step. Phones and reduced motion keep the drawn timeline.
 
 ### Added
+
 - Home page motion, following a reference study (same design, new movement): headings write themselves in letter by letter (word by word in Bangla) as they scroll into view; button labels roll on hover; the product rail pins on desktop and slides sideways with the scroll (keyboard focus scrolls to the card); the craft and shop-the-room photos open from the edges and settle from a slight zoom. All of it is off for reduced motion, and phones keep the swipe row.
 
 ### Added
+
 - Privacy requests (ADR 0020): a public form at /privacy-request (EN/BN) to see, correct or delete personal data or withdraw consent, with a status check by code and phone; an owner-only dashboard queue (Privacy requests) to confirm identity, export data as JSON, correct names/emails, erase what may be erased (sales kept as accounting records; running orders block) and reject with a reason. Erasure reaches payment, notification and analytics via the `privacy.erased` event. All steps are audited without personal data.
 
 ### Added
+
 - Screen states, following ten rules (empty, loading, error, offline, slow, no results, permission, session, validation, success):
   - Storefront: page-shaped skeletons for shop, category and product pages; the error page says what happened, whose fault, and what to do (with an offline variant); an offline notice (page and cart stay) and a slow-connection notice. On data saver or 2G the construction page shows its photo version instead of the film, and on normal connections the film shows real download progress. Search suggests a typo fix ("Did you mean") and next searches. The empty cart says why it's empty and links to the shop. The order-placed page reassures and lists what happens next. Forms move focus to the first invalid field, and checkout errors say how to fix them.
   - Dashboard: an expired session keeps the page and unsaved edits and asks for the password in a dialog instead of redirecting to login; offline banner; network failures return a clear message instead of crashing; owner-only pages explain why and link back; empty states explain and offer a next step.
 
 ### Added
+
 - Legal business details (legal name EN/BN, registered address EN/BN, trade licence) in Dashboard → Settings → Store. Marked "Incomplete" until all three are filled and the owner confirms they match the trade licence; only then does the public content API return them and the footer, Privacy Policy and Terms show them. Until then the policy pages keep a visible "to be confirmed" mark and the footer shows nothing.
 
 ### Changed
+
 - The cookie banner is now a compact corner card (desktop) or short strip (phones) with a shorter text; the full explanation stays in Customize.
 
 ### Added
+
 - Full Privacy Policy, Terms and Conditions, and Returns, Refunds and Cancellations pages (EN/BN), written from how the site actually works (audit 2026-10-31). Details the owner has not confirmed (legal name, address, trade licence, hosting, retention periods, COD refund method, reply time) stay visible as `[[...]]` marks.
 - A one-line privacy notice with a Privacy Policy link beside the checkout, design, construction, bulk quote and tracking forms.
 
 ### Changed
+
 - The short privacy summary no longer says cookies are used only for the cart and language; it now matches the consent banner.
 
 ### Added
+
 - Cookie consent (ADR 0019): banner with Accept all / Reject all / Customize, settings dialog (footer and Cookie Policy), versioned `zq_consent` cookie. Analytics cookies and beacons only with analytics consent (cleared on refusal or withdrawal); Meta Pixel only with marketing consent.
 - Cookie Policy page (EN/BN) listing every cookie with its purpose, provider and lifetime; linked from the footer, the help pages and the sitemap.
 
 ### Fixed
+
 - Help pages: the link row no longer widens the page on phones.
 
 ### Security / privacy
+
 - Order and quote tracking are POST requests with the phone in the body (`POST /v1/orders/track`, `POST /v1/quote-requests/track`); the old GET routes put customers' phone numbers in URLs and so in request logs. Request logs drop query strings.
 - Price experiment (`?p=a|b`, `zq_p`) is off unless `PRICE_EXPERIMENT=on` (owner decision: off at launch until a lawyer clears it); an old arm cookie is cleared.
 - Audit report: `docs/compliance/audit-2026-10-31.md` (data, cookies, third parties, findings, assets, open legal questions).
 
 ### Fixed
+
 - Construction film is sharp: full HD (1920×1080) for larger screens and a separate 720p cut for phones, re-encoded from the 1080p–4K sources at much higher quality with a light denoise (was 720p at heavy compression, soft and grainy when stretched full screen). Each screen downloads only its own file; a replaced download is cancelled; the in-memory copy now loads after React's dev double-mount too.
 
 ### Changed
+
 - Construction film: 56 s, eleven licensed Pexels shots across the seven chapters (architect drafting, concrete pour, frame, rising structure, wood-clad and pool houses, two interiors, dusk aerial), in two grades: bright and clean for day mode, warm and moody for night mode (switches with the theme, same frame). More reliable scrubbing: plays from the stream at once and swaps to the in-memory copy at the same frame; one seek at a time; redraws when ready; iPhone warm-up on first touch.
 - Construction page: a brass roadmap thread runs from the film through the following sections (down one edge, across on a diagonal, down the other) and draws with the scroll, a glowing point at its tip; "Why one team" is a small point-and-line roadmap.
 
 ### Changed
+
 - Construction journey now plays a real film: licensed Pexels footage (dusk aerial of a modern house, concrete frame, a building rising, the finished house, two finished interiors) cut, graded warm and timed to the six stage chapters; the scroll scrubs it both ways (frontend/public/videos, credits in CREDITS.md). CSP allows `media-src blob:` for smooth seeking.
 
 ### Changed
+
 - Construction page opens with a scroll-driven journey of one building (after the owner's reference): land at dusk with survey pegs → the plan draws itself → dimensions and an approval seal → slab, columns and floors rise → glass, wood-slat facade, stone wall and garden → windows light up → the camera flies into a lit window and lands in a room with the Fluted Niche Panel. Six stage chapters rise and fade over it with a stage chip and progress rail; progress eases toward the scroll (no scroll hijack). A fly-through video can replace the drawing and is then scrubbed by the scroll. Reduced motion gets the chapters stacked. Bangla uses Bangla digits and no letter-spacing.
 
 ### Changed
+
 - Hero slide 1 polish: "Light" in the logo's italic, warm brass with a soft glow; lamplight halo from the lit panel onto the dark wall, fine grain and a soft vignette (all still); brass hairline mount inside the tall photo; brass rules over the top line and caption; N° 01 / 02 on the piece cards. Slide 3 uses a warmer dusk photo of a modern home.
 
 ### Fixed
+
 - Storefront (dev console): "Transition was aborted because of invalid state. Document hidden". A page change in a hidden tab now updates without the fade instead of failing the View Transition; this also removes the follow-on "Encountered a script tag" warning, which came from React re-rendering the page to recover from that error. The theme script still runs before first paint (no flash in night mode).
 
 ### Changed
+
 - Home hero is now four slides: our panels (giant "Wood · Light" split around a tall lit panel; a loader first, then the photo opens out, then the cards and line), interior design, construction and bulk orders (full-bleed premium photo, very large headline, text and buttons). Letters rise one by one (Bangla word by word); compact controls at the foot; 7 s per slide, paused on hover, focus, a hidden tab and for reduced motion. Slide words are editable in Content → Pages and policies → Home hero.
 
 ### Fixed
+
 - Day theme: alternate sections and cards now stand apart from the page (cream #f2eadf → #ece0ce, sand #efe6d8 → #e9dcc8, borders #e4d8c6 → #d9cab3; section bands use solid cream). Secondary text darkened (#75604f → #69543f) so it keeps ≥ 4.5:1 contrast on every surface.
 - Uploaded photos (dev storage) are served with a one-year immutable cache (keys never change), so the hero photo is not downloaded again on every visit.
 
 ### Changed
+
 - Home hero: the headline rises in word by word (masked, once, off for reduced motion); trust-strip icons draw their strokes as they scroll into view (CSS scroll-driven). A WebGL light layer and mouse parallax were tried and dropped: they washed out the photo's colours.
 
 ### Performance
+
 - Gateway: public catalog, sale and home-content responses cached in Redis for 30 s with CDN-ready `Cache-Control` (ADR 0018).
 - Quotes list: order codes fetched in one query instead of one per converted quote (N+1).
 - Storefront: the sale countdown reserves its space before the clock starts (layout shift 0.11 → 0 on every page).
 - Removed unused dependencies (dashboard: zod, openapi-fetch; storefront: openapi-fetch).
 
 ### Changed
+
 - Dashboard: the content editor is now called "Website content" (it holds the home page, projects, clients and page texts); ⌘K finds it by "projects", "clients", "privacy" and more.
 
 ### Added
+
 - Content → Projects: interior design and construction projects (title, place, note, up to 6 photos, EN/BN) shown on the Interior design and Construction pages instead of "coming soon".
 - Content → Clients: company logos (name, logo, optional website) drifting across the home page under the statement band; hidden until the first client is added.
 
 ### Fixed
+
 - Quotes: interior design and construction requests can be accepted ("Take on this project") straight from New; before, only Decline was possible because these requests are never priced.
 
 ### Added
+
 - Content → Pages and policies: the owner edits 24 storefront texts (story, privacy, terms, FAQ answers, making time, refund days, materials, workshop, design fee, warranty, footer contact) in English and Bangla; empty keeps the built-in copy. Stored as `texts` in the home content (only listed paths are applied).
 
 ### Changed
+
 - Copy: every `[[…]]` placeholder replaced with draft wording for the owner to review; no invented phone numbers (contact lines point to WhatsApp, whose number is set in Content).
 - The product page's making time uses `{days}` (the product's lead time, 10 days by default).
 
 ### Added
+
 - Dashboard: the sidebar panel button now collapses the sidebar to icons (names as tooltips, a dot for waiting orders and quotes); remembered per browser.
 
 ### Added
+
 - Dashboard: "New product" button on Products; creates a draft and opens it for finishes, prices and photos.
 
 ### Changed
+
 - Dashboard: bell, theme and profile sit on their own top row, so page buttons (Export CSV, New product) line up with the page title.
 
 ### Added
+
 - Storefront SEO: Organization and WebSite schema on every page, category pages in the sitemap, the brand description as the default meta description (FAQ, terms, returns, privacy had none).
 
 ### Changed
+
 - Product page redesigned after a UX audit (docs/ux/product-page-audit.md, following the Apex
   case study method): large two-column gallery; Buy now / Pre-order now plus Add to cart as the
   only primary actions; size beside the finish with "See it on your wall"; compact delivery and
@@ -259,6 +315,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
   action beside the title. Copy added in EN and BN.
 
 ### Changed
+
 - Admin dashboard restyled after the owner's Northstar reference: off-white canvas with the
   sidebar and page title on it and each page in one large white panel; two-tone cards (grey
   title strip, white inset); big light numbers with monospace changes beside a circled arrow;
@@ -269,6 +326,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
   requests, GO status, payments-to-check list with Verify, Export CSV). Night mode kept.
 
 ### Added
+
 - Admin dashboard design pass (after DashStack/BankDash on Figma, Envato admin templates and
   Dribbble): an espresso welcome band on Home (date, today's revenue/orders/to-dos, the GO target
   as a brass progress bar, quick actions), KPI cards with icon chips and trend pills on every
@@ -277,21 +335,23 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
   brass marker on the active menu item.
 
 ### Fixed
+
 - Admin pages no longer scroll sideways on phones (grid cards can shrink; screen-reader table
   labels stay inside their scroll box; segmented tabs scroll).
 
 ### Changed
+
 - Home hero follows the owner's reference: full-bleed, warm room scenes with one of our pieces
   lit on the wall (the owner's renders widened to 2400×1350 by continuing each photo's own wall
   around it, the piece at about three quarters of the height so it is always seen whole;
   `public/images/hero`, phone cuts `-1200`), cross-fading with a slow drift every 6 s. Set
   entirely in the logo's Cormorant Garamond: "Handcrafted wood and gentle light, made to turn
-  every wall of your home into a *quiet story.*", "Explore the collection"; bars and a pause
+  every wall of your home into a _quiet story._", "Explore the collection"; bars and a pause
   button bottom left, a "Now on the wall" caption with price and link plus square arrows bottom
   right; swipe on phones, where the scene sits above the words. Pauses on hover and focus, never
   moves by itself with reduced motion; only the first scene loads up front.
 - Hero, cinematic pass: shorter lines at full size ("Handcrafted wood and gentle light, for walls
-  that tell a *quiet story.*"); the pieces sit further right (about 76% across);
+  that tell a _quiet story._"); the pieces sit further right (about 76% across);
   a film look over the scenes in both themes (fine grain, vignette, a slow beam of window light,
   a bloom on the lit piece, a hint of letterbox), golden hour by day and dimmed and lamp-lit by
   night; scenes change with a soft focus pull. The film layers arrive after the page has loaded.
@@ -321,6 +381,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
   glow on hover, drifting marquee (all off with reduced motion; transforms and opacity only).
 
 ### Added
+
 - Owner settings and team (ADR 0017): bKash/Nagad receiving numbers (payment-service), the
   pre-order advance (order-service), delivery fees (shipping-service) and the owner alert phone
   (notification-service) are editable at `GET|PUT /v1/admin/settings/{payments,checkout,shipping,notifications}`
@@ -361,6 +422,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
   (`POST /v1/admin/content/assets/uploads`, `.../:id/confirm`). Migration `site_content`.
 
 ### Added
+
 - Premium storefront: "Shop the room" (tap markers on a room photo to see each piece),
   materials and statement sections, a shared "Buy with confidence" trust band, a "Made for you"
   timeline and mobile sticky purchase bar on product pages, "See it on your wall" (place a piece
@@ -377,6 +439,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
   Shelves, Lighting.
 
 ### Changed
+
 - Premium redesign pass: refined type scale, buttons and hover details, condensing header,
   editorial footer, cinematic home hero, RH-catalog listings, design-studio and
   architecture-firm service pages, shared help layout. Bangla display headings use Tiro Bangla
@@ -391,6 +454,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 - Sample photography (Unsplash License) until real product photos exist.
 
 ### Added
+
 - Step 1.4: storefront (Next.js 16) in English (default, `/en`) and Bangla (`/bn`): home,
   shop/category, product page (gallery, finish picker, sale-mode badge with lead time,
   delivery fee estimate, Product JSON-LD), cart drawer, guest checkout (phone only,
@@ -446,6 +510,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
   `backend/scripts/new-migration.sh`, gateway end-to-end suite on real infrastructure in CI.
 
 ### Fixed
+
 - Idempotency-Key is scoped to the caller (user or guest cart) and replays the original status
   code and Location header (#3).
 - Service errors sent over TCP reached the gateway as 503: the exception filter was not applied

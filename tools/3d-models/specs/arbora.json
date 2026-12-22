@@ -1,0 +1,19 @@
+{
+  "parts": [
+    {
+      "file": "Zelqune Lamp/Arbora - Lamp 02/STL files for printing/01 Base disc - dark brown (prints top-down).stl",
+      "color": "darkbrown",
+      "flip": true
+    },
+    {
+      "file": "Zelqune Lamp/Arbora - Lamp 02/STL files for printing/02 Branch cage - matte dark brown.stl",
+      "color": "darkbrown",
+      "loc": [0, 0, 11]
+    },
+    {
+      "file": "Zelqune Lamp/Arbora - Lamp 02/STL files for printing/03 Inner shade - translucent amber.stl",
+      "color": "amber",
+      "loc": [0, 0, 17]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "parts": [
+    {
+      "file": "Zelqune Crescent Medium Pro/STL/05_Ivory_Fluted_Tray_1Piece.stl",
+      "color": "ivory"
+    },
+    {
+      "file": "Zelqune Crescent Medium Pro/STL/06_Cocoa_Tray_Accent_Ring.stl",
+      "color": "cocoa",
+      "loc": [0, 0, 17.759999999999998]
+    },
+    {
+      "file": "Zelqune Crescent Medium Pro/STL/02_Cocoa_Medium_Crescent_Cradle.stl",
+      "color": "cocoa",
+      "loc": [-54.56, 0, 1.8]
+    },
+    {
+      "file": "Zelqune Crescent Medium Pro/STL/01_Terracotta_Medium_Globe.stl",
+      "color": "terracotta",
+      "loc": [-54.56, 0, 8.136000000000001],
+      "plant": {
+        "model": "anthurium_botany_01",
+        "variant": "anthurium_botany_01_c",
+        "width_mm": 250,
+        "rot": 20
+      }
+    },
+    {
+      "file": "Zelqune Crescent Medium Pro/STL/04_Ivory_Medium_Saucer.stl",
+      "color": "ivory",
+      "loc": [63.36, 0, 1.8]
+    },
+    {
+      "file": "Zelqune Crescent Medium Pro/STL/03_DesertTan_Medium_Barrel.stl",
+      "color": "tan",
+      "loc": [63.36, 0, 7.52],
+      "plant": {
+        "model": "calathea_orbifolia_01",
+        "variant": "calathea_orbifolia_01_b",
+        "width_mm": 180,
+        "rot": -30
+      }
+    }
+  ]
+}

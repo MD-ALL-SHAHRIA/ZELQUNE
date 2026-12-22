@@ -1,0 +1,13 @@
+{
+  "parts": [
+    {
+      "file": "Zelqune Lamp/Mallow - Lamp 04/STL files for printing/ZELQUNE_Buttercream_Base.stl",
+      "color": "buttercream"
+    },
+    {
+      "file": "Zelqune Lamp/Mallow - Lamp 04/STL files for printing/ZELQUNE_Buttercream_Shade.stl",
+      "color": "buttercream_glow",
+      "loc": [0, 0, 76]
+    }
+  ]
+}

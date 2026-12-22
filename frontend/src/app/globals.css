@@ -55,35 +55,22 @@
 /* The cookie card sits where the WhatsApp button does (bottom right): the button steps aside
    until the visitor has chosen. */
 :root:has([data-cookie-banner]) [data-testid='whatsapp-fab'] {
-  /* !important: it must also win over the phone arrival animation below. */
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none;
 }
-/* Phones: the first screen is the hero, the product title or the shop filters, and a 56px
-   button in the corner hides part of them. The button arrives once the visitor has scrolled
-   past half a screen (browsers without scroll timelines show it as before). */
+/* Phones: room for the bottom tab bar, which leaves while the product page's buy bar is up. */
 @media (max-width: 1023.98px) {
-  @supports (animation-timeline: scroll()) {
-    [data-testid='whatsapp-fab'] {
-      animation: fab-arrive linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0px 70vh;
-    }
+  body:has([data-tab-bar]) {
+    padding-bottom: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+  }
+  :root:has([data-sticky-bar]) [data-tab-bar] {
+    visibility: hidden;
   }
 }
-@keyframes fab-arrive {
-  0%,
-  70% {
-    opacity: 0;
-    visibility: hidden;
-    translate: 0 1rem;
-  }
-  100% {
-    opacity: 1;
-    visibility: visible;
-    translate: 0 0;
-  }
+/* Checkout: one task, so the footer's invitation to other services stays away. */
+body:has([data-checkout]) [data-footer-invite] {
+  display: none;
 }
 
 @layer base {

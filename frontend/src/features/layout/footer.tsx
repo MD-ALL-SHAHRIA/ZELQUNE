@@ -1,5 +1,5 @@
 import { CookieSettingsButton } from '@/features/consent/cookie-banner';
-import { ArrowUp, ArrowUpRight } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Plus } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
@@ -76,7 +76,7 @@ export function Footer({
       {/* The invitation: a walnut card that rests on the footer's top edge, half over the page,
           with a room framed by the brand's arch. Fixed walnut tones, so it stands apart from
           both the page and the footer in either theme. */}
-      <Container>
+      <Container data-footer-invite="">
         <div className="relative -mt-28 overflow-hidden bg-[linear-gradient(135deg,#8c6a3b_0%,#6f522c_55%,#5b4224_100%)] shadow-[0_40px_90px_-40px_rgba(20,12,8,0.75)] ring-1 ring-[#e9b872]/25 sm:-mt-36">
           {/* Fine grain of wood: soft vertical lines across the card. */}
           <span
@@ -84,8 +84,8 @@ export function Footer({
             className="pointer-events-none absolute inset-0 opacity-[0.035] [background:repeating-linear-gradient(90deg,#fff_0_1px,transparent_1px_14px)]"
           />
           <div className="relative grid lg:grid-cols-12">
-            <div className="px-6 py-12 sm:px-12 sm:py-16 lg:col-span-7 lg:py-20 lg:pr-6 lg:pl-16">
-              <p className="flex items-center gap-4 text-[0.7rem] font-medium uppercase tracking-eyebrow text-[#fdf2e0] [:lang(bn)_&]:text-[0.85rem] [:lang(bn)_&]:tracking-normal">
+            <div className="px-6 py-10 sm:px-12 sm:py-16 lg:col-span-7 lg:py-20 lg:pr-6 lg:pl-16">
+              <p className="flex items-center gap-4 text-xs font-medium uppercase tracking-eyebrow text-[#fdf2e0] [:lang(bn)_&]:text-[0.85rem] [:lang(bn)_&]:tracking-normal">
                 <span aria-hidden className="h-px w-10 bg-[#f4dcb0]" />
                 {f.ctaEyebrow}
               </p>
@@ -95,7 +95,7 @@ export function Footer({
               <p className="mt-6 max-w-lg text-base leading-relaxed text-[#fdf8f0]/95 sm:text-lg">
                 {f.ctaText}
               </p>
-              <div className="mt-10 flex flex-wrap gap-3 sm:gap-4">
+              <div className="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:flex-wrap sm:gap-4">
                 <ButtonLink
                   href={`${href(lang, '/design')}#consult`}
                   size="lg"
@@ -134,25 +134,31 @@ export function Footer({
       </Container>
 
       {/* Brand and contact, then the links. */}
-      <Container className="mt-20 sm:mt-24">
-        <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
+      <Container className="mt-14 sm:mt-24">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-4">
             <LogoMark className="h-9 text-ivory sm:h-10" />
             <p className="mt-6 max-w-[26ch] font-display text-2xl leading-snug text-ivory/90 [:lang(bn)_&]:leading-normal">
               {dict.brand.tagline}
             </p>
             <p className="mt-3 text-[0.85rem] text-ivory/60">{f.made}</p>
-            <div className="mt-10 space-y-4 text-[0.95rem]">
+            <div className="mt-6 space-y-3 text-base sm:mt-10 sm:space-y-4 sm:text-[0.95rem]">
               {contact?.phone ? (
                 <ContactRow label={f.call}>
-                  <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`} className="link-reveal">
+                  <a
+                    href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}
+                    className="link-reveal py-2 sm:py-0"
+                  >
                     {contact.phone}
                   </a>
                 </ContactRow>
               ) : null}
               {contact?.email ? (
                 <ContactRow label={f.email}>
-                  <a href={`mailto:${contact.email}`} className="link-reveal break-all">
+                  <a
+                    href={`mailto:${contact.email}`}
+                    className="link-reveal py-2 break-all sm:py-0"
+                  >
                     {contact.email}
                   </a>
                 </ContactRow>
@@ -186,9 +192,33 @@ export function Footer({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4 lg:col-span-8">
+          <div className="lg:col-span-8 sm:grid sm:grid-cols-4 sm:gap-x-8">
+            {/* Phones: one line per group, opened with a tap, so the footer stays short. */}
+            <div className="border-t border-ivory/15 sm:hidden">
+              {columns.map((col) => (
+                <details key={col.title} className="group border-b border-ivory/15">
+                  <summary className="flex h-14 cursor-pointer list-none items-center justify-between text-base text-ivory [&::-webkit-details-marker]:hidden">
+                    {col.title}
+                    <Plus
+                      aria-hidden
+                      strokeWidth={1.3}
+                      className="size-5 text-brass transition-transform duration-300 group-open:rotate-45"
+                    />
+                  </summary>
+                  <ul className="pb-4">
+                    {col.links.map((l) => (
+                      <li key={l.href}>
+                        <Link href={l.href} className="flex h-11 items-center text-ivory/75">
+                          {l.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ))}
+            </div>
             {columns.map((col) => (
-              <nav key={col.title} aria-label={col.title}>
+              <nav key={col.title} aria-label={col.title} className="hidden sm:block">
                 <FooterTitle>{col.title}</FooterTitle>
                 <ul className="space-y-3.5 text-[0.92rem]">
                   {col.links.map((l) => (
@@ -208,7 +238,7 @@ export function Footer({
                 </ul>
               </nav>
             ))}
-            <div>
+            <div className="mt-8 flex items-center justify-between sm:mt-0 sm:block">
               <FooterTitle>{dict.ui.language}</FooterTitle>
               <Suspense fallback={null}>
                 <LanguageSwitcher
@@ -225,7 +255,7 @@ export function Footer({
 
       {/* Oversized brass wordmark (SVG text: scales with the container, never wraps), fading
           into the band and running off its lower edge. */}
-      <div className="mt-20 sm:mt-28">
+      <div className="mt-12 sm:mt-28">
         <Container>
           <svg aria-hidden viewBox="0 0 1000 160" className="block w-full select-none">
             <defs>
@@ -274,7 +304,7 @@ export function Footer({
 function ContactRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <dl className="flex items-baseline gap-5">
-      <dt className="w-16 shrink-0 text-[0.66rem] font-medium uppercase tracking-eyebrow text-brass [:lang(bn)_&]:text-[0.8rem] [:lang(bn)_&]:tracking-normal">
+      <dt className="w-16 shrink-0 text-xs font-medium uppercase tracking-eyebrow text-brass [:lang(bn)_&]:text-[0.8rem] [:lang(bn)_&]:tracking-normal">
         {label}
       </dt>
       <dd className="min-w-0 text-ivory/90">{children}</dd>
@@ -284,7 +314,7 @@ function ContactRow({ label, children }: { label: string; children: React.ReactN
 
 function FooterTitle({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mb-6 text-[0.66rem] font-medium uppercase tracking-eyebrow text-brass [:lang(bn)_&]:text-[0.8rem] [:lang(bn)_&]:tracking-normal">
+    <p className="text-xs sm:mb-6 font-medium uppercase tracking-eyebrow text-brass [:lang(bn)_&]:text-[0.8rem] [:lang(bn)_&]:tracking-normal">
       {children}
     </p>
   );

@@ -165,7 +165,7 @@ export function SectorGrid({
                         <h3 className="font-display text-[1.9rem] font-medium leading-tight [:lang(bn)_&]:text-2xl">
                           {d.sectors[s.space].title}
                         </h3>
-                        <span className="shrink-0 text-[0.7rem] uppercase tracking-eyebrow text-stone transition-colors group-hover:text-ink">
+                        <span className="shrink-0 text-xs uppercase tracking-eyebrow text-stone transition-colors group-hover:text-ink">
                           {d.explore}{' '}
                           <span
                             aria-hidden
@@ -403,7 +403,7 @@ export function DesignIntroJourney({ lang, dict }: { lang: Locale; dict: Diction
           {d.button}
           <span aria-hidden>↓</span>
         </ButtonLink>
-        <span className="text-[0.65rem] text-ivory/55">{j.footageNote}</span>
+        <span className="text-xs text-ivory/55">{j.footageNote}</span>
       </div>
     </div>
   );

@@ -38,7 +38,7 @@ export function CartButton({ lang, label }: { lang: Locale; label: string }) {
     >
       <ShoppingBag className="size-[1.2rem]" strokeWidth={1.1} />
       {count > 0 ? (
-        <span className="absolute right-0 top-0.5 grid h-[1.05rem] min-w-[1.05rem] place-items-center rounded-full bg-walnut px-1 text-[0.6rem] font-medium leading-none text-paper tabular-nums">
+        <span className="absolute right-0 top-0.5 grid h-[1.05rem] min-w-[1.05rem] place-items-center rounded-full bg-walnut px-1 text-xs font-medium leading-none text-paper tabular-nums">
           {formatNumber(count, lang)}
         </span>
       ) : null}

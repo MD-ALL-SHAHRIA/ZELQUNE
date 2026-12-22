@@ -25,7 +25,7 @@ export function ProductRail({
 }) {
   if (!products.length) return null;
   return (
-    <section className="py-24 sm:py-32" aria-labelledby="rail-heading">
+    <section className="py-14 sm:py-32" aria-labelledby="rail-heading">
       <PinnedTrack>
         <Container className="reveal mb-12 flex flex-wrap items-end justify-between gap-6">
           <div className="space-y-5">

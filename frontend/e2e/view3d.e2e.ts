@@ -1,0 +1,34 @@
+import { expect, test } from '@playwright/test';
+
+test('a printed piece opens in 3D, its light switches on, and it closes again', async ({
+  page,
+}) => {
+  const shown = await page.goto('/en/products/ember-lamp');
+  test.skip(shown?.status() === 404, 'needs the owner’s catalog, not the demo range');
+  await page.getByTestId('view-3d').click();
+  const dialog = page.getByTestId('view-3d-dialog');
+  await expect(dialog).toHaveAttribute('data-state3d', 'ready', { timeout: 30_000 });
+  await expect(dialog.locator('canvas')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Light on' }).click();
+  await expect(dialog.getByRole('button', { name: 'Light off' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+});
+
+test('a wall piece has no 3D button', async ({ page }) => {
+  const shown = await page.goto('/en/products/wren-bookshelf');
+  test.skip(shown?.status() === 404, 'needs the owner’s catalog, not the demo range');
+  await expect(page.getByTestId('view-3d')).toHaveCount(0);
+});
+
+test('phones get a bottom bar, and checkout keeps to one task', async ({ page }) => {
+  await page.goto('/en');
+  const bar = page.getByTestId('tab-bar');
+  await expect(bar.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+  await bar.getByRole('link', { name: 'Shop' }).click();
+  await expect(page).toHaveURL(/\/en\/shop$/);
+  await bar.getByRole('button', { name: 'Cart' }).click();
+  await expect(page.getByRole('dialog', { name: 'Cart' })).toBeVisible();
+  await page.goto('/en/checkout');
+  await expect(bar).toHaveCount(0);
+});

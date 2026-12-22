@@ -1,8 +1,10 @@
 import { type Dictionary } from '@/i18n/dictionaries/en';
+import { type ProductPhotos } from './line-photo';
 
 /** The slice of the dictionary the client cart needs (keeps the client payload small). */
-export function cartCopy(dict: Dictionary) {
+export function cartCopy(dict: Dictionary, photos: ProductPhotos) {
   return {
+    photos,
     cart: dict.cart,
     ui: dict.ui,
     variants: dict.product.variants,

@@ -1251,6 +1251,17 @@ export const en = {
       { title: 'Our workshop', text: 'Made for you in {days} days' },
       { title: 'Your door', text: 'Delivered in 1–4 days' },
     ],
+    view3d: {
+      open: 'View in 3D',
+      hint: 'Drag to turn · pinch to zoom',
+      keys: 'Use the arrow keys to turn it, plus and minus to zoom.',
+      loading: 'Opening the 3D view…',
+      lightOn: 'Light on',
+      lightOff: 'Light off',
+      print: 'Watch it print',
+      printing: 'Printing…',
+      failed: 'The 3D view could not open on this device. Please see the photos instead.',
+    },
     visualizer: {
       open: 'See it on your wall',
       title: 'See it on your wall',

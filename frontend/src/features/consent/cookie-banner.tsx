@@ -72,7 +72,7 @@ export function CookieBanner({ copy, policyHref }: { copy: ConsentCopy; policyHr
     saveConsent(c);
     setOpen(false);
   };
-  const btn = 'h-9 min-w-0 px-2 text-[0.72rem] sm:h-10 sm:text-[0.75rem]';
+  const btn = 'h-9 min-w-0 px-2 text-xs sm:h-10 sm:text-[0.75rem]';
 
   return (
     <>

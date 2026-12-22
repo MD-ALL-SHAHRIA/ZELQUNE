@@ -1,0 +1,36 @@
+{
+  "parts": [
+    {
+      "file": "Zelqune Planter Set/PRINT READY/source/stl/left_cocoa_pedestal.stl",
+      "color": "cocoa",
+      "loc": [-62, 0, 0]
+    },
+    {
+      "file": "Zelqune Planter Set/PRINT READY/source/stl/left_terracotta_body.stl",
+      "color": "terracotta",
+      "loc": [-62, 0, 27.4],
+      "plant": {
+        "model": "fern_02",
+        "variant": "fern_02_c",
+        "width_mm": 190,
+        "rot": 0
+      }
+    },
+    {
+      "file": "Zelqune Planter Set/PRINT READY/source/stl/right_tan_saucer.stl",
+      "color": "tan",
+      "loc": [62, 0, 0]
+    },
+    {
+      "file": "Zelqune Planter Set/PRINT READY/source/stl/right_ivory_body.stl",
+      "color": "ivory",
+      "loc": [62, 0, 14.8],
+      "plant": {
+        "model": "anthurium_botany_01",
+        "variant": "anthurium_botany_01_b",
+        "width_mm": 160,
+        "rot": -20
+      }
+    }
+  ]
+}

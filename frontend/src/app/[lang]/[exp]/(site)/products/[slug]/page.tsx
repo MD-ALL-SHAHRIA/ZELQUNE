@@ -13,6 +13,8 @@ import { Purchase } from '@/features/catalog/purchase';
 import { RelatedProducts } from '@/features/catalog/related-products';
 import { SaleBadge, saleBadgeText } from '@/features/catalog/sale-badge';
 import { pieceAspect } from '@/features/visualizer/geometry';
+import { MODELS } from '@/features/view3d/models';
+import { View3dButton } from '@/features/view3d/view3d-button';
 import { VisualizerButton } from '@/features/visualizer/visualizer-button';
 import { getProduct, listDistricts } from '@/shared/api/server';
 import { jsonForScript, productJsonLd } from '@/shared/lib/json-ld';
@@ -177,13 +179,23 @@ export default async function ProductPage({ params }: { params: Params }) {
             right (sticky), with delivery and trust right under the buttons, then cross-sell.
             Phones: gallery, buying, then the accordions. */}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-x-14 xl:gap-x-20 [&>*]:min-w-0">
-          <ProductGallery
-            images={images}
-            note={dict.landing.sampleNote}
-            lang={lang}
-            photoCount={dict.ui.photoCount}
-            closeLabel={dict.ui.close}
-          />
+          <div className="relative">
+            <ProductGallery
+              images={images}
+              note={dict.landing.sampleNote}
+              lang={lang}
+              photoCount={dict.ui.photoCount}
+              closeLabel={dict.ui.close}
+            />
+            {MODELS[product.slug] ? (
+              <View3dButton
+                slug={product.slug}
+                name={name}
+                copy={{ text: dict.premium.view3d, close: dict.ui.close }}
+                className="absolute left-3 top-3 z-10"
+              />
+            ) : null}
+          </div>
           <div className="lg:sticky lg:top-36 lg:row-span-2 lg:self-start">
             <div className="space-y-7">
               <div className="space-y-4">

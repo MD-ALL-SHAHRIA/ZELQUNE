@@ -1,0 +1,14 @@
+{
+  "parts": [
+    {
+      "file": "Zelqune Lamp/Lamp 3/STL files for printing/01 Base - matte (prints upside down).stl",
+      "color": "cocoa",
+      "flip": true
+    },
+    {
+      "file": "Zelqune Lamp/Lamp 3/STL files for printing/02 Shade - translucent ivory (print as is).stl",
+      "color": "ivory_glow",
+      "loc": [0, 0, 100]
+    }
+  ]
+}

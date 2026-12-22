@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { CheckoutForm } from '@/features/checkout/checkout-form';
-import { listDistricts } from '@/shared/api/server';
+import { productPhotos } from '@/features/cart/line-photo';
+import { listDistricts, listProducts } from '@/shared/api/server';
 import { resolvePage, type PageParams } from '@/shared/lib/page-params';
 import { alternates } from '@/shared/lib/site';
 import { Container, Heading } from '@/shared/ui/typography';
@@ -18,16 +19,21 @@ export async function generateMetadata({ params }: { params: PageParams }): Prom
 }
 
 export default async function CheckoutPage({ params }: { params: PageParams }) {
-  const { lang, dict } = await resolvePage(params);
+  const { lang, segment, dict } = await resolvePage(params);
+  const [districts, products] = await Promise.all([
+    listDistricts(),
+    listProducts(segment).catch(() => []),
+  ]);
   return (
-    <Container className="py-12 sm:py-16">
-      <Heading as="h1" level="h1" className="mb-12">
+    <Container className="py-8 sm:py-16" data-checkout="">
+      <Heading as="h1" level="h1" className="mb-8 sm:mb-12">
         {dict.checkout.heading}
       </Heading>
       <CheckoutForm
         lang={lang}
-        districts={await listDistricts()}
+        districts={districts}
         copy={{
+          photos: productPhotos(products),
           checkout: dict.checkout,
           ui: dict.ui,
           cart: dict.cart,

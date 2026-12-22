@@ -1,0 +1,23 @@
+{
+  "parts": [
+    {
+      "file": "Zelqune Desk Organizer/3 - FINAL PRINT READY (Just Click Print)/Extra - STL files (backup)/01_base_tray_cocoa.stl",
+      "color": "cocoa"
+    },
+    {
+      "file": "Zelqune Desk Organizer/3 - FINAL PRINT READY (Just Click Print)/Extra - STL files (backup)/02_back_cup_ivory.stl",
+      "color": "ivory",
+      "loc": [0, 45, 2.5]
+    },
+    {
+      "file": "Zelqune Desk Organizer/3 - FINAL PRINT READY (Just Click Print)/Extra - STL files (backup)/03_mid_cup_terracotta.stl",
+      "color": "terracotta",
+      "loc": [0, 2, 2.5]
+    },
+    {
+      "file": "Zelqune Desk Organizer/3 - FINAL PRINT READY (Just Click Print)/Extra - STL files (backup)/04_front_cup_desert_tan.stl",
+      "color": "tan",
+      "loc": [0, -43, 2.5]
+    }
+  ]
+}

@@ -434,7 +434,7 @@ export function ConstructionJourney({
               <span className="block text-[0.9rem] text-ivory">
                 {active === 0 ? intro.eyebrow : chapters[active - 1]?.title}
               </span>
-              <span className="block text-[0.7rem] tracking-[0.14em] text-ivory/60 uppercase tabular-nums [:lang(bn)_&]:tracking-normal [:lang(bn)_&]:normal-case">
+              <span className="block text-xs tracking-[0.14em] text-ivory/60 uppercase tabular-nums [:lang(bn)_&]:tracking-normal [:lang(bn)_&]:normal-case">
                 {active === 0
                   ? labels.scroll
                   : labels.stage
@@ -458,7 +458,7 @@ export function ConstructionJourney({
         <div
           aria-hidden
           className={cn(
-            'absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[0.7rem] tracking-[0.24em] text-ivory/70 uppercase transition-opacity duration-500 md:flex [:lang(bn)_&]:tracking-normal [:lang(bn)_&]:normal-case',
+            'absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs tracking-[0.24em] text-ivory/70 uppercase transition-opacity duration-500 md:flex [:lang(bn)_&]:tracking-normal [:lang(bn)_&]:normal-case',
             active === 0 ? 'opacity-100' : 'opacity-0',
           )}
         >
@@ -513,7 +513,7 @@ function ChapterWords({
 }) {
   return (
     <div className="max-w-xl space-y-5">
-      <p className="text-[0.72rem] tracking-[0.24em] text-glow uppercase tabular-nums [:lang(bn)_&]:text-[0.85rem] [:lang(bn)_&]:tracking-normal">
+      <p className="text-xs tracking-[0.24em] text-glow uppercase tabular-nums [:lang(bn)_&]:text-[0.85rem] [:lang(bn)_&]:tracking-normal">
         {stage.replace('{n}', two(n, lang)).replace('{total}', two(total, lang))}
       </p>
       <h2 className="font-display text-[clamp(2.6rem,6.2vw,5.6rem)] leading-[1] font-normal tracking-[-0.02em] [:lang(bn)_&]:leading-[1.2] [:lang(bn)_&]:tracking-normal">

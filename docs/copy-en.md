@@ -4,18 +4,21 @@
 > Rules: no invented reviews, no "X people bought this" counters, no fake countdowns. Never say "in stock" for a pre-order product.
 
 ## Brand
+
 - **Name:** Zelqune
 - **Tagline:** The warmth of wood and light, at home.
 - **SEO description:** Sculptural lamps, planters and wall decor in wood and warm light. Designed and made in Dhaka, delivered across Bangladesh.
 
 ## Header and footer
+
 - **Menu:** Home · Shop · Bulk & Corporate · Track order · FAQ
 - **Cart:** Cart · Your cart is empty · Go to checkout
 - **Footer:** Contact: message us on WhatsApp · Facebook · Instagram · Terms · Returns · Privacy
 - **Copyright:** © 2026 Zelqune. All rights reserved.
 
 ## Home
-- **Hero heading:** Sculptural pieces and gentle light, for rooms that tell a *quiet story.* (the last words set in italic)
+
+- **Hero heading:** Sculptural pieces and gentle light, for rooms that tell a _quiet story._ (the last words set in italic)
 - **Hero button:** Explore the collection
 - **Hero subline:** Lamps, planters and wall pieces, made to order in Dhaka.
 - **Button:** Pre-order now
@@ -26,6 +29,7 @@
 - **Bulk banner:** Need several for an office, café, restaurant or corporate gift? [Request a bulk quote]
 
 ## Product page: Alo-Arch Panel
+
 - **Name:** Alo-Arch Panel
 - **Short description:** An arched wooden panel with glass tubes for fresh or dried flowers, and a warm LED glow behind them. A vase by day, a soft lamp by night.
 - **What you get:**
@@ -44,6 +48,7 @@
 - **Buttons:** Add to cart · Pre-order now
 
 ## Checkout
+
 - **Heading:** Confirm your order
 - **Fields:** Your name · Mobile number (01XXXXXXXXX) · Email (optional, for order updates) · Division · District · Area / Thana / Upazila · House, road, flat · Nearby landmark (optional) · Delivery note (optional)
 - **Address label:** Save this address as · Home · Office
@@ -65,32 +70,35 @@
   - That email address doesn't look right. Check it, or leave it empty.
 
 ## Order placed
+
 - **Heading:** Thank you! We've received your order
 - **Text:** Your order code is **{code}**. Keep it to track your order. We'll check your payment and confirm by SMS.
 - **Buttons:** Track order · Keep browsing
 
 ## Track order
+
 - **Heading:** Where's my order?
 - **Fields:** Order code (ZQ-XXXXXX) · Mobile number
 - **Statuses:**
 
-| Status | Label |
-|---|---|
-| PENDING_PAYMENT | Order received |
+| Status            | Label            |
+| ----------------- | ---------------- |
+| PENDING_PAYMENT   | Order received   |
 | PAYMENT_SUBMITTED | Checking payment |
-| CONFIRMED | Confirmed |
-| IN_PRODUCTION | Being made |
-| READY_TO_SHIP | Ready to ship |
-| SHIPPED | With the courier |
-| DELIVERED | Delivered |
-| CANCELLED | Cancelled |
-| RETURN_REQUESTED | Return requested |
-| RETURNED | Returned |
-| REFUNDED | Refunded |
+| CONFIRMED         | Confirmed        |
+| IN_PRODUCTION     | Being made       |
+| READY_TO_SHIP     | Ready to ship    |
+| SHIPPED           | With the courier |
+| DELIVERED         | Delivered        |
+| CANCELLED         | Cancelled        |
+| RETURN_REQUESTED  | Return requested |
+| RETURNED          | Returned         |
+| REFUNDED          | Refunded         |
 
 - **Not found:** We couldn't find an order with that code and number.
 
 ## Bulk & corporate orders (B2B)
+
 - **Heading:** Bulk orders for offices, businesses and gifting
 - **Text:** Need several pieces, a logo engraving or a custom size? Send a request and we'll quote a price for your quantity.
 - **Who orders:** Interior firms · Cafés and restaurants · Offices · Corporate gifts · Events
@@ -100,6 +108,7 @@
 - **Quote statuses:** New (being priced) · Quoted (valid until {validUntil}) · Accepted · Declined · Expired
 
 ## FAQ
+
 - **Is the light safe?** Yes. Every light is put together and checked in our workshop before it leaves. Use it indoors and keep it away from water.
 - **How do I hang a wall piece?** Wall pieces come with screws and hooks: drill two holes and hang it. Lamps, planters and desk pieces need no fitting.
 - **Can I put a real plant in a planter?** Yes. Each planter's page says whether it has drainage holes. If it has none, keep the plant in a small nursery pot inside it, or water lightly.
@@ -109,6 +118,7 @@
 - **What if it arrives damaged?** Tell us within 24 hours of delivery with a photo or video, and we'll replace it or refund you.
 
 ## Terms and returns (summary)
+
 - A pre-order is confirmed once the ৳300 advance is verified.
 - If the advance doesn't arrive within 48 hours, the order is cancelled automatically.
 - If you cancel before production starts, your advance is refunded. Once production has started, the advance is not refundable.
@@ -117,12 +127,15 @@
 - Your phone number and address are used only for your order and delivery, never sold or shared.
 
 ## SMS
+
 SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the templates are already short. [Assumption; switch if customers ask.]
 
 ## Interface strings (added in step 1.4, for owner review)
+
 > Short labels the pages need that the sections above don't cover. Same structure in copy-bn.md.
 
 ### General
+
 - **Language switcher:** Language · English · বাংলা
 - **Theme toggle:** Switch to dark mode · Switch to light mode
 - **Skip link:** Skip to content
@@ -134,6 +147,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Photo count:** Photo {n} of {total}
 
 ### Page titles
+
 - **Shop:** All products
 - **Category empty:** No products here yet.
 - **FAQ:** Frequently asked questions
@@ -143,6 +157,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Privacy text:** Your phone number and address are used only for your order and delivery, never sold or shared. We keep order records for accounting for up to 5 years, use cookies only to keep your cart and language, and measure visits without storing personal details. To see or delete your data, message us on WhatsApp.
 
 ### Product page
+
 - **Variant label:** Finish
 - **Delivery estimate:** Your district · Choose a district · Delivery to {district}: {fee} · We couldn't load the delivery fee. Please try again.
 - **Added:** Added to cart
@@ -150,11 +165,13 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Unavailable:** This item isn't available right now.
 
 ### Cart
+
 - **Mixed items:** Pre-order and in-stock items can't be ordered together. Remove one to continue.
 - **Continue:** Keep browsing
 - **Unavailable line:** No longer available. Please remove it.
 
 ### Checkout
+
 - **Sections:** Your details · Delivery address · Payment · Order summary
 - **Payment options:** bKash advance · Nagad advance · Cash on delivery
 - **Delivery fee pending:** Choose your district and area to see the delivery fee.
@@ -164,12 +181,14 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Price changed:** A price in your cart has changed. Please check the total and try again.
 
 ### Track order
+
 - **Button:** Track
 - **Sections:** Order history · Payment · Delivery
 - **Courier link:** Track with the courier
 - **Code format:** Order codes look like ZQ-XXXXXX.
 
 ### Bulk and corporate
+
 - **Product field:** Choose a product · Something else (describe it)
 - **Describe:** Describe what you need
 - **Lines:** Add another product
@@ -183,9 +202,11 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Code format:** Request codes look like QT-XXXXXX.
 
 ## Redesign strings (added in step 1.4 redesign, for owner review)
+
 > Landing-page sections and navigation for the redesigned storefront. Same structure in copy-bn.md.
 
 ### Navigation
+
 - **Menu:** Menu · Close menu · Our story
 - **Footer columns:** Shop · Help · Company
 - **Footer invitation:** Start a project · Let’s bring warmth to your space. · Tell us about your home, shop or café. We design it, make the woodwork and light in our workshop, and install it. · Book a design consultation · Shop the collection
@@ -193,6 +214,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Announcement:** Pre-orders are open · Cash on delivery available
 
 ### Landing page
+
 - **Hero eyebrow:** Sculptural wall decor · Made to order
 - **Hero trust line:** Made in Bangladesh · Natural wood tones · Warm LED light
 - **Hero wall:** Now on the wall · View piece · Pause the wall · Play the wall · Show {name} · Previous scene · Next scene
@@ -221,17 +243,21 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Sample photo note:** Sample photo, for inspiration.
 
 ### Product page
+
 - **Sections:** Details · Delivery and payment · Care
 - **Details list (when a product has no written list):** Width · Height · Depth ({n} cm) · Designed and made in Dhaka
 
 ### Our story
+
 - **Heading:** Our story
 - **Text:** Zelqune began in a small Dhaka workshop with one idea: wood and soft light make a home feel warm. Every piece is designed here and made in our workshop: wood is cut and finished by our team, lamps and planters are 3D printed in-house, and each one is checked before it reaches your door.
 
 ## Product range and interior design (added in step 1.4 interior design, for owner review)
+
 > New demo products (dev seed) and the Zelqune Interior Design service. Same structure in copy-bn.md.
 
 ### Products
+
 - **Diamond Shelf (pair):** Two diamond-shaped walnut panels with floating shelves: bold geometry for plants, books and small treasures.
   - Size: 45 × 65 cm each
   - Wood: walnut-tone veneer
@@ -259,10 +285,12 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
   - Wall-mounting kit (screws and hooks)
 
 ### Navigation
+
 - **Menu:** Shop · Interior Design · Bulk & Corporate · Our story
 - **Shop menu:** Shop by category · All products
 
 ### Home page
+
 - **Clients strip heading:** Trusted by businesses across Bangladesh
 - **Hero slide 1 words:** Wood · Light
 - **Hero slide 1 line:** Panels, shelves and lamps that turn a plain wall into the warm centre of a room.
@@ -279,6 +307,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Design band buttons:** Explore interior design · Book a consultation
 
 ### Interior design
+
 - **Eyebrow:** Zelqune Interior Design
 - **Heading:** Spaces designed around wood and light
 - **Lead:** From one feature wall to a whole café, we plan the space, make the woodwork and lighting in our workshop, and install it.
@@ -316,6 +345,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Sector page link:** Explore
 
 ### Design consultation form
+
 - **Heading:** Book a design consultation
 - **Text:** Tell us about your space and our designer will call you.
 - **Fields:** Your name · Mobile number · Email (optional) · Type of space · Approximate size (sq ft) · District · Budget · When would you like to start? · Tell us about the space
@@ -327,18 +357,22 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Quote track label:** Interior design request · Space: {space}
 
 ## Header, listing, services and construction (added in step 1.4 RH-style redesign, for owner review)
+
 > Same structure in copy-bn.md.
 
 ### Header and search
+
 - **Header:** Search · Account · Construction · Close search
 - **Search:** Search products and services · Products · Services and pages · Nothing found for "{q}".
 
 ### Account
+
 - **Heading:** Your account
 - **Text:** Signing in with your mobile number is coming soon. Until then, track any order or quote with its code and your phone number.
 - **Buttons:** Track an order · Check a quote
 
 ### Product listing
+
 - **Results:** {n} products
 - **Availability:** Availability · All · Pre-order · Made to order · In stock
 - **Sort:** Sort · Featured · Price: low to high · Price: high to low
@@ -346,6 +380,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Clear:** Clear filters
 
 ### Home services
+
 - **Services eyebrow:** Services
 - **Services heading:** From one wall to a whole building
 - **Services:**
@@ -354,6 +389,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
   - **Bulk & Corporate:** Pieces in quantity for offices, hotels and gifting.
 
 ### Construction
+
 - **Eyebrow:** Zelqune Construction
 - **Heading:** From the ground up to the last light
 - **Lead:** One team from the first drawing to the finished interior: we plan, build and furnish, so the building and everything inside it work together.
@@ -377,6 +413,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Button:** Start your project
 
 ### Construction enquiry form
+
 - **Heading:** Start your building project
 - **Text:** Tell us about your land and plans; our team will call you.
 - **Fields:** Your name · Mobile number · Email (optional) · Type of building · Land or floor area (sq ft) · Number of floors · District · Budget · When would you like to start? · Tell us about the project
@@ -387,6 +424,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Track label:** Construction request · {n} floors
 
 ### Additions from the RH-style build (for owner review)
+
 - **Construction form:** Sending your request… · Please enter 1 to 60 floors. · {n} floor (one floor)
 - **Construction:** Our buildings · Sample photo. Photos of our own projects are coming soon.
 - **Product page:** You may also like
@@ -397,7 +435,12 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
   - **Planters:** Sculptural planters for your favourite plants.
   - **Desk accessories:** Small, sculptural pieces for a tidy desk.
 
+### 3D view (for owner review)
+
+- **Product page, 3D view:** View in 3D · Drag to turn · pinch to zoom · Use the arrow keys to turn it, plus and minus to zoom. · Opening the 3D view… · Light on · Light off · Watch it print · Printing… · The 3D view could not open on this device. Please see the photos instead.
+
 ### Premium build (for owner review)
+
 - **Scroll cue:** Scroll
 - **Shop the room:** Shop the room · One room, lit by Zelqune · Tap a marker to see each piece in this room. · View piece
 - **Materials:** Materials · Honest materials, made in our workshop
@@ -416,6 +459,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Marquee words:** Wood and 3D print · Warm LED light · Made in Dhaka · Made to order · Checked before it ships
 
 ## Offers and coupons (added with flash sales and coupons, for owner review)
+
 - **Sale badges:** Flash sale · Sale · {n}% off
 - **Countdown:** Ends in {time} · {d}d {hh}:{mm}:{ss} · This sale has ended
 - **Sale bar:** {name}: {n}% off · {name}: {amount} off · Shop the sale
@@ -429,6 +473,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
   - Your order needs to be at least {amount} for this code.
 
 ## Product page redesign (after the Apex case study, for owner review)
+
 - **Buttons and title:** Buy now · Share · Link copied
 - **Size:** Size · {w} × {h} cm
 - **Delivery card:** Delivery across Bangladesh
@@ -537,7 +582,6 @@ This policy explains what personal information Zelqune collects through this web
 
 - When we change this policy, we update the date at the top of this page.
 
-
 ### Terms and Conditions
 
 These terms apply when you use this website or order from Zelqune. Please read them before you order.
@@ -587,7 +631,6 @@ These terms apply when you use this website or order from Zelqune. Please read t
 
 - These terms are governed by the laws of Bangladesh.
 - When we change these terms, we update the date at the top of this page. The terms in force when you ordered apply to your order.
-
 
 ### Returns, Refunds and Cancellations
 
@@ -798,6 +841,7 @@ How to cancel an order, return an item or get your money back.
 - **portal kindCONSTRUCTION:** Construction
 
 ## Address book
+
 - **Heading:** Saved addresses
 - **Empty:** No saved addresses yet. Save one and checkout fills it in for you.
 - **Buttons:** Add an address · Edit · Delete · Make default · Save address · Cancel
