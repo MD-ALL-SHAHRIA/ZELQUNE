@@ -267,6 +267,7 @@ export function AddressBook({
               division: c.fields.division,
               district: c.fields.district,
               area: c.fields.area,
+              choose: c.fields.choose,
             }}
             errors={errors}
             idPrefix="ab"

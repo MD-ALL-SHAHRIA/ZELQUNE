@@ -166,7 +166,7 @@ function ConsultationFormInner({
         </Field>
         <Field id="c-district" label={c.fields.district}>
           <Select id="c-district" value={district} onChange={(e) => setDistrict(e.target.value)}>
-            <option value="">—</option>
+            <option value="">{copy.checkout.fields.choose}</option>
             {sorted.map((d) => (
               <option key={d.code} value={d.code}>
                 {lang === 'bn' ? d.nameBn : d.nameEn}

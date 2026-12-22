@@ -201,6 +201,7 @@ export const en = {
       division: 'Division',
       district: 'District',
       area: 'Area / Thana / Upazila',
+      choose: 'Choose',
       line: 'House, road, flat',
       landmark: 'Nearby landmark (optional)',
       note: 'Delivery note (optional)',

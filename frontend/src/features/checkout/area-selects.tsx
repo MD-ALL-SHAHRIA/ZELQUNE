@@ -31,7 +31,7 @@ export function AreaSelects({
   districts: District[];
   value: AreaValue;
   onChange: (next: AreaValue) => void;
-  labels: Record<Key, string>;
+  labels: Record<Key | 'choose', string>;
   errors?: Partial<Record<Key, string>>;
   idPrefix?: string;
 }) {
@@ -65,7 +65,7 @@ export function AreaSelects({
             disabled={!options[key].length}
             aria-invalid={!!errors[key]}
           >
-            <option value="">—</option>
+            <option value="">{labels.choose}</option>
             {options[key].map((o) => (
               <option key={o.code} value={o.code}>
                 {name(o)}
