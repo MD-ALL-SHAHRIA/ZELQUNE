@@ -13,6 +13,7 @@ import {
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import sharp from 'sharp';
 import fs from 'fs';
+import { shade } from './shade.mjs';
 await MeshoptEncoder.ready;
 await MeshoptDecoder.ready;
 const lin = (h) => {
@@ -71,6 +72,7 @@ for (const f of process.argv.slice(3)) {
       )
         p.setAttribute(s, null);
   }
+  shade(d);
   await d.transform(
     dedup(),
     flatten(),

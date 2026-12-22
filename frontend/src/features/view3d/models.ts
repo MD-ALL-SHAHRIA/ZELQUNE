@@ -5,7 +5,12 @@
 export interface Model3d {
   /** Lamps: the bulb's height as a share of the lamp's height. */
   bulb?: number;
+  /** Sets: where the close-up looks, left to right (-1 to 1) and up (0 to 1). */
+  focus?: [aside: number, up: number];
 }
+
+/** Raise it when a model file changes, so browsers fetch the new one. */
+export const MODELS_VERSION = 2;
 
 export const MODELS: Record<string, Model3d | undefined> = {
   'ember-lamp': { bulb: 0.5 },
@@ -14,9 +19,9 @@ export const MODELS: Record<string, Model3d | undefined> = {
   'mallow-lamp': { bulb: 0.66 },
   'arbora-lamp': { bulb: 0.42 },
   'lamp-no-03': { bulb: 0.65 },
-  'crescent-planter-set': {},
-  'drape-tulip-planter-duo': {},
-  'spiral-tide-planter-pair': {},
+  'crescent-planter-set': { focus: [-0.4, 0.6] },
+  'drape-tulip-planter-duo': { focus: [-0.5, 0.6] },
+  'spiral-tide-planter-pair': { focus: [0.5, 0.55] },
   'fairy-tree-planter': {},
   'desk-organizer': {},
   'ghost-pen-cup': {},

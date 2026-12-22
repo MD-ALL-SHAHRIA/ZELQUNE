@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('a printed piece opens in 3D, its light switches on, and it closes again', async ({
+test('a printed piece opens in 3D, its light switches, the views move, and it closes again', async ({
   page,
 }) => {
   const shown = await page.goto('/en/products/ember-lamp');
@@ -9,8 +9,13 @@ test('a printed piece opens in 3D, its light switches on, and it closes again', 
   const dialog = page.getByTestId('view-3d-dialog');
   await expect(dialog).toHaveAttribute('data-state3d', 'ready', { timeout: 30_000 });
   await expect(dialog.locator('canvas')).toBeVisible();
+  // On the Night theme (the default) a lamp opens with its light on.
+  await dialog.getByRole('button', { name: 'Light off' }).click();
   await dialog.getByRole('button', { name: 'Light on' }).click();
   await expect(dialog.getByRole('button', { name: 'Light off' })).toBeVisible();
+  const closeUp = dialog.getByRole('button', { name: 'Close up' });
+  await closeUp.click();
+  await expect(closeUp).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
 });

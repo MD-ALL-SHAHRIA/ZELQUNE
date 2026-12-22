@@ -16,8 +16,20 @@ button shows for every slug listed in `models.ts` (a test keeps the list and the
    and add the slug to `CFG` in `build.py`.
 2. `ZQ_ITEMS="<ZELQUNE ITEMS folder>" ZQ_PLANTS="<plants folder>" blender -b --factory-startup -P build.py -- <slug>`
 3. In `tools/3d-models`: `npm i --no-save @gltf-transform/core @gltf-transform/extensions
-@gltf-transform/functions meshoptimizer sharp`, then
+@gltf-transform/functions meshoptimizer sharp three three-mesh-bvh`, then
    `node optimise.mjs ../../frontend/public/models raw/<slug>.glb`.
-4. Add the slug to `models.ts` (lamps also need the bulb height, as a share of the lamp's height).
+4. Add the slug to `models.ts` (lamps also need the bulb height, as a share of the lamp's height;
+   sets need `focus`, where the close-up looks). Raise `MODELS_VERSION` when a file changes.
+
+## How it looks real
+
+- **Stored in the model:** soft shading in folds (`shade.mjs`, about a minute per piece). A shade
+  with regular pleats is rebuilt along them (`"pleats"` in its spec), because removing triangles
+  breaks pleats up.
+- **Worked out once when the view opens** (`stage.ts`): the studio the piece reflects, its soft
+  shadow, and the light and shadows a lamp throws on the table.
+- **Live** (`studio.ts`): turning, the glow of the shade and the 0.2 mm layer lines, which show only
+  up close. Nothing is drawn while nothing moves.
+- On the Night theme a lamp opens in a dark room and comes on; "less motion" skips the camera moves.
 
 The Ghost Pen Cup's print file is a 3MF: export its cup as `ghost_cup.stl` first.

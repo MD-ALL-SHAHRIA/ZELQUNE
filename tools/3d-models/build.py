@@ -14,10 +14,10 @@ CFG = {
  "ember-lamp": dict(blend=f"{L}/Ember - Lamp 05/ZELQUNE Ember.blend", objs=[(E+"Base", "charcoal"), (E+"Diffuser", "shade_ivory"), (E+"Shell", "terracotta")]),
  "velora-lamp": dict(blend=f"{L}/Velora - Lamp 01/Velora - 3D model.blend", objs=[("01 Shade - ivory", "shade_ivory")] + V),
  "velora-mini-lamp": dict(blend=f"{L}/Velora Mini - Lamp 01 (budget)/Velora Mini - 3D model.blend", objs=[("01 Shade - ivory", "shade_ivory")] + V),
- "arbora-lamp": dict(spec="arbora", tris=190000), "lamp-no-03": dict(spec="lamp3", tris=270000), "mallow-lamp": dict(spec="mallow"),
+ "arbora-lamp": dict(spec="arbora", tris=190000), "lamp-no-03": dict(spec="lamp3", tris=100000), "mallow-lamp": dict(spec="mallow"),
  "crescent-planter-set": dict(spec="crescent", tris=170000), "drape-tulip-planter-duo": dict(spec="drape-tulip"),
  "spiral-tide-planter-pair": dict(spec="spiral-tide"), "fairy-tree-planter": dict(spec="fairy-tree", tris=200000),
- "desk-organizer": dict(spec="desk", tris=50000), "ghost-pen-cup": dict(spec="ghost", tris=70000)}
+ "desk-organizer": dict(spec="desk", tris=50000), "ghost-pen-cup": dict(spec="ghost", tris=130000)}
 c = CFG[slug]; BUDGET = c.get("tris", 120000)
 log = lambda *a: print("@@", slug, f"{time.time()-t0:.0f}s", *a, flush=True)
 mats = {}
@@ -25,6 +25,36 @@ def mat(k):
     if k not in mats: mats[k] = bpy.data.materials.new(k)
     return mats[k]
 parts = []; plants = []
+def pleated(me, count, rows=64, per=14):
+    """A shade with `count` twisted pleats, rebuilt on a grid that follows them. Reducing the print file's
+    triangles would break the pleats up; their radius, twist and shape are measured from it instead."""
+    co = np.empty(len(me.vertices)*3, np.float32); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
+    z, r, th = co[:, 2], np.hypot(co[:, 0], co[:, 1]), np.arctan2(co[:, 1], co[:, 0]) % (2*math.pi); H = float(z.max())
+    fine = np.linspace(.0004, H-.0004, 400); n = count*48; x = np.arange(n); phase = []; prof = []; inner = []
+    for h in fine:
+        w = .0003; s = np.abs(z-h) < w
+        while s.sum() < count*40: w += .0001; s = np.abs(z-h) < w
+        R = np.full(n, -1.); np.maximum.at(R, (th[s]/(2*math.pi)*n).astype(int) % n, r[s])
+        m = R > r[s].min()+.0008; R = np.interp(x, x[m], R[m], period=n); inner.append(float(r[s].min()))
+        phase.append(np.angle(np.fft.rfft(R-R.mean())[count])); prof.append(R)
+    phase = np.unwrap(phase); k = np.ones(9)/9; smooth = lambda a: np.convolve(np.pad(a, 4, mode="edge"), k, "valid")
+    turn = -smooth(phase)/count; t = np.arange(per)/per; P = []
+    for h, R in zip(range(len(fine)), prof):  # the average pleat at this height
+        a = (turn[h]+(np.arange(count)[:, None]+t[None])*2*math.pi/count) % (2*math.pi); P.append(np.interp(a/(2*math.pi)*n, x, R, period=n).mean(0))
+    P = np.apply_along_axis(smooth, 0, np.array(P)); inner = smooth(np.array(inner))
+    hs = np.linspace(0, H, rows); at = lambda a: np.interp(hs, fine, a); tw = at(turn); cols = count*per
+    a = tw[:, None]+np.arange(cols)[None]*2*math.pi/cols; Ro = np.stack([at(P[:, j]) for j in range(per)], 1)[:, np.arange(cols) % per]; Ri = np.repeat(at(inner)[:, None], cols, 1)
+    v = np.concatenate([np.stack([q*np.cos(a), q*np.sin(a), np.repeat(hs[:, None], cols, 1)], -1).reshape(-1, 3) for q in (Ro, Ri)]); o = rows*cols; f = []
+    for i in range(rows-1):
+        for j in range(cols):
+            p, q, e, g_ = i*cols+j, i*cols+(j+1) % cols, (i+1)*cols+(j+1) % cols, (i+1)*cols+j
+            f.append((p, q, e, g_))
+            if j % 7 == 0: k7 = (j+7) % cols; f.append((o+i*cols+k7, o+i*cols+j, o+(i+1)*cols+j, o+(i+1)*cols+k7))
+    for i in (0, rows-1):
+        for j in range(cols):
+            w = (i*cols+j, o+i*cols+j, o+i*cols+(j+1) % cols, i*cols+(j+1) % cols); f.append(w if i == 0 else w[::-1])
+    new = bpy.data.meshes.new("keep"); new.from_pydata(v.tolist(), [], f); new["keep"] = 1
+    print("@@ pleats", count, "twist", round(math.degrees(tw[-1]-tw[0]), 1), "deg, depth mm", (np.ptp(P, axis=1)*1000).round(2)[[0, 200, 399]], len(f)); return new
 if "blend" in c:
     bpy.ops.wm.open_mainfile(filepath=c["blend"]); src = [(bpy.data.objects[n], col) for n, col in c["objs"]]
     dg = bpy.context.evaluated_depsgraph_get()
@@ -38,6 +68,7 @@ else:
         bpy.ops.wm.stl_import(filepath=os.path.join(ITEMS, p["file"]), global_scale=0.001); o = bpy.context.active_object
         bpy.context.view_layer.update(); me = o.data; me.transform(o.matrix_world); bpy.data.objects.remove(o)
         col = {"ivory_glow": "shade_ivory", "buttercream_glow": "shade_cream", "amber": "shade_amber"}.get(p["color"], p["color"])
+        if p.get("pleats"): me = pleated(me, p["pleats"])
         if p.get("flip"):
             co = np.empty(len(me.vertices)*3, np.float32); me.vertices.foreach_get("co", co)
             me.transform(Matrix.Translation((0, 0, float(co[2::3].max()))) @ Matrix.Rotation(math.pi, 4, "X"))
@@ -57,7 +88,10 @@ else:
                 for _ in range(4):
                     q, *_ = np.linalg.lstsq(B[keep], env[z, keep], rcond=None); f_ = B@q; keep = ok & (env[z] > f_-.0003)
                 fit[z] = f_
-            sb = fit[zb, tb]-r; sec = np.abs(((th-pk["front_deg"])+180) % 360-180) < pk["sector_deg"]
+            # A face belongs to the pocket when its deepest corner does: walls then change colour at the edge, cleanly
+            vc = np.empty(len(me.vertices)*3, np.float32); me.vertices.foreach_get("co", vc); vc = vc.reshape(-1, 3)
+            vs_ = fit[(vc[:, 2]/H*400).astype(int).clip(0, 399), (np.degrees(np.arctan2(vc[:, 1], vc[:, 0])) % 360).astype(int) % 360]-np.hypot(vc[:, 0], vc[:, 1])
+            li = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", li); deep = vs_[li].reshape(nf, 3).max(1); sb = fit[zb, tb]-r; sb = np.where((deep > sb) & (deep < pk["max_mm"]*.001), deep, sb); sec = np.abs(((th-pk["front_deg"])+180) % 360-180) < pk["sector_deg"]
             sel = (sb > pk["min_mm"]*.001) & (sb < pk["max_mm"]*.001) & (C[:, 2] > pk["z_range"][0]*H) & (C[:, 2] < pk["z_range"][1]*H) & sec
             me.polygons.foreach_set("material_index", sel.astype(np.int32))
         me.transform(Matrix.Translation(Vector(p.get("loc", (0, 0, 0)))*.001)); parts.append((me, col, p.get("plant")))
@@ -65,7 +99,7 @@ log("loaded", [len(m.polygons) for m, *_ in parts])
 sc = bpy.context.scene
 def decimate(me, target):
     n = len(me.polygons)
-    if n <= target: return me
+    if n <= target or me.get("keep"): return me
     o = bpy.data.objects.new("tmp", me); sc.collection.objects.link(o)
     d = o.modifiers.new("d", "DECIMATE"); d.ratio = target/n; d.use_collapse_triangulate = True
     m2 = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); bpy.data.meshes.remove(me); return m2

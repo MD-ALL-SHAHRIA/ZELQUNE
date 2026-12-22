@@ -20,6 +20,8 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Fixed
 
+- The cookie message no longer covers the buttons of "View in 3D" and "See it on your wall"; it waits until they close.
+- 3D view: the bulb sat too low and "Watch it print" jumped to the finished piece near the end.
 - Cart and checkout show the ordered product's photo (every line showed the same sample photo of a wall shelf).
 - Dropdowns show their arrow again, and form fields have a visible box.
 - Phones: product labels no longer cover the photo, the announcement fits on one line, the footer folds into groups, the smallest text is 12 px, checkout has no other offers under it, and the gaps between home sections are smaller.
@@ -35,6 +37,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Changed
 
+- 3D view: a photo-studio look with soft shadows and shading in every fold; lamps light the table and throw their real shadows; smooth camera moves with whole, close-up and from-above views; print layers show up close. Lamp N° 03's pleats are crisp and its file is half the size.
 - Home, day and night: the Velora Lamp instead of the Ember Lamp, which already leads two other sections; the big words no longer touch the text under them.
 - Product cards: real photos fill the 4:5 frame edge to edge (they were shrunk inside a sand box), the product's second photo now fades in on hover (the card never received one), and products without a named finish no longer show their SKU under the name. The "Sample photo" note under the shop grid only appears while a product still uses a sample photo.
 - Product page: Details lists width, height and depth from the product's measurements (cm / সেমি) and where it is made; it was empty for every product created in the dashboard.
