@@ -1374,6 +1374,8 @@ export const en = {
       loading: 'Opening the 3D view…',
       placeRoom: 'In a room',
       placeStudio: 'Studio 360°',
+      placeHome: 'In your room',
+      placeHomeLabel: 'See it in your own room with your phone’s camera',
       viewWhole: 'Whole piece',
       viewClose: 'Close up',
       viewAbove: 'From above',

@@ -1336,6 +1336,8 @@ export const bn: Dictionary = {
       loading: '3D ভিউ খুলছে…',
       placeRoom: 'ঘরে দেখুন',
       placeStudio: 'স্টুডিও ৩৬০°',
+      placeHome: 'আপনার ঘরে',
+      placeHomeLabel: 'ফোনের ক্যামেরায় আপনার নিজের ঘরে দেখুন',
       viewWhole: 'পুরোটা',
       viewClose: 'কাছ থেকে',
       viewAbove: 'উপর থেকে',

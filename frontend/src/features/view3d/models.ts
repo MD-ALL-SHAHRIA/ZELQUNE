@@ -14,7 +14,7 @@ export interface Model3d {
 }
 
 /** Raise it when a model file changes, so browsers fetch the new one. */
-export const MODELS_VERSION = 2;
+export const MODELS_VERSION = 3;
 
 export const MODELS: Record<string, Model3d | undefined> = {
   'ember-lamp': { room: 'bedside', bulb: 0.5, focus: [-0.35, 0.66] },

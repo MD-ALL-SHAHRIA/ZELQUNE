@@ -38,7 +38,7 @@ import { breathe, type Mirror } from './stage';
  */
 
 /** Raise it when a room file changes, so browsers fetch the new one. */
-const ROOMS_VERSION = 2;
+const ROOMS_VERSION = 3;
 
 /** Where the sun stands in each room (as in rooms.py). */
 const SUN: Record<RoomName, [number, number, number]> = {
