@@ -224,7 +224,7 @@ export default function View3dDialog({
                         studio.current?.setPlace(p);
                       }}
                       className={cn(
-                        'pointer-events-auto h-11 px-2 text-sm underline-offset-8 transition-opacity',
+                        'pointer-events-auto h-11 whitespace-nowrap px-2 text-sm underline-offset-8 transition-opacity',
                         place === p
                           ? 'font-medium underline decoration-1'
                           : 'opacity-80 hover:opacity-100',

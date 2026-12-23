@@ -40,7 +40,7 @@ export function HomeLink({
         link.append(document.createElement('img'));
         link.click();
       }}
-      className="pointer-events-auto flex h-11 items-center px-2 text-sm opacity-90 hover:opacity-100"
+      className="pointer-events-auto flex h-11 items-center whitespace-nowrap px-2 text-sm opacity-90 hover:opacity-100"
     >
       <Smartphone aria-hidden strokeWidth={1.4} className="mr-1.5 size-4 text-amber" />
       {text}
