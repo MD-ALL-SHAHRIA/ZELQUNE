@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { type Dictionary } from '@/i18n/dictionaries/en';
 import { cn } from '@/shared/lib/cn';
 import { MODELS, MODELS_VERSION } from './models';
-import type { Measure, Studio, View } from './studio';
+import type { Measure, Place, Studio, View } from './studio';
 
 export interface View3dCopy {
   text: Dictionary['premium']['view3d'];
@@ -61,6 +61,7 @@ export default function View3dDialog({
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [progress, setProgress] = useState(0);
   const [lit, setLit] = useState(() => startsLit(lamp));
+  const [place, setPlace] = useState<Place | null>(null);
   const [view, setView] = useState<View | null>('whole');
   const [printing, setPrinting] = useState(false);
   const [lines, setLines] = useState<Measure | null>(null);
@@ -84,6 +85,7 @@ export default function View3dDialog({
         (s) => {
           if (gone) return s.dispose();
           studio.current = s;
+          setPlace(s.hasRoom ? 'room' : null);
           setState('ready');
         },
         () => !gone && setState('failed'),
@@ -96,6 +98,7 @@ export default function View3dDialog({
       setProgress(0);
       setLit(startsLit(lamp));
       setView('whole');
+      setPlace(null);
       setPrinting(false);
     };
   }, [host, lamp, model, slug]);
@@ -111,6 +114,9 @@ export default function View3dDialog({
     size: t.viewSize,
   };
   const ready = state === 'ready';
+  // Over a photo-like room the words are light on a soft dark edge, day and night.
+  const dark = lit || place === 'room';
+  const plain = view === 'whole' || view === 'size';
   const button =
     'flex h-12 flex-1 items-center justify-center gap-2.5 whitespace-nowrap px-4 text-sm font-medium ring-1 ring-inset transition-colors duration-300 disabled:opacity-50 sm:flex-none sm:px-8';
   const quiet = 'ring-current/35 hover:bg-current/8';
@@ -124,7 +130,7 @@ export default function View3dDialog({
           data-state3d={state}
           className={cn(
             'fixed inset-0 z-[65] flex flex-col justify-between overflow-hidden outline-none transition-colors duration-1000 motion-safe:data-[state=open]:animate-[fade-in_400ms_ease-out]',
-            lit ? 'bg-[#140d09] text-[#f6eee2]' : 'bg-[#cbb59b] text-[#33221b]',
+            dark ? 'bg-[#140d09] text-[#f6eee2]' : 'bg-[#cbb59b] text-[#33221b]',
           )}
         >
           {/* Daylight on a plaster wall; at night it fades and only the lamp is left. */}
@@ -132,7 +138,7 @@ export default function View3dDialog({
             aria-hidden
             className={cn(
               'pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_42%_38%,#efe4d5,#dccab3_55%,#c2a98c)] transition-opacity duration-1000',
-              lit && 'opacity-0',
+              dark && 'opacity-0',
             )}
           />
 
@@ -183,24 +189,52 @@ export default function View3dDialog({
           <div
             aria-hidden
             className={cn(
-              'pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b to-transparent transition-opacity duration-500',
-              lit ? 'from-[#140d09]' : 'from-[#dfcfba]',
-              view === 'whole' || view === 'size' ? 'opacity-0' : 'opacity-100',
+              'pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b to-transparent transition-opacity duration-500',
+              dark ? 'from-[#140d09]' : 'from-[#dfcfba]',
+              place === 'room' ? 'h-52 via-[#140d09]/55 opacity-80' : 'h-28',
+              place === 'room' ? '' : plain ? 'opacity-0' : 'opacity-100',
             )}
           />
           <div
             aria-hidden
             className={cn(
               'pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t to-transparent transition-opacity duration-500',
-              lit ? 'from-[#140d09] via-[#140d09]/75' : 'from-[#c9b295] via-[#c9b295]/75',
-              view === 'whole' || view === 'size' ? 'opacity-0' : 'opacity-100',
+              dark ? 'from-[#140d09] via-[#140d09]/75' : 'from-[#c9b295] via-[#c9b295]/75',
+              place === 'room' ? 'opacity-90' : plain ? 'opacity-0' : 'opacity-100',
             )}
           />
 
           <div className="pointer-events-none relative flex items-start justify-between gap-4 pl-5 pr-3 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] md:px-10 md:pt-6">
-            <Dialog.Title className="pt-1.5 font-display text-3xl font-medium leading-tight md:text-4xl">
-              {name}
-            </Dialog.Title>
+            <div>
+              <Dialog.Title className="pt-1.5 font-display text-3xl font-medium leading-tight md:text-4xl">
+                {name}
+              </Dialog.Title>
+              {place ? (
+                <div className="-ml-2 flex">
+                  {(['room', 'studio'] as const).map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      aria-pressed={place === p}
+                      disabled={printing}
+                      onClick={() => {
+                        setPlace(p);
+                        setView('whole');
+                        studio.current?.setPlace(p);
+                      }}
+                      className={cn(
+                        'pointer-events-auto h-11 px-2 text-sm underline-offset-8 transition-opacity',
+                        place === p
+                          ? 'font-medium underline decoration-1'
+                          : 'opacity-80 hover:opacity-100',
+                      )}
+                    >
+                      {p === 'room' ? t.placeRoom : t.placeStudio}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
             <Dialog.Close
               aria-label={copy.close}
               className="pointer-events-auto grid size-12 shrink-0 place-items-center transition-opacity hover:opacity-70"
@@ -261,7 +295,9 @@ export default function View3dDialog({
                       'pointer-events-auto',
                       lit
                         ? 'bg-[#f6eee2] text-[#2b1c14] ring-[#f6eee2] hover:bg-white'
-                        : 'bg-[#33221b] text-[#f6eee2] ring-[#33221b] hover:bg-[#4a342a]',
+                        : dark
+                          ? quiet
+                          : 'bg-[#33221b] text-[#f6eee2] ring-[#33221b] hover:bg-[#4a342a]',
                     )}
                   >
                     <Lightbulb aria-hidden strokeWidth={1.4} className="size-5" />

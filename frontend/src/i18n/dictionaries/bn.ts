@@ -1334,6 +1334,8 @@ export const bn: Dictionary = {
       hintMouse: 'ঘোরাতে টানুন · বড় করতে স্ক্রল করুন',
       keys: 'ঘোরাতে তীর চিহ্নের বোতাম, ছোট-বড় করতে প্লাস ও মাইনাস চাপুন।',
       loading: '3D ভিউ খুলছে…',
+      placeRoom: 'ঘরে দেখুন',
+      placeStudio: 'স্টুডিও ৩৬০°',
       viewWhole: 'পুরোটা',
       viewClose: 'কাছ থেকে',
       viewAbove: 'উপর থেকে',

@@ -201,6 +201,7 @@ export function softShadow(
   reach: number,
   height: number,
   triangles: number,
+  from: Vector3 | null,
 ) {
   const half = reach * 2.6;
   // Fewer passes for a heavy model, so it opens fast on a phone too.
@@ -209,6 +210,16 @@ export function softShadow(
   const r = Math.hypot(reach, height) + 0.1;
   Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.1, far: 9 });
   const { target, view } = bakeShadow(renderer, scene, sun, half, count, 0.007, (i) => {
+    // In a room the sun itself throws most of the shadow, with an edge.
+    if (from && i % 5 < 3) {
+      const a = i * 2.39996;
+      const r = 0.09 * Math.sqrt((i % 29) / 29);
+      sun.position
+        .copy(from)
+        .add(new Vector3(r * Math.cos(a), r * Math.sin(a), r * Math.cos(a * 1.7)));
+      sun.position.multiplyScalar(4);
+      return;
+    }
     const window = i % 4 === 0;
     const u = (i + 0.5) / count;
     const up = window ? 0.72 + 0.12 * Math.sin(i) : Math.sqrt(1 - u * 0.93);
@@ -313,6 +324,8 @@ export function lampGlow(renderer: WebGLRenderer, scene: Scene, at: Vector3, lam
   const all = [ground, back, front];
   return {
     all,
+    /** The shadows it throws, for a table that has its own lamplight. */
+    shadow: { map: target.texture, view },
     set(light: number) {
       ground.material.uniforms.light!.value = light;
       back.material.opacity = light * 0.2;
@@ -344,6 +357,7 @@ export function polishedTable(centre: Vector3, reach: number, hidden: Object3D[]
       eye: { value: eye },
       middle: { value: new Vector3(centre.x, 0, centre.z) },
       reach: { value: reach },
+      edge: { value: 1e3 },
       strength: { value: 0 },
       aspect: { value: 1 },
     },
@@ -355,9 +369,10 @@ export function polishedTable(centre: Vector3, reach: number, hidden: Object3D[]
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
     fragmentShader: `uniform sampler2D map; uniform vec3 eye; uniform vec3 middle;
-      uniform float reach; uniform float strength; uniform float aspect;
+      uniform float reach; uniform float strength; uniform float aspect; uniform float edge;
       varying vec4 vAt; varying vec3 vWorld;
       void main() {
+        if (vWorld.z > edge) discard;
         vec2 at = vAt.xy / vAt.w * 0.5 + 0.5;
         vec3 look = eye - vWorld;
         // How high up the piece this point of the table mirrors.
@@ -392,6 +407,8 @@ export function polishedTable(centre: Vector3, reach: number, hidden: Object3D[]
   return {
     mesh,
     setStrength: (v: number) => void (material.uniforms.strength!.value = v),
+    /** Where the table ends towards the visitor. */
+    setEdge: (z: number) => void (material.uniforms.edge!.value = z),
     /** Draws the mirrored piece; call it before the picture itself. */
     update(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, at: Vector3) {
       renderer.getDrawingBufferSize(size).multiplyScalar(0.5).floor();
