@@ -4,6 +4,7 @@ import {
   Color,
   Group,
   HalfFloatType,
+  ImageBitmapLoader,
   LinearFilter,
   Matrix4,
   Mesh,
@@ -15,8 +16,7 @@ import {
   ShaderMaterial,
   SphereGeometry,
   SRGBColorSpace,
-  type Texture,
-  TextureLoader,
+  Texture,
   Vector2,
   Vector3,
   type WebGLRenderer,
@@ -26,6 +26,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import type { RoomName } from './models';
+import { breathe } from './stage';
 
 /**
  * The rooms a piece can stand in. Their light is worked out beforehand in Blender and stored in
@@ -49,13 +50,19 @@ export const ROOMS: Record<
 type Part = 'near' | 'far';
 type State = 'day' | 'night' | 'lamp';
 
+/** Unpacked by the browser in the background: as an <img> it would freeze the page when first drawn. */
 const load = (url: string) =>
-  new TextureLoader().loadAsync(url).then((t) => {
-    t.colorSpace = SRGBColorSpace;
-    t.flipY = false;
-    t.anisotropy = 4;
-    return t;
-  });
+  new ImageBitmapLoader()
+    .setOptions({ colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
+    .loadAsync(url)
+    .then((image) => {
+      const t = new Texture(image);
+      t.colorSpace = SRGBColorSpace;
+      t.flipY = false;
+      t.anisotropy = 4;
+      t.needsUpdate = true;
+      return t;
+    });
 
 export async function loadRoom(name: RoomName, renderer: WebGLRenderer, scale: number) {
   const at = (file: string) => `/models/rooms/${name}${file}?v=${ROOMS_VERSION}`;
@@ -65,6 +72,11 @@ export async function loadRoom(name: RoomName, renderer: WebGLRenderer, scale: n
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(at('.glb')),
     ...parts.flatMap((p) => states.map((s) => load(at(`_${s}_${p}.webp`)))),
   ]);
+  // One at a time to the graphics chip, so the page can answer in between.
+  for (const t of pictures) {
+    renderer.initTexture(t);
+    await breathe();
+  }
   const picture = (p: Part, s: State): Texture | null =>
     pictures[parts.indexOf(p) * states.length + states.indexOf(s)] ?? null;
 
@@ -249,7 +261,10 @@ export async function loadRoom(name: RoomName, renderer: WebGLRenderer, scale: n
       renderer.setRenderTarget(null);
     },
     dispose() {
-      for (const t of pictures) t.dispose();
+      for (const t of pictures) {
+        t.dispose();
+        (t.image as ImageBitmap).close();
+      }
       for (const t of targets) t.dispose();
       for (const m of [...materials, blurring, showing]) m.dispose();
       for (const g of geometries) g.dispose();

@@ -192,10 +192,10 @@ export async function createStudio(
     (n, m) => n + (m.geometry.index?.count ?? 0) / 3,
     0,
   );
-  const shadow = softShadow(renderer, scene, reach, size.y, triangles, null);
+  const shadow = await softShadow(renderer, scene, reach, size.y, triangles, null);
   scene.add(shadow.mesh);
   const sun = room ? sunOf(model.room) : null;
-  const sunShadow = sun ? softShadow(renderer, scene, reach, size.y, triangles, sun) : null;
+  const sunShadow = sun ? await softShadow(renderer, scene, reach, size.y, triangles, sun) : null;
   if (sunShadow) scene.add(sunShadow.mesh);
 
   // The big soft light on the left. Nothing on the table moves, so its shadow is drawn once.
@@ -238,7 +238,7 @@ export async function createStudio(
     if (!(m.material as MeshStandardMaterial).name.startsWith('shade_')) continue;
     m.customDistanceMaterial = m.customDepthMaterial = seeThrough;
   }
-  const glow = model.bulb ? lampGlow(renderer, scene, bulbAt, size.y) : null;
+  const glow = model.bulb ? await lampGlow(renderer, scene, bulbAt, size.y) : null;
   // Daylight does not pass through the shade, only the bulb's light does.
   for (const m of products) m.customDepthMaterial = undefined;
   scene.add(key, ...rims.flatMap((r) => [r.light, r.light.target]));
@@ -563,6 +563,9 @@ export async function createStudio(
     };
   }
 
+  // The graphics programs are prepared in the background too.
+  await renderer.compileAsync(scene, camera);
+  last = performance.now();
   fly('whole', 2.4);
   frame = requestAnimationFrame(tick);
 
