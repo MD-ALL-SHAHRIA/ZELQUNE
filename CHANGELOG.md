@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Added
 
+- 3D view: the rooms look like photographs: scanned objects, photographed wood, stone and linen, a real garden outside the window, a table that mirrors the room, and the piece lit by the light of its own room.
 - 3D view: every piece stands in a room at its true size, lamps by the bed in the evening (switching the lamp lights the room), planters at a sunny window, desk pieces on a work desk. "Studio 360°" still shows the piece alone.
 - Collection pages answer what buyers ask (price range from the live catalog, fit, delivery time) in English and Bangla, and the sitemap lists product photos for image search.
 - Search engines: every collection and product page has its own title and description in the words customers type, breadcrumbs for Google, Bangla pages in the sitemap, and an IndexNow key (`frontend/public/546803f39294f35f1b861d72498e8953.txt`, public by design) to tell Bing about new pages.

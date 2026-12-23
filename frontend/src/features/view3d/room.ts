@@ -1,7 +1,6 @@
 import {
   BackSide,
   type BufferGeometry,
-  Color,
   Group,
   HalfFloatType,
   ImageBitmapLoader,
@@ -9,10 +8,14 @@ import {
   Matrix4,
   Mesh,
   NoBlending,
+  NoColorSpace,
   type Object3D,
   type PerspectiveCamera,
   PlaneGeometry,
+  PMREMGenerator,
+  RepeatWrapping,
   Scene,
+  ShaderChunk,
   ShaderMaterial,
   SphereGeometry,
   SRGBColorSpace,
@@ -24,9 +27,10 @@ import {
 } from 'three';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import type { RoomName } from './models';
-import { breathe } from './stage';
+import { breathe, type Mirror } from './stage';
 
 /**
  * The rooms a piece can stand in. Their light is worked out beforehand in Blender and stored in
@@ -34,21 +38,30 @@ import { breathe } from './stage';
  */
 
 /** Raise it when a room file changes, so browsers fetch the new one. */
-const ROOMS_VERSION = 1;
+const ROOMS_VERSION = 2;
 
-/** Where the sun stands in each room (as in rooms.py), how much the table shines and
-    the colour of its walls. */
-export const ROOMS: Record<
-  RoomName,
-  { sun: [number, number, number]; polish: number; wall: string }
-> = {
-  bedside: { sun: [-1.9, 1.55, 1], polish: 0.5, wall: '#b3a28e' },
-  window: { sun: [-1.9, 1.35, 1.35], polish: 0.22, wall: '#c4b9a8' },
-  desk: { sun: [-1.9, 1.5, 1.1], polish: 0.22, wall: '#b2a792' },
+/** Where the sun stands in each room (as in rooms.py). */
+const SUN: Record<RoomName, [number, number, number]> = {
+  bedside: [-1.9, 1.55, 1],
+  window: [-1.9, 1.35, 1.35],
+  desk: [-1.9, 1.5, 1.1],
 };
 
-type Part = 'near' | 'far';
+type Part = 'top' | 'near' | 'far';
 type State = 'day' | 'night' | 'lamp';
+
+/** Pictures hold light up to these values (rooms_develop.py). */
+const HELD: Record<State, number> = { day: 4, night: 2, lamp: 4 };
+
+/** Develops light like film: bright parts roll off softly and lose colour (three's AgX). */
+const FILM = `${ShaderChunk.tonemapping_pars_fragment
+  .replace('uniform float toneMappingExposure;', '')
+  .replaceAll('toneMappingExposure', '1.0')}
+  vec3 film(vec3 light) {
+    vec3 c = pow(AgXToneMapping(light), vec3(1.12)) * 1.08;
+    float grey = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    return clamp(mix(vec3(grey), c, 1.12), 0.0, 1.0);
+  }`;
 
 /** Unpacked by the browser in the background: as an <img> it would freeze the page when first drawn. */
 const load = (url: string) =>
@@ -67,22 +80,42 @@ const load = (url: string) =>
 export async function loadRoom(name: RoomName, renderer: WebGLRenderer, scale: number) {
   const at = (file: string) => `/models/rooms/${name}${file}?v=${ROOMS_VERSION}`;
   const states: State[] = name === 'bedside' ? ['day', 'night', 'lamp'] : ['day'];
-  const parts: Part[] = ['near', 'far'];
-  const [gltf, ...pictures] = await Promise.all([
+  const parts: Part[] = ['top', 'near', 'far'];
+  const [gltf, around, garden, surface, relief, ...light] = await Promise.all([
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(at('.glb')),
+    new HDRLoader().loadAsync(at('_around.hdr')),
+    load(`/models/rooms/garden.webp?v=${ROOMS_VERSION}`),
+    load(at('_surface.webp')),
+    load(at('_relief.webp')),
     ...parts.flatMap((p) => states.map((s) => load(at(`_${s}_${p}.webp`)))),
   ]);
   // One at a time to the graphics chip, so the page can answer in between.
+  const pictures = [garden, surface, relief, ...light];
+  relief.colorSpace = NoColorSpace;
+  for (const t of [surface, relief]) t.wrapS = t.wrapT = RepeatWrapping;
   for (const t of pictures) {
     renderer.initTexture(t);
     await breathe();
   }
   const picture = (p: Part, s: State): Texture | null =>
-    pictures[parts.indexOf(p) * states.length + states.indexOf(s)] ?? null;
+    light[parts.indexOf(p) * states.length + states.indexOf(s)] ?? null;
+  // The light of this room, for the piece to stand in.
+  const pmrem = new PMREMGenerator(renderer);
+  const env = pmrem.fromEquirectangular(around);
+  pmrem.dispose();
+  around.dispose();
 
-  const material = (part: Part, top: boolean) =>
+  /** What the table mirrors; filled in by `polishedTable`. */
+  const mirror: Mirror = {
+    mirrorMap: { value: null },
+    mirrorView: { value: new Matrix4() },
+    mirrorEye: { value: new Vector3() },
+    mirrorHigh: { value: 1 },
+    mirrorOn: { value: 0 },
+  };
+  const material = (part: Part) =>
     new ShaderMaterial({
-      defines: { ...(states.length > 1 && { LAMP: 1 }), ...(top && { TOP: 1 }) },
+      defines: { ...(states.length > 1 && { LAMP: 1 }), ...(part === 'top' && { TOP: 1 }) },
       uniforms: {
         day: { value: picture(part, 'day') },
         nightMap: { value: states.length > 1 ? picture(part, 'night') : null },
@@ -91,65 +124,108 @@ export async function loadRoom(name: RoomName, renderer: WebGLRenderer, scale: n
         lamp: { value: 0 },
         shadow: { value: null },
         view: { value: new Matrix4() },
+        lowest: { value: -1e3 },
+        surface: { value: surface },
+        relief: { value: relief },
+        ...mirror,
       },
-      vertexShader: `varying vec2 vUv; varying vec2 vAt; uniform mat4 view;
+      vertexShader: `varying vec2 vUv; varying vec2 vAt; varying vec3 vWorld; uniform mat4 view;
+        #ifdef TOP
+          attribute vec2 uv1; varying vec2 vTile;
+        #endif
         void main() {
           vUv = uv;
+          #ifdef TOP
+            vTile = uv1;
+          #endif
           vec4 w = modelMatrix * vec4(position, 1.0);
+          vWorld = w.xyz;
           vAt = (view * w).xy * 0.5 + 0.5;
           gl_Position = projectionMatrix * viewMatrix * w;
         }`,
-      fragmentShader: `uniform sampler2D day; varying vec2 vUv; varying vec2 vAt;
+      fragmentShader: `uniform sampler2D day; uniform float lowest;
+        varying vec2 vUv; varying vec2 vAt; varying vec3 vWorld;
         #ifdef LAMP
           uniform sampler2D nightMap; uniform sampler2D lampMap; uniform sampler2D shadow;
           uniform float night; uniform float lamp;
         #endif
+        #ifdef TOP
+          uniform sampler2D surface; uniform sampler2D relief; varying vec2 vTile;
+          uniform sampler2D mirrorMap; uniform mat4 mirrorView; uniform vec3 mirrorEye;
+          uniform float mirrorHigh; uniform float mirrorOn;
+        #endif
+        ${FILM}
         void main() {
-          vec3 c = texture2D(day, vUv).rgb;
+          if (vWorld.y < lowest) discard;
+          vec3 c = texture2D(day, vUv).rgb * ${HELD.day.toFixed(1)};
           #ifdef LAMP
-            // Stored brighter than they are (rooms_develop.py).
-            c = mix(c, texture2D(nightMap, vUv).rgb / 14.0 * 2.0, night);
-            vec3 glow = texture2D(lampMap, vUv).rgb / 6.0 * 2.3 * lamp;
+            c = mix(c, texture2D(nightMap, vUv).rgb * ${HELD.night.toFixed(1)}, night);
+            vec3 glow = texture2D(lampMap, vUv).rgb * ${HELD.lamp.toFixed(1)} * lamp;
             #ifdef TOP
               // The shadow this very lamp throws on the table.
               glow *= 1.0 - 0.9 * texture2D(shadow, vAt).a;
             #endif
             c += glow;
-            float peak = max(c.r, max(c.g, c.b));
-            c *= peak > 0.6 ? (0.6 + 0.4 * (1.0 - exp((0.6 - peak) / 0.4))) / peak : 1.0;
+          #endif
+          #ifdef TOP
+            c = film(c * texture2D(surface, vTile).rgb);
+            if (mirrorOn > 0.0 && vWorld.y > -0.004) {
+              // The table mirrors the room and the piece: more at a low angle, blurred by its grain.
+              vec3 detail = texture2D(relief, vTile).rgb;
+              vec3 look = normalize(mirrorEye - vWorld);
+              vec4 p = mirrorView * vec4(vWorld, 1.0);
+              vec2 at = p.xy / p.w * 0.5 + 0.5 + (detail.xy - 0.5) * vec2(0.02, 0.05);
+              float wide = 0.004 + 0.04 * detail.b * detail.b;
+              float turn = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) * 6.2832;
+              float lod = log2(max(1.0, wide * mirrorHigh * 0.55));
+              vec3 sum = vec3(0.0);
+              for (int i = 0; i < 10; i++) {
+                float a = turn + float(i) * 2.39996;
+                float r = sqrt((float(i) + 0.5) / 10.0) * wide;
+                // A rough table draws reflections out towards the eye.
+                sum += textureLod(mirrorMap, at + r * vec2(cos(a) * 0.6, sin(a) * 2.2), lod).rgb;
+              }
+              float shine = 0.04 + 0.96 * pow(1.0 - clamp(look.y, 0.0, 1.0), 5.0);
+              float k = min(0.5, shine * 1.25 * (1.0 - detail.b)) * mirrorOn;
+              c = c * (1.0 - k) + min(sum / 10.0, vec3(1.4)) * k;
+            }
+          #else
+            c = film(c);
           #endif
           gl_FragColor = vec4(c, 1.0);
           #include <colorspace_fragment>
         }`,
+      toneMapped: false,
     });
 
   const group = new Group();
   const behind = new Scene();
   const farGroup = new Group();
+  const topGroup = new Group();
   behind.add(farGroup);
-  // Past the walls: daylight outside the window on the left, the rest of the room on the right.
+  // Outside the window: a real garden.
   const beyond = new ShaderMaterial({
     side: BackSide,
     depthWrite: false,
     uniforms: {
-      wall: { value: new Color(ROOMS[name].wall) },
+      garden: { value: garden },
       night: { value: 0 },
-      lamp: { value: 0 },
     },
     vertexShader: `varying vec3 vTo; void main() {
       vTo = position;
       gl_Position = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0);
     }`,
-    fragmentShader: `uniform vec3 wall; uniform float night; uniform float lamp; varying vec3 vTo;
+    fragmentShader: `uniform sampler2D garden; uniform float night; varying vec3 vTo;
+      ${FILM}
       void main() {
         vec3 to = normalize(vTo);
-        float open = smoothstep(0.15, -0.15, to.x);
-        vec3 day = mix(wall * (0.8 + 0.5 * to.y), vec3(0.95, 0.91, 0.84), open);
-        vec3 dark = mix(wall * vec3(0.07, 0.09, 0.15), vec3(0.035, 0.055, 0.12), open);
-        dark += wall * vec3(0.10, 0.05, 0.022) * lamp * (1.0 - open);
-        gl_FragColor = vec4(mix(day, dark, night), 1.0);
+        vec2 at = vec2(atan(to.z, to.x) / 6.28318 + 0.5, 0.5 - asin(clamp(to.y, -1.0, 1.0)) / 3.14159);
+        vec3 day = textureLod(garden, at, 1.0).rgb * 4.0;
+        vec3 dark = dot(day, vec3(0.33)) * vec3(0.012, 0.022, 0.05) + vec3(0.004, 0.008, 0.02);
+        gl_FragColor = vec4(film(mix(day, dark, night)), 1.0);
         #include <colorspace_fragment>
       }`,
+    toneMapped: false,
   });
   const sphere = new Mesh(new SphereGeometry(10, 32, 16), beyond);
   // Always around the camera, so it is never cut off.
@@ -160,15 +236,15 @@ export async function loadRoom(name: RoomName, renderer: WebGLRenderer, scale: n
   const geometries: BufferGeometry[] = [sphere.geometry];
   for (const o of [...gltf.scene.children]) {
     if (!(o instanceof Mesh)) continue;
-    const far = o.name === 'far';
-    o.material = material(far ? 'far' : 'near', o.name === 'top');
+    const part = parts.find((p) => p === o.name) ?? 'near';
+    o.material = material(part);
     materials.push(o.material as ShaderMaterial);
     geometries.push(o.geometry as BufferGeometry);
-    (far ? farGroup : group).add(o);
+    (part === 'far' ? farGroup : part === 'top' ? topGroup : group).add(o);
   }
   // The room is in metres; the piece's longest side is 1.
-  for (const g of [group, farGroup]) g.scale.setScalar(scale);
-  group.position.y = -0.001;
+  for (const g of [group, topGroup, farGroup]) g.scale.setScalar(scale);
+  group.position.y = topGroup.position.y = -0.001;
   behind.updateMatrixWorld(true);
 
   // What is behind the piece is drawn apart and out of focus, as a camera sees it.
@@ -217,8 +293,18 @@ export async function loadRoom(name: RoomName, renderer: WebGLRenderer, scale: n
   showing.transparent = false;
 
   const size = new Vector2();
-  const all: Object3D[] = [group, backdrop];
+  const all: Object3D[] = [group, topGroup, backdrop];
   return {
+    env: env.texture,
+    mirror,
+    /** Behind everything, also in the mirror. */
+    behind,
+    /** What the table must not mirror: itself and the flat backdrop. */
+    unmirrored: [topGroup, backdrop],
+    /** In the mirror the room starts at the table top: nothing below it may be in the way. */
+    cutBelow(on: boolean) {
+      for (const m of materials) if (m.uniforms.lowest) m.uniforms.lowest.value = on ? 0 : -1e3;
+    },
     /** To add to the picture; not mirrored in the table and no source of glow. */
     all,
     set visible(on: boolean) {
@@ -230,7 +316,7 @@ export async function loadRoom(name: RoomName, renderer: WebGLRenderer, scale: n
     setLight(night: number, lamp: number) {
       for (const m of materials) {
         m.uniforms.night!.value = night;
-        m.uniforms.lamp!.value = lamp;
+        if (m.uniforms.lamp) m.uniforms.lamp.value = lamp;
       }
     },
     setLampShadow(map: Texture, view: Matrix4) {
@@ -261,6 +347,7 @@ export async function loadRoom(name: RoomName, renderer: WebGLRenderer, scale: n
       renderer.setRenderTarget(null);
     },
     dispose() {
+      env.dispose();
       for (const t of pictures) {
         t.dispose();
         (t.image as ImageBitmap).close();
@@ -276,4 +363,4 @@ export async function loadRoom(name: RoomName, renderer: WebGLRenderer, scale: n
 
 export type Room = Awaited<ReturnType<typeof loadRoom>>;
 /** Kept here so the studio does not need to know how the sun is written down. */
-export const sunOf = (name: RoomName) => new Vector3(...ROOMS[name].sun).normalize();
+export const sunOf = (name: RoomName) => new Vector3(...SUN[name]).normalize();

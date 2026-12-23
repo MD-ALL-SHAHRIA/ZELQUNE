@@ -1,14 +1,16 @@
 """Builds the three rooms of the 3D view at real size and bakes their light (docs/3d-models.md).
-blender -b --factory-startup -P rooms.py -- <bedside|window|desk> <out folder> [samples] [size]
-The piece stands at the origin, on the table top; the visitor looks along +Y."""
+blender -b --factory-startup -P rooms.py -- <bedside|window|desk> <out folder> <Poly Haven folder> [samples] [size]
+With "photo" for samples it only takes test pictures. The piece stands at the origin, on the table
+top; the visitor looks along +Y."""
 import bpy, bmesh, math, os, random, sys
-from mathutils import Vector, noise
+import numpy as np
+from mathutils import Matrix, Vector, noise
 
-ROOM, OUT, SAMPLES, SIZE = (sys.argv[sys.argv.index("--") + 1:] + ["256", "2048"])[:4]
-SAMPLES, SIZE = int(SAMPLES), int(SIZE)
+ROOM, OUT, FILES, SAMPLES, SIZE = (sys.argv[sys.argv.index("--") + 1:] + ["96", "2048"])[:5]
+PHOTO = SAMPLES == "photo"; SAMPLES, SIZE = 96 if PHOTO else int(SAMPLES), int(SIZE)
 os.makedirs(OUT, exist_ok=True)
 random.seed(7)
-for o in list(bpy.data.objects): bpy.data.objects.remove(o)
+bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.engine = "CYCLES"
 try:
@@ -19,48 +21,61 @@ try:
 except Exception as e: print("CPU", e)
 GROUP = {"top": [], "near": [], "far": []}
 
-# ---------- materials (all matt: only light that looks the same from everywhere can be stored)
-def rgb(h): return tuple((int(h[i:i+2], 16) / 255) ** 2.2 for i in (1, 3, 5)) + (1,)
-def material(name, dark, light, scale=(3, 3, 3), detail=6, bump=0.0, rings=0.0, contrast=(0.3, 0.7)):
+# ---------- materials: photographs of real surfaces, tinted to the room's colours
+def lin(h): return np.array([(int(h[i:i+2], 16) / 255) ** 2.2 for i in (1, 3, 5)])
+def rgb(h): return (*lin(h), 1)
+def principled(m): return next(x for x in m.node_tree.nodes if x.type == "BSDF_PRINCIPLED")
+def new_material(name):
     m = bpy.data.materials.new(name); m.use_nodes = True
-    t = m.node_tree; n = t.nodes; L = t.links.new
-    b = next(x for x in n if x.type == "BSDF_PRINCIPLED")
-    b.inputs["Roughness"].default_value = 1; b.inputs["Specular IOR Level"].default_value = 0
-    co = n.new("ShaderNodeTexCoord"); mp = n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = scale
-    nz = n.new("ShaderNodeTexNoise"); nz.inputs["Detail"].default_value = detail; nz.inputs["Scale"].default_value = 1
-    if rings: nz.inputs["Distortion"].default_value = rings
-    r = n.new("ShaderNodeValToRGB"); r.color_ramp.elements[0].color = rgb(dark); r.color_ramp.elements[1].color = rgb(light)
-    r.color_ramp.elements[0].position, r.color_ramp.elements[1].position = contrast
-    L(co.outputs["Object"], mp.inputs[0]); L(mp.outputs[0], nz.inputs["Vector"]); L(nz.outputs[0], r.inputs[0]); L(r.outputs[0], b.inputs["Base Color"])
-    if bump:
-        k = n.new("ShaderNodeBump"); k.inputs["Strength"].default_value = bump; k.inputs["Distance"].default_value = 0.004
-        L(nz.outputs[0], k.inputs["Height"]); L(k.outputs[0], b.inputs["Normal"])
+    if not any(x.type == "BSDF_PRINCIPLED" for x in m.node_tree.nodes):
+        n = m.node_tree.nodes; b = n.new("ShaderNodeBsdfPrincipled"); o = next((x for x in n if x.type == "OUTPUT_MATERIAL"), None) or n.new("ShaderNodeOutputMaterial"); m.node_tree.links.new(b.outputs[0], o.inputs[0])
     return m
-def plain(name, h): return material(name, h, h, detail=0)
-limewash = lambda a, b: material("limewash", a, b, (3.2, 3.2, 3.2), 9, 0.35, 0.6)
-wood = lambda n, a, b, s=(2.2, 38, 38): material(n, a, b, s, 8, 0.12, 0.35, (0.28, 0.74))
-linen = lambda n, a, b: material(n, a, b, (90, 90, 90), 3, 0.25)
+def picture(path, data=False):
+    im = bpy.data.images.load(path, check_existing=True); im.colorspace_settings.name = "Non-Color" if data else "sRGB"; return im
+def tinted(tex, tint, vivid):
+    """The photograph with its average colour replaced: grain and marks stay, the hue is ours."""
+    key = f"{tex}_{tint[1:]}"
+    if key in bpy.data.images: return bpy.data.images[key]
+    im = picture(f"{FILES}/{tex}/diff.jpg"); a = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(a)
+    a = a.reshape(-1, 4); v = a[:, :3] ** 2.2; v = v / v.mean(0); v = np.clip(v, .05, 4) ** vivid; v = np.clip(v / v.mean(0) * lin(tint), 0, .95) ** (1 / 2.2)
+    a[:, :3] = v; out = bpy.data.images.new(key, *im.size); out.pixels.foreach_set(a.ravel()); out.pack(); return out
+def photo(name, tex, tint, metres, turn=0, rough=(.45, .7), relief=.6, vivid=1.0, sheen=0, through=0):
+    m = new_material(name); m["metres"], m["turn"] = metres, turn
+    t = m.node_tree; n = t.nodes; L = t.links.new; b = principled(m)
+    uv = n.new("ShaderNodeUVMap"); uv.uv_map = "src"
+    def tex_node(im): x = n.new("ShaderNodeTexImage"); x.image = im; L(uv.outputs[0], x.inputs[0]); return x
+    c = tex_node(tinted(tex, tint, vivid)); L(c.outputs[0], b.inputs["Base Color"])
+    r = tex_node(picture(f"{FILES}/{tex}/rough.jpg", True)); k = n.new("ShaderNodeMapRange"); im = r.image; a = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(a)
+    lo, hi = np.percentile(a[::4], (3, 97)); k.inputs[1].default_value, k.inputs[2].default_value = lo, max(hi, lo + .02); k.inputs[3].default_value, k.inputs[4].default_value = rough
+    m["rough"] = (float(lo), float(max(hi, lo + .02)), *rough); L(r.outputs[0], k.inputs[0]); L(k.outputs[0], b.inputs["Roughness"])
+    q = tex_node(picture(f"{FILES}/{tex}/nor.jpg", True)); w = n.new("ShaderNodeNormalMap"); w.uv_map = "src"; w.inputs[0].default_value = relief; L(q.outputs[0], w.inputs[1]); L(w.outputs[0], b.inputs["Normal"])
+    if sheen: b.inputs["Sheen Weight"].default_value = sheen
+    if through:  # cloth the sun shines through
+        s = n.new("ShaderNodeBsdfTranslucent"); L(c.outputs[0], s.inputs[0]); x = n.new("ShaderNodeMixShader"); x.inputs[0].default_value = through
+        o = next(i for i in n if i.type == "OUTPUT_MATERIAL"); L(b.outputs[0], x.inputs[1]); L(s.outputs[0], x.inputs[2]); L(x.outputs[0], o.inputs[0])
+    return m
+def plain(name, h, rough=.6, metal=0):
+    m = new_material(name); b = principled(m); b.inputs["Base Color"].default_value = rgb(h); b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal; return m
 
 # ---------- shapes
 def add(me, name, mat, group, loc=(0, 0, 0), rot=(0, 0, 0), smooth=False):
     o = bpy.data.objects.new(name, me); scene.collection.objects.link(o)
     o.location, o.rotation_euler = loc, rot
-    me.materials.append(mat)
+    if mat: me.materials.clear(); me.materials.append(mat)
     if smooth: me.shade_smooth()
     GROUP[group].append(o); return o
 def modify(o, kind, **k):
     m = o.modifiers.new(kind, kind)
     for a, v in k.items(): setattr(m, a, v)
     return m
-def box(name, size, loc, mat, group, bevel=0.004, rot=(0, 0, 0), cuts=0):
+def box(name, size, loc, mat, group, bevel=0.004, rot=(0, 0, 0)):
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
     for v in bm.verts: v.co = Vector(a * b for a, b in zip(v.co, size))
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     o = add(me, name, mat, group, loc, rot)
-    if bevel: modify(o, "BEVEL", width=bevel, segments=3, limit_method="ANGLE")
+    if bevel: modify(o, "BEVEL", width=bevel, segments=3, limit_method="ANGLE"); me.shade_smooth(); modify(o, "WEIGHTED_NORMAL")
     return o
 def lathe(name, profile, loc, mat, group, n=56, rot=(0, 0, 0)):
-    """profile: (radius, height) from the bottom outside to the inside."""
     bm = bmesh.new(); rows = []
     for r, z in profile: rows.append([bm.verts.new((r * math.cos(a), r * math.sin(a), z)) for a in (i * 2 * math.pi / n for i in range(n))])
     for a, b in zip(rows, rows[1:]):
@@ -68,31 +83,40 @@ def lathe(name, profile, loc, mat, group, n=56, rot=(0, 0, 0)):
     bm.faces.new(rows[0][::-1]); bm.faces.new(rows[-1])
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     o = add(me, name, mat, group, loc, rot, True); modify(o, "SUBSURF", levels=1, render_levels=1); return o
-def sheet(name, w, h, mat, group, shape, loc, rot=(0, 0, 0), nx=120, ny=40):
-    bm = bmesh.new(); g = [[bm.verts.new(shape(i / nx, j / ny, w, h)) for i in range(nx + 1)] for j in range(ny + 1)]
+def curtain(x, y0, y1, z0, z1, mat, folds=8, depth=.034):
+    """Hangs from a rail: narrow pleats on top, wide loose folds below."""
+    nx, ny = 260, 40; bm = bmesh.new(); g = []
+    for j in range(ny + 1):
+        v = j / ny; row = []
+        for i in range(nx + 1):
+            u = i / nx; q = u + .022 * noise.noise(Vector((u * 5, v * 1.3, x))); a = q * folds * 2 * math.pi
+            d = depth * (.35 + .65 * (1 - v) ** .6) * (math.sin(a) + .35 * math.sin(2 * a + 2 * noise.noise(Vector((u * 3, v, 4)))) + .7 * noise.noise(Vector((u * 9, v * 2, 1))))
+            row.append(bm.verts.new((d, u * (y1 - y0) + .01 * math.sin(a * 2) * (1 - v), v * (z1 - z0))))
+        g.append(row)
     for j in range(ny):
         for i in range(nx): bm.faces.new((g[j][i], g[j][i+1], g[j+1][i+1], g[j+1][i]))
-    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); return add(me, name, mat, group, loc, rot, True)
-def curtain(x, y0, y1, z0, z1, mat, group="far", folds=9, depth=0.035):
-    def f(u, v, w, h):
-        a = u * folds * 2 * math.pi
-        return (depth * (0.5 + 0.5 * v) * (math.sin(a) + 0.4 * math.sin(2.3 * a + 1)) , u * w, v * h)
-    return sheet("curtain", y1 - y0, z1 - z0, mat, group, f, (x, y0, z0), nx=220, ny=30)
-def pillow(name, size, loc, rot, mat, group="far"):
-    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=24, use_grid_fill=True)
-    for v in bm.verts:
-        x, y, z = v.co * 2
-        t = (max(0, 1 - x * x) ** .45) * (max(0, 1 - y * y) ** .45)
-        pinch = 1 - 0.07 * (1 - abs(x * y)) * (max(abs(x), abs(y)) ** 4)
-        w = noise.noise(Vector((x * 2.2, y * 2.2, z + loc[0] * 9))) * 0.09
-        v.co = Vector((x * pinch * size[0] / 2, y * pinch * size[1] / 2, z * (0.06 + 0.94 * t) * size[2] / 2 * (1 + w) + w * 0.05 * size[2]))
-    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); return add(me, name, mat, group, loc, rot, True)
-def book(w, d, h, loc, turn, cover, pages, group="near"):
-    z = loc[2]
-    for part, s, at, m, b in (("lid", (w, d, .003), z + h - .0015, cover, .001), ("lid", (w, d, .003), z + .0015, cover, .001), ("pages", (w - .008, d - .008, h - .006), z + h / 2, pages, 0)):
-        box(part, s, (loc[0], loc[1], at), m, group, b, (0, 0, turn))
-    c, s = math.cos(turn), math.sin(turn)
-    box("spine", (.004, d, h), (loc[0] - c * w / 2, loc[1] - s * w / 2, z + h / 2), cover, group, .0015, (0, 0, turn))
+    me = bpy.data.meshes.new("curtain"); bm.to_mesh(me); bm.free(); return add(me, "curtain", mat, "far", (x, y0, z0), smooth=True)
+def settle(o, frames, **k):
+    """Lets cloth fall or fill until it lies still, and keeps that shape."""
+    c = modify(o, "CLOTH").settings; c.quality = 8; c.mass = .25; c.tension_stiffness = c.compression_stiffness = 14; c.shear_stiffness = 6; c.bending_stiffness = .35
+    for a, v in k.items(): setattr(c, a, v)
+    cs = next(m for m in o.modifiers if m.type == "CLOTH").collision_settings; cs.distance_min = .006
+    scene.frame_start, scene.frame_end = 1, frames; next(m for m in o.modifiers if m.type == "CLOTH").point_cache.frame_end = frames
+    for f in range(1, frames + 1): scene.frame_set(f)
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data = me; me.shade_smooth()
+    scene.frame_set(1); return o
+def pillow(name, w, h, loc, rot, mat, fill=9):
+    bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=44, y_segments=int(44 * h / w), size=1)
+    for v in bm.verts: v.co = Vector((v.co.x * w / 2, v.co.y * h / 2, .004))
+    top = bm.verts[:]; r = bmesh.ops.duplicate(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:])
+    low = [x for x in r["geom"] if isinstance(x, bmesh.types.BMVert)]
+    for v in low: v.co.z = -.004
+    bmesh.ops.reverse_faces(bm, faces=[x for x in r["geom"] if isinstance(x, bmesh.types.BMFace)])
+    rim = [e for e in bm.edges if e.is_boundary]; bmesh.ops.bridge_loops(bm, edges=rim); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    for v in bm.verts: v.co.z += .003 * noise.noise(v.co * 9 + Vector((loc[0] * 5, 0, 0)))
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = add(me, name, mat, "far", smooth=True)
+    scene.gravity = (0, 0, 0); settle(o, 34, use_pressure=True, uniform_pressure_force=fill, shrink_min=-.02); scene.gravity = (0, 0, -9.81)
+    o.location, o.rotation_euler = loc, rot; return o
 def cut(o, cutter):
     m = modify(o, "BOOLEAN", operation="DIFFERENCE", solver="EXACT", object=cutter); cutter.hide_render = True; return m
 def arch_mesh(w, h, depth, n=48):
@@ -103,176 +127,212 @@ def arch_mesh(w, h, depth, n=48):
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new("arch"); bm.to_mesh(me); bm.free(); return me
 def niche(wall, x, z, w, h, depth, y):
-    c = bpy.data.objects.new("cutter", arch_mesh(w, h, depth + .05)); scene.collection.objects.link(c); c.location = (x, y - .05, z); cut(wall, c); return c
+    c = bpy.data.objects.new("cutter", arch_mesh(w, h, depth + .05)); scene.collection.objects.link(c); c.location = (x, y - .05, z); cut(wall, c)
+HIDDEN = []  # parts of the room that only shape its light: the camera stands there
+def shell(wall, floor_mat, back, roof=2.0, floor=-.75):
+    box("floor", (4.9, 4.9, .05), (.45, back - 2.4, floor - .025), floor_mat, "far", 0)
+    box("wall_r", (.1, 4.9, roof - floor), (2.75, back - 2.4, (roof + floor) / 2), wall, "far", 0)
+    box("skirt", (4, .016, .09), (.6, back - .008, floor + .045), bpy.data.materials["white"], "far", .003)
+    for name, s, l in (("ceiling", (5, 5, .05), (.45, back - 2.4, roof + .025)), ("front", (5, .05, roof - floor), (.45, back - 4.7, (roof + floor) / 2))):
+        o = box(name, s, l, wall, "far", 0); GROUP["far"].remove(o); o.visible_camera = False; HIDDEN.append(o)
 def window_wall(x, mat, white, y0, y1, z0, z1, bars=(2, 3), floor=-.75, roof=2.0):
-    """A thick wall on the left with a window: the sun comes in through it."""
-    w = box("wall_l", (.16, 4.6, roof - floor), (x - .08, -.95, (roof + floor) / 2), mat, "far", 0)
-    c = box("hole", (.5, y1 - y0, z1 - z0), (x, (y0 + y1) / 2, (z0 + z1) / 2), mat, "far", 0); GROUP["far"].remove(c); cut(w, c)
-    for i in range(bars[0] + 1): box("bar", (.035, .03, z1 - z0), (x - .09, y0 + (y1 - y0) * i / bars[0], (z0 + z1) / 2), white, "far", .004)
-    for i in range(bars[1] + 1): box("bar", (.035, y1 - y0, .03), (x - .09, (y0 + y1) / 2, z0 + (z1 - z0) * i / bars[1]), white, "far", .004)
-def sticks(loc, n, height, mat, group, spread=.25):
+    w = box("wall_l", (.2, 4.9, roof - floor), (x - .1, -1.3, (roof + floor) / 2), mat, "far", 0)
+    c = box("hole", (.7, y1 - y0, z1 - z0), (x, (y0 + y1) / 2, (z0 + z1) / 2), mat, "far", 0); GROUP["far"].remove(c); cut(w, c)
+    ym, zm = (y0 + y1) / 2, (z0 + z1) / 2
+    for y in (y0 + .025, y1 - .025, ym): box("frame", (.046, .05, z1 - z0 - .1), (x - .13, y, zm), white, "far", .004)
+    for z in (z0 + .025, z1 - .025): box("frame", (.05, y1 - y0, .05), (x - .13, ym, z), white, "far", .004)
+    for i in range(1, bars[1]): box("bar", (.03, y1 - y0, .022), (x - .13, ym, z0 + (z1 - z0) * i / bars[1]), white, "far", .004)
+    box("sill", (.26, y1 - y0 + .1, .026), (x - .06, ym, z0 - .013), white, "far", .006)
+def branches(n, x, y, z):
+    """Outside the window: leaves that dapple the sun, seen only by their shadows."""
+    leafy = plain("leaf", "#58683f")
+    bm = bmesh.new()
     for i in range(n):
-        a = random.random() * 6.28; lean = spread * (.3 + .7 * random.random()); h = height * (.75 + .3 * random.random()); bm = bmesh.new(); prev = None
-        for k in range(9):
-            t = k / 8; c = Vector((math.cos(a) * lean * t ** 1.6 * h, math.sin(a) * lean * t ** 1.6 * h, h * t)); r = .0013 * (1 - .5 * t)
-            ring = [bm.verts.new(c + Vector((r * math.cos(q * 1.257), r * math.sin(q * 1.257), 0))) for q in range(5)]
-            if prev:
-                for q in range(5): bm.faces.new((prev[q], prev[(q+1) % 5], ring[(q+1) % 5], ring[q]))
-            prev = ring
-        me = bpy.data.meshes.new("stem"); bm.to_mesh(me); bm.free(); add(me, "stem", mat, group, loc)
-        for k in range(16):
-            t = .55 + .45 * k / 15; c = Vector((math.cos(a) * lean * t ** 1.6 * h, math.sin(a) * lean * t ** 1.6 * h, h * t)) + Vector(loc)
-            bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=.0045 * (1.2 - .5 * t)); me = bpy.data.meshes.new("bud"); 
-            for v in bm.verts: v.co.z *= 1.9
-            bm.to_mesh(me); bm.free(); q = k * 2.4; add(me, "bud", mat, group, c + Vector((.006 * math.cos(q), .006 * math.sin(q), 0)), (math.cos(q) * .7, math.sin(q) * .7, 0), True)
+        q = Matrix.Translation((random.uniform(*x), random.uniform(*y), random.uniform(*z))) @ Matrix.Rotation(random.random() * 6, 4, "X") @ Matrix.Rotation(random.random() * 6, 4, "Y") @ Matrix.Rotation(random.random() * 6, 4, "Z"); s = random.uniform(.7, 1.2)
+        bm.faces.new([bm.verts.new(q @ Vector((.12 * a * s, .034 * b * s, 0))) for a, b in ((0, 0), (.3, .8), (.65, .75), (1, 0), (.65, -.75), (.3, -.8))])
+    me = bpy.data.meshes.new("leaves"); bm.to_mesh(me); bm.free(); o = add(me, "leaves", leafy, "far"); GROUP["far"].remove(o); o.visible_camera = False; HIDDEN.append(o)
+
+# ---------- real things (Poly Haven, CC0)
+def asset(name, group="near", loc=(0, 0, 0), turn=0, scale=1, only=None, drop=(), tilt=(0, 0, 0), keep=1.0):
+    """Puts scanned objects down by the middle of their foot. `drop`: materials to leave out (glass)."""
+    old = set(bpy.data.objects); f = f"{FILES}/{name}/{name}"
+    if os.path.exists(f + ".gltf"): bpy.ops.import_scene.gltf(filepath=f + ".gltf")
+    else:
+        with bpy.data.libraries.load(f + ".blend") as (a, b): b.objects = [n for n in a.objects if only(n)]
+        for o in b.objects: scene.collection.objects.link(o)
+    bpy.context.view_layer.update(); new = [o for o in bpy.data.objects if o not in old]; parts = []
+    for o in new:
+        if o.type != "MESH" or (only and not only(o.name)): continue
+        me = o.data.copy(); me.transform(o.matrix_world)
+        if o.matrix_world.determinant() < 0: me.flip_normals()
+        gone = {i for i, m in enumerate(me.materials) if m and any(d in m.name for d in drop)}
+        if gone:
+            bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm, geom=[x for x in bm.faces if x.material_index in gone], context="FACES"); bm.to_mesh(me); bm.free()
+        parts.append(me)
+    for o in new: bpy.data.objects.remove(o)
+    spin = Matrix.LocRotScale(None, Matrix.Rotation(turn, 3, "Z") @ Matrix.Rotation(tilt[0], 3, "X") @ Matrix.Rotation(tilt[1], 3, "Y") @ Matrix.Rotation(tilt[2], 3, "Z"), Vector((scale,) * 3))
+    for me in parts: me.transform(spin)
+    co = np.concatenate([np.array([v.co for v in me.vertices]) for me in parts]); lo, hi = co.min(0), co.max(0)
+    shift = Vector((loc[0] - (lo[0] + hi[0]) / 2, loc[1] - (lo[1] + hi[1]) / 2, loc[2] - lo[2])); obs = []
+    for me in parts:
+        me.transform(Matrix.Translation(shift)); o = add(me, name, None, group); obs.append(o)
+        if keep < 1: modify(o, "DECIMATE", ratio=keep)
+    return obs
+COVERS = {}
+def book(number, colour, **k):
+    """A worn hardcover, its printed jacket replaced by plain book cloth."""
+    o, = asset("decorative_book_set_01", only=lambda n: n == f"book_hardcover_01_cover{number:02d}", **k)
+    m = o.data.materials[0].copy(); o.data.materials[0] = m; t = m.node_tree
+    for n in t.nodes:
+        if n.type == "UVMAP": n.uv_map = "src"
+    c = next(l for l in t.links if l.to_socket.name == "input_cover"); im = t.nodes.new("ShaderNodeTexImage"); im.image = tinted("rough_linen", colour, 1.6)
+    u = t.nodes.new("ShaderNodeUVMap"); u.uv_map = "src"; mp = t.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1.6,) * 3
+    s = c.to_socket; t.links.new(u.outputs[0], mp.inputs[0]); t.links.new(mp.outputs[0], im.inputs[0]); t.links.new(im.outputs[0], s); return o
+def lying(number, colour, x, y, z, turn): return book(number, colour, loc=(x, y, z), turn=turn, tilt=(0, math.pi / 2, 0))
+def recolour(obs, hue, sat, val, keep_dark=False):
+    for m in {m for o in obs for m in o.data.materials}:
+        b = principled(m); l = next((l for l in m.node_tree.links if l.to_socket == b.inputs["Base Color"]), None)
+        if not l: continue
+        h = m.node_tree.nodes.new("ShaderNodeHueSaturation"); h.inputs["Hue"].default_value, h.inputs["Saturation"].default_value, h.inputs["Value"].default_value = hue, sat, val
+        a = l.from_socket; m.node_tree.links.new(a, h.inputs["Color"]); m.node_tree.links.new(h.outputs[0], b.inputs["Base Color"])
+def height(obs): return max((o.matrix_world @ v.co).z for o in obs for v in o.data.vertices)
 
 # ---------- light
 def lamp(kind, name, energy, color, loc, rot=(0, 0, 0), **k):
     l = bpy.data.lights.new(name, kind); l.energy, l.color = energy, color
     for a, v in k.items(): setattr(l, a, v)
-    o = bpy.data.objects.new(name, l); scene.collection.objects.link(o); o.location, o.rotation_euler = loc, rot; return o
+    o = bpy.data.objects.new(name, l); scene.collection.objects.link(o); o.location, o.rotation_euler = loc, rot; o.visible_camera = False; return o
 def sun_from(d): return Vector(d).to_track_quat("Z", "Y").to_euler()
 world = bpy.data.worlds.new("w"); scene.world = world; world.use_nodes = True
-sky = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
+wt = world.node_tree; sky = next((n for n in wt.nodes if n.type == "BACKGROUND"), None) or wt.nodes.new("ShaderNodeBackground")
+wo = next((n for n in wt.nodes if n.type == "OUTPUT_WORLD"), None) or wt.nodes.new("ShaderNodeOutputWorld"); wt.links.new(sky.outputs[0], wo.inputs[0])
+# The garden outside: a real photograph of all the light there. Its sun is left to the sun lamp.
+co = wt.nodes.new("ShaderNodeTexCoord"); mp = wt.nodes.new("ShaderNodeMapping"); mp.inputs["Rotation"].default_value[2] = math.radians(150)
+en = wt.nodes.new("ShaderNodeTexEnvironment"); en.image = bpy.data.images.load(f"{FILES}/garden_nook/garden_nook.hdr")
+cl = wt.nodes.new("ShaderNodeVectorMath"); cl.operation = "MINIMUM"; cl.inputs[1].default_value = (3, 3, 3)
+ti = wt.nodes.new("ShaderNodeVectorMath"); ti.operation = "MULTIPLY"
+for a, b in ((co.outputs["Generated"], mp.inputs[0]), (mp.outputs[0], en.inputs[0]), (en.outputs[0], cl.inputs[0]), (cl.outputs[0], ti.inputs[0]), (ti.outputs[0], sky.inputs[0])): wt.links.new(a, b)
 STATES = {}
+FILL = sun_from((.25, -1, .5))
 
 if ROOM == "bedside":
-    wall = limewash("#b7a48d", "#d6c6b0"); white = plain("white", "#d8cdbd")
-    oak = wood("walnut", "#4b2f1e", "#7d5637"); cloth = linen("linen", "#cbbda9", "#e6dccd"); rust = linen("rust", "#8a4a30", "#a86244")
-    back = box("wall_b", (4.6, .5, 2.75), (.5, .72 + .25, .625), wall, "far", 0); niche(back, -.06, .0, .56, .56, .17, .72)
-    window_wall(-1.25, wall, white, -1.1, .1, .15, 1.45); curtain(-1.19, .08, .52, -.72, 1.75, cloth); curtain(-1.19, -1.75, -1.05, -.72, 1.75, cloth)
-    box("floor", (4.6, 4.6, .05), (.5, -.95, -.745), wood("floor", "#5d432f", "#8a6a4c", (30, 2, 30)), "far", 0)
-    box("top", (1.3, 1.04, .035), (-.02, .19, -.0175), oak, "top", .006)
-    box("chest", (1.24, .98, .3), (-.02, .2, -.186), oak, "far", .004)
-    for x in (-.33, .29): box("front", (.6, .012, .26), (x, -.292, -.186), oak, "far", .003); lathe("knob", [(.004, 0), (.004, .012), (.011, .016), (.011, .024), (.002, .027)], (x, -.298, -.186), plain("brass", "#a67c3f"), "far", 24, (math.pi / 2, 0, 0))
-    box("board", (1.6, .09, .8), (1.5, .66, .02), linen("board", "#6f5847", "#87705c"), "far", .03)
-    box("bed", (1.6, 1.9, .32), (1.5, -.4, -.36), cloth, "far", .09)
-    pillow("p1", (.66, .44, .2), (1.02, .5, .02), (1.15, 0, .05), cloth); pillow("p2", (.66, .44, .2), (1.72, .5, .02), (1.15, 0, -.05), cloth); pillow("p3", (.42, .42, .15), (1.12, .33, -.02), (1.0, .1, .2), rust)
-    book(.15, .21, .026, (.33, .1, 0), 1.35, plain("c1", "#6d3a28"), plain("pg", "#e6dcc6")); book(.135, .19, .02, (.325, .1, .026), 1.6, plain("c2", "#c9b594"), plain("pg", "#e6dcc6"))
-    lathe("cup", [(.026, 0), (.034, .006), (.038, .05), (.039, .066), (.036, .066), (.034, .05), (.03, .008), (.002, .007)], (.33, .1, .046), plain("cup", "#ded3c2"), "near")
-    lathe("vase", [(.03, 0), (.052, .02), (.062, .06), (.05, .11), (.022, .15), (.02, .185), (.026, .2), (.022, .2), (.016, .185), (.002, .15)], (-.36, .2, 0), material("clay", "#5d4a3c", "#7c6654", (30, 30, 30), 4, .3), "near"); sticks((-.36, .2, .17), 11, .24, plain("dry", "#a98a5e"), "near")
-    day = lamp("SUN", "day", 7.5, (1, .9, .76), (0, 0, 0), sun_from((-1.9, -1.0, 1.55)), angle=.02); fill = lamp("AREA", "fill", 50, (1, .95, .89), (.4, -2.6, 1.7), sun_from((0, -1, .45)), size=2.6)
-    moon = lamp("SUN", "moon", .34, (.4, .58, 1), (0, 0, 0), sun_from((-1.9, -.75, 1.3)), angle=.05); dusk = lamp("AREA", "dusk", 1.9, (.5, .62, 1), (.4, -2.6, 1.7), sun_from((0, -1, .45)), size=2.6)
+    white = photo("white", "beige_wall_001", "#ded5c8", 1.2, rough=(.35, .55)); wall = photo("wall", "clay_plaster", "#c9b49b", 1.9, rough=(.75, .95), relief=.7, vivid=.75)
+    walnut = photo("walnut", "american_walnut_veneer", "#5c3d2a", .9, rough=(.34, .58), relief=.7, vivid=1.5); front = photo("front", "american_walnut_veneer", "#503423", .9, rough=(.4, .6), vivid=1.5)
+    linen = photo("linen", "rough_linen", "#ded3c4", .27, rough=(.85, 1), relief=1, vivid=1.5, sheen=.3); rust = photo("rust", "rough_linen", "#9c5535", .27, rough=(.85, 1), relief=1, vivid=1.6, sheen=.3); sheer = photo("sheer", "rough_linen", "#e4dacb", .27, rough=(.9, 1), relief=.8, vivid=1.4, through=.4); board = photo("board", "hessian_230", "#8b7660", .24, rough=(.9, 1), relief=1)
+    back = box("wall_b", (4.9, .5, 2.75), (.45, .72 + .25, .625), wall, "far", 0); niche(back, -.06, .0, .56, .56, .17, .72)
+    window_wall(-1.25, wall, white, -1.1, .1, .15, 1.45); curtain(-1.17, .06, .56, -.73, 1.78, sheer); curtain(-1.17, -1.75, -1.02, -.73, 1.78, sheer)
+    shell(wall, photo("floor", "laminate_floor_02", "#8c6544", 1.7, rough=(.35, .6)), .72)
+    box("top", (1.3, 1.04, .035), (-.02, .19, -.0175), walnut, "top", .005)
+    box("chest", (1.24, .98, .3), (-.02, .2, -.186), front, "far", .004)
+    brass = plain("brass", "#b08a4e", .28, 1)
+    for x in (-.33, .29): box("front", (.6, .014, .26), (x, -.292, -.186), front, "far", .003); lathe("knob", [(.004, 0), (.004, .012), (.011, .016), (.011, .024), (.002, .027)], (x, -.299, -.186), brass, "far", 24, (math.pi / 2, 0, 0))
+    # the bed: linen that really fell over the mattress, pillows that were really filled
+    box("board", (1.7, .09, .82), (1.55, .67, .02), board, "far", .035)
+    m = box("bed", (1.6, 1.9, .36), (1.56, -.36, -.4), linen, "far", .07); modify(m, "COLLISION"); m.collision.thickness_outer = .004
+    bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=110, y_segments=100, size=1)
+    for v in bm.verts: v.co = Vector((v.co.x * 1.02 * (1 + .03 * math.sin(v.co.y * 7)), v.co.y * .86, .03 * noise.noise(v.co * 4) + .02 * noise.noise(v.co * 11)))
+    me = bpy.data.meshes.new("quilt"); bm.to_mesh(me); bm.free(); quilt = add(me, "quilt", linen, "far", (1.56, -.6, -.15), smooth=True); settle(quilt, 46, shrink_min=-.05)
+    pillow("p1", .68, .48, (1.08, .52, .07), (1.2, 0, .06), linen); pillow("p2", .68, .48, (1.84, .52, .07), (1.2, 0, -.05), linen); pillow("p3", .44, .44, (1.24, .36, .035), (1.02, .06, .22), rust, 11)
+    asset("ceramic_vase_01", loc=(-.35, .3, 0), turn=.7, scale=.66, keep=.7)
+    a = lying(8, "#7e4630", -.31, .02, 0, 1.35); b = lying(75, "#cdbfa6", -.315, .02, height([a]), 1.62)
+    asset("round_spectacles", loc=(-.305, .0, height([b])), turn=2.6, drop=("glass",), keep=.45)
+    c = asset("alarm_clock_01", loc=(.34, .16, 0), turn=.18, scale=.72, drop=("Glass",)); recolour(c, .5, .45, .95)
+    day = lamp("SUN", "day", 9, (1, .88, .72), (0, 0, 0), sun_from((-1.9, -1.0, 1.55)), angle=.016); fill = lamp("AREA", "fill", 22, (1, .95, .89), (.6, -2.8, 1.5), FILL, size=2.2)
+    moon = lamp("SUN", "moon", .3, (.4, .58, 1), (0, 0, 0), sun_from((-1.9, -.75, 1.3)), angle=.04); dusk = lamp("AREA", "dusk", .9, (.5, .62, 1), (.6, -2.8, 1.5), FILL, size=2.2)
     bulb = lamp("POINT", "bulb", 5.5, (1, .63, .34), (0, 0, .15), shadow_soft_size=.045)
-    STATES = {"day": ([day, fill], (.8, .88, 1), .9), "night": ([moon, dusk], (.2, .34, .75), .1), "lamp": ([bulb], (0, 0, 0), 0)}
+    STATES = {"day": ([day, fill], (1, 1, 1), 3.4), "night": ([moon, dusk], (.12, .22, .5), .32), "lamp": ([bulb], (0, 0, 0), 0)}
 
 if ROOM == "window":
-    wall = limewash("#cbbfae", "#e2d8c9"); white = plain("white", "#efe7da"); cloth = linen("linen", "#ddd2c0", "#f3ebde")
-    stone = material("travertine", "#c4b298", "#e3d6c0", (5, 26, 26), 10, .15, .8, (.25, .7))
-    back = box("wall_b", (4.6, .5, 2.75), (.5, .5 + .25, .625), wall, "far", 0)
-    window_wall(-.95, wall, white, -1.25, .12, .02, 1.5); curtain(-.88, .1, .44, -.72, 1.75, cloth, folds=7)
-    box("floor", (4.6, 4.6, .05), (.5, -.95, -.745), wood("floor", "#a88c68", "#c9ae88", (30, 2, 30)), "far", 0)
-    box("top", (1.7, .84, .05), (.02, .08, -.025), stone, "top", .007); box("base", (1.56, .7, .68), (.02, .14, -.39), wall, "far", .01)
-    brass = plain("brass", "#6f6a4c")
-    lathe("can", [(.05, 0), (.055, .002), (.056, .006), (.056, .05), (.056, .094), (.055, .099), (.05, .102), (.034, .106), (.031, .108), (.031, .118), (.029, .12), (.027, .117), (.002, .112)], (.38, .24, 0), brass, "near")
-    for i, (r, k) in enumerate(((.007, 1), (.006, 1))):  # spout and handle
-        pts = [(.054 + .16 * t, 0, .03 + .11 * t ** .8) for t in [j / 10 for j in range(11)]] if i == 0 else [(-.045 - .055 * math.sin(math.pi * t), 0, .02 + .085 * t) for t in [j / 14 for j in range(15)]]
-        cu = bpy.data.curves.new("tube", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = r; cu.bevel_resolution = 5; s = cu.splines.new("POLY"); s.points.add(len(pts) - 1)
-        for q, pt in zip(s.points, pts): q.co = (*pt, 1)
-        t = bpy.data.objects.new("tube", cu); scene.collection.objects.link(t); me = bpy.data.meshes.new_from_object(t.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(t); me.materials.clear(); add(me, "tube", brass, "near", (.38, .24, 0), (0, 0, 2.6), True)
-    book(.17, .23, .022, (-.36, .27, 0), .25, plain("c1", "#8a5a43"), plain("pg", "#efe6d2")); lathe("saucer", [(.045, 0), (.062, .012), (.064, .018), (.058, .016), (.042, .006), (.002, .006)], (-.36, .27, .022), plain("terra", "#b0653f"), "near")
-    for i in range(7): a = i * 2.4; lathe("stone", [(.004, 0), (.011, .004), (.012, .009), (.006, .014), (.001, .015)], (-.36 + .022 * math.cos(a), .27 + .022 * math.sin(a), .029), plain("peb", random.choice(["#cfc6b8", "#a59a8b", "#e2dacd"])), "near", 14)
-    # a branch outside the window: its leaves dapple the sun on the wall
-    leafy = plain("leaf", "#58683f")
-    for i in range(230):
-        bm = bmesh.new(); L_ = .13; vs = [bm.verts.new((L_ * x, .034 * y, 0)) for x, y in ((0, 0), (.3, .8), (.65, .75), (1, 0), (.65, -.75), (.3, -.8))]; bm.faces.new(vs); me = bpy.data.meshes.new("leaf"); bm.to_mesh(me); bm.free()
-        o = add(me, "leaf", leafy, "far", (-1.75 + random.random() * .3, -1.75 + random.random() * 1.5, .75 + random.random() * 1.35), [random.random() * 6 for _ in range(3)]); GROUP["far"].remove(o)
-    day = lamp("SUN", "day", 6.6, (1, .9, .77), (0, 0, 0), sun_from((-1.9, -1.35, 1.35)), angle=.009); fill = lamp("AREA", "fill", 34, (1, .95, .88), (.5, -2.6, 1.7), sun_from((0, -1, .45)), size=2.6)
-    STATES = {"day": ([day, fill], (.8, .9, 1), .8)}
+    white = photo("white", "beige_wall_001", "#e9e2d6", 1.2, rough=(.35, .55)); wall = photo("wall", "clay_plaster", "#d6cab8", 1.9, rough=(.75, .95), relief=.7, vivid=.7)
+    stone = photo("stone", "clay_plaster", "#cbbda6", 1.1, .3, rough=(.3, .6), relief=.5, vivid=1.1); sheer = photo("sheer", "rough_linen", "#eee6d8", .27, rough=(.9, 1), relief=.8, vivid=1.4, through=.45)
+    box("wall_b", (4.9, .5, 2.75), (.45, .5 + .25, .625), wall, "far", 0)
+    window_wall(-.95, wall, white, -1.25, .12, .02, 1.5); curtain(-.87, .09, .47, -.73, 1.78, sheer, folds=6)
+    shell(wall, photo("floor", "laminate_floor_02", "#b8946a", 1.7, rough=(.35, .6)), .5)
+    box("top", (1.7, .84, .05), (.02, .08, -.025), stone, "top", .006); box("base", (1.56, .7, .68), (.02, .14, -.39), wall, "far", .01)
+    asset("watering_can_metal_01", loc=(.39, .24, 0), turn=2.35, scale=.9)
+    p = asset("planter_pot_clay", loc=(-.5, .1, 0), turn=.6, scale=.72)
+    g = asset("garden_gloves_01", loc=(-.3, .3, 0), turn=2.9, scale=.8); recolour(g, .4, .4, .8)
+    branches(230, (-1.75, -1.45), (-1.75, -.25), (.75, 2.1))
+    day = lamp("SUN", "day", 8, (1, .88, .74), (0, 0, 0), sun_from((-1.9, -1.35, 1.35)), angle=.009); fill = lamp("AREA", "fill", 16, (1, .95, .88), (.6, -2.8, 1.5), FILL, size=2.2)
+    STATES = {"day": ([day, fill], (1, 1, 1), 3.4)}
 
 if ROOM == "desk":
-    wall = limewash("#b9ad97", "#d2c7b2"); white = plain("white", "#ebe3d6"); oak = wood("oak", "#93775a", "#bda283"); cloth = linen("linen", "#d5cab8", "#ede4d6")
-    back = box("wall_b", (4.6, .5, 2.75), (.5, .46 + .25, .625), wall, "far", 0)
-    window_wall(-.95, wall, white, -1.2, .1, .1, 1.5); curtain(-.88, .08, .4, -.72, 1.75, cloth, folds=6)
-    box("floor", (4.6, 4.6, .05), (.5, -.95, -.745), wood("floor", "#8d6f4f", "#b3936c", (30, 2, 30)), "far", 0)
-    box("top", (1.6, .84, .03), (.05, .04, -.015), oak, "top", .006)
-    for x in (-.66, .76): box("leg", (.05, .7, .7), (x, .04, -.38), oak, "far", .005)
-    x = -.2
-    for i in range(11):
-        w = random.uniform(.013, .03); h = random.uniform(.13, .2); c = random.choice(["#7a4a35", "#d8cbb4", "#59614c", "#b98d5a", "#3f3a36", "#c7b299", "#8c5a45", "#e6ddcd"]); box("b", (w, .13, h), (x + w / 2, .36, h / 2), plain("b", c), "near", .0015); x += w + .0015
-    box("end", (.012, .12, .1), (x + .008, .36, .05), plain("end", "#3f3a36"), "near", .002)
-    lathe("bowl", [(.03, 0), (.06, .03), (.075, .06), (.071, .06), (.055, .032), (.002, .012)], (-.36, .33, 0), plain("bowl", "#a5634a"), "near")
-    # an arch print, leaning on the wall
-    box("frame", (.27, .012, .36), (.5, .425, .18), wood("fr", "#5a3d28", "#7d5b3e"), "far", .002, (-.09, 0, 0)); box("paper", (.245, .004, .335), (.5, .4165, .18), plain("paper", "#eee5d5"), "far", 0, (-.09, 0, 0))
-    for w, h, c, k in ((.15, .22, "#b5643f", 0), (.09, .15, "#e0b27a", 1)): add(arch_mesh(w, h, .001), "print", plain("ink", c), "far", (.5, .4095 - .0012 * k, .075), (-.09, 0, 0))
-    # notebook, pencil, mug
-    page = plain("page", "#efe7d6"); ink = plain("inkline", "#a99c88")
-    for s in (-1, 1): box("page", (.13, .19, .008), (.27 + s * .066 * math.cos(-.25), .0 + s * .066 * math.sin(-.25), .005), page, "near", .002, (0, 0, -.25))
-    for i in range(9): box("line", (.1, .0008, .0003), (.27 + .066 * math.cos(-.25) + (.07 - i * .0175) * math.sin(.25), .02 + .066 * math.sin(-.25) + (.07 - i * .0175) * math.cos(.25), .0092), ink, "near", 0, (0, 0, -.25))
-    lathe("pencil", [(.0036, 0), (.0036, .15), (.0008, .165)], (.25, .13, .004), plain("pen", "#b5643f"), "near", 12, (math.pi / 2, 0, -1.3))
-    lathe("mug", [(.034, 0), (.039, .004), (.04, .08), (.038, .084), (.036, .08), (.035, .01), (.002, .008)], (-.19, .17, 0), plain("mug", "#767d70"), "near")
-    bpy.ops.mesh.primitive_torus_add(major_radius=.024, minor_radius=.0048, major_segments=32, minor_segments=10, location=(-.235, .17, .043), rotation=(math.pi / 2, 0, 0)); t = bpy.context.object; t.data.materials.append(bpy.data.materials["mug"]); t.data.shade_smooth(); GROUP["near"].append(t)
-    book(.24, .32, .016, (-.42, .06, 0), .12, plain("c1", "#4a4540"), plain("pg", "#e9e0cd")); book(.15, .21, .02, (-.43, .07, .016), -.1, plain("c2", "#b98d5a"), plain("pg", "#e9e0cd"))
-    day = lamp("SUN", "day", 5.8, (1, .91, .79), (0, 0, 0), sun_from((-1.9, -1.1, 1.5)), angle=.02); fill = lamp("AREA", "fill", 32, (1, .95, .88), (.5, -2.6, 1.7), sun_from((0, -1, .45)), size=2.6)
-    STATES = {"day": ([day, fill], (.78, .88, 1), .85)}
+    white = photo("white", "beige_wall_001", "#e6ded1", 1.2, rough=(.35, .55)); wall = photo("wall", "clay_plaster", "#c4b79f", 1.9, rough=(.75, .95), relief=.7, vivid=.75)
+    oak = photo("oak", "oak_veneer_01", "#a98359", 1.5, math.pi / 2, rough=(.34, .6), relief=.7, vivid=1.1); sheer = photo("sheer", "rough_linen", "#e8dfcf", .27, rough=(.9, 1), relief=.8, vivid=1.4, through=.45)
+    box("wall_b", (4.9, .5, 2.75), (.45, .46 + .25, .625), wall, "far", 0)
+    window_wall(-.95, wall, white, -1.2, .1, .1, 1.5); curtain(-.87, .06, .43, -.73, 1.78, sheer, folds=6)
+    shell(wall, photo("floor", "laminate_floor_02", "#9a744c", 1.7, rough=(.35, .6)), .46)
+    box("top", (1.6, .84, .03), (.05, .04, -.015), oak, "top", .005)
+    for x in (-.66, .76):
+        for y in (-.3, .38): box("leg", (.05, .05, .7), (x, y, -.38), oak, "far", .005)
+    x = -.13
+    for i, (n, c) in enumerate(((8, "#7e4630"), (2, "#d9ccb5"), (13, "#5d6549"), (24, "#c39a62"), (51, "#3e3a36"), (75, "#d2bfa3"), (6, "#8d5b44"), (65, "#e2d8c6"), (15, "#4d5560"))):
+        o = book(n, c, loc=(x, .345 + random.uniform(-.006, .006), 0), turn=random.uniform(-.02, .02), scale=random.uniform(.9, 1.0)); w = o.dimensions.x if o.dimensions.x else .04
+        bpy.context.view_layer.update(); lo = min(v.co.x for v in o.data.vertices); hi = max(v.co.x for v in o.data.vertices); o.location.x += x - lo; x += hi - lo + .001
+    # the frame gets our arches
+    f = asset("standing_picture_frame_01", loc=(-.36, .32, 0), turn=-math.pi / 2 + .3, drop=("glass",)); art = next(i for i, m in enumerate(f[0].data.materials) if m and "artwork" in m.name)
+    ps = [q for q in f[0].data.polygons if q.material_index == art]; c = sum((q.center * q.area for q in ps), Vector()) / sum(q.area for q in ps); nn = max(ps, key=lambda q: q.area).normal.copy()
+    if nn.y > 0: nn.negate()
+    up = (Vector((0, 0, 1)) - nn * nn.z).normalized(); side = up.cross(nn).normalized(); f[0].data.materials[art] = photo("paper", "beige_wall_001", "#eee6d8", .5, rough=(.8, .95))
+    for w, h, col, k in ((.105, .15, "#ad5b3a", 1), (.062, .1, "#d9a566", 2)):
+        me = arch_mesh(w, h, .0004); me.transform(Matrix((side, -nn, up)).transposed().to_4x4()); add(me, "print", photo("ink" + str(k), "beige_wall_001", col, .5, rough=(.8, .95)), "near", c + nn * (.0008 * k) - up * .075)
+    n = asset("binder_notebook", loc=(.36, -.02, 0), turn=-.28, only=lambda n: n == "binder_notebook", scale=.95, keep=.7)
+    cup = (-.2, .2); asset("stationery_supplies", loc=(*cup, 0), only=lambda n: n.endswith("pencilcup"), scale=1)
+    for i, k in enumerate(("pencil_new_a", "pencil_new_b", "pencil_used", "pen_fancy")):
+        a = i * 1.7 + .4; asset("stationery_supplies", loc=(cup[0] + .014 * math.cos(a), cup[1] + .014 * math.sin(a), .006), only=lambda n, k=k: n.endswith(k), tilt=(0, math.pi / 2 + .13, 0), turn=a)
+    s = asset("tea_set_01", loc=(-.4, .04, 0), only=lambda n: n.endswith("saucer_circular_03"), keep=.5); asset("tea_set_01", loc=(-.4, .04, .006), turn=2.4, only=lambda n: n.endswith("cup_small_01"), keep=.7)
+    branches(90, (-1.9, -1.5), (-1.7, -.3), (1.0, 2.2))
+    day = lamp("SUN", "day", 8, (1, .89, .75), (0, 0, 0), sun_from((-1.9, -1.1, 1.5)), angle=.014); fill = lamp("AREA", "fill", 16, (1, .95, .88), (.6, -2.8, 1.5), FILL, size=2.2)
+    STATES = {"day": ([day, fill], (1, 1, 1), 3.4)}
 
-# ---------- one mesh and one picture per group ("far" is shown behind the table and out of focus:
-# whatever stands on the table is "near")
-dg = bpy.context.evaluated_depsgraph_get()
-done = {}
+# ---------- one mesh per group ("far" is shown behind the table and out of focus: whatever stands
+# on the table is "near"), each with the texture coordinates of its photographs in "src"
+def lay_out(me):
+    """Wraps a photographed surface around a shape at its real size."""
+    layer = me.uv_layers.new(name="src"); co = np.array([v.co for v in me.vertices]); uv = np.empty((len(me.loops), 2), np.float32); shift = np.array([random.random(), random.random()])
+    for q in me.polygons:
+        m = me.materials[q.material_index]; size, turn = m.get("metres", 1), m.get("turn", 0); a = max(range(3), key=lambda i: abs(q.normal[i])); u, v = ((1, 2), (0, 2), (0, 1))[a]
+        c, s = math.cos(turn), math.sin(turn)
+        for l in q.loop_indices: x, y = co[me.loops[l].vertex_index][[u, v]] / size; uv[l] = (c * x - s * y + shift[0], s * x + c * y + shift[1])
+    layer.data.foreach_set("uv", uv.ravel())
+dg = bpy.context.evaluated_depsgraph_get(); done = {}
 for g, obs in GROUP.items():
     parts = []
     for o in obs:
         me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); q = bpy.data.objects.new(o.name, me); q.matrix_world = o.matrix_world; parts.append(q)
+        scan = next((u for u in me.uv_layers if u.name in ("UVMap", "standard_uv")), None)
+        if scan: scan.name = "src"
+        else: lay_out(me)
+        for u in [u.name for u in me.uv_layers if u.name != "src"]: me.uv_layers.remove(me.uv_layers[u])
     for o in obs: bpy.data.objects.remove(o)
     done[g] = parts
-for g, parts in done.items():
+for parts in done.values():
     for q in parts: scene.collection.objects.link(q)
 bpy.context.view_layer.update()
 def join(parts, name):
     bpy.ops.object.select_all(action="DESELECT")
     for q in parts: q.select_set(True)
-    bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.join(); o = bpy.context.object; o.name = name; return o
-# the texture coordinates of a material follow its own object: write them down before joining
-for parts in done.values():
-    for q in parts:
-        a = q.data.attributes.new("grain", "FLOAT_VECTOR", "POINT"); s = random.random() * 9 if q.name.startswith(("front", "b", "chest")) else 0
-        a.data.foreach_set("vector", [c + s for v in q.data.vertices for c in v.co])
-for m in bpy.data.materials:
-    if not m.node_tree: continue
-    t = m.node_tree
-    for n in [n for n in t.nodes if n.type == "TEX_COORD"]:
-        a = t.nodes.new("ShaderNodeAttribute"); a.attribute_name = "grain"
-        for l in list(n.outputs["Object"].links): t.links.new(a.outputs["Vector"], l.to_socket)
+    bpy.context.view_layer.objects.active = parts[0]
+    if len(parts) > 1: bpy.ops.object.join()
+    o = bpy.context.object; o.name = name; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); return o
 meshes = {g: join(p, g) for g, p in done.items()}
-def unwrap(obs):
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in obs:
-        o.select_set(True)
-        while o.data.uv_layers: o.data.uv_layers.remove(o.data.uv_layers[0])
-        o.data.uv_layers.new(name="bake")
-    bpy.context.view_layer.objects.active = obs[0]
-    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=.0015, area_weight=0, scale_to_bounds=False)
-    if obs[0].name == "top":  # the small things on the table get more of the picture
-        bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.object.mode_set(mode="OBJECT")
-    if len(obs) > 1:
-        uv = obs[1].data.uv_layers["bake"].data; 
-        for l in uv: l.uv = Vector(l.uv) * 2.6
-        bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.select_all(action="SELECT"); bpy.ops.uv.pack_islands(margin=.002, rotate=True, scale=True); bpy.ops.object.mode_set(mode="OBJECT")
-unwrap([meshes["top"], meshes["near"]]); unwrap([meshes["far"]])
 
-scene.cycles.samples = SAMPLES; scene.cycles.max_bounces = 6; scene.cycles.diffuse_bounces = 5; scene.cycles.sample_clamp_indirect = 4
-scene.render.bake.margin = 6; scene.render.bake.use_pass_glossy = False; scene.render.bake.use_pass_transmission = False
+scene.cycles.samples = SAMPLES; scene.cycles.max_bounces = 8; scene.cycles.diffuse_bounces = 5; scene.cycles.glossy_bounces = 3; scene.cycles.sample_clamp_indirect = 3; scene.cycles.sample_clamp_direct = 12; scene.cycles.caustics_reflective = False
 lights = [o for o in scene.objects if o.type == "LIGHT"]
-for state, (on, tint, power) in STATES.items():
+def light(state):
+    on, tint, power = STATES[state]
     for l in lights: l.hide_render = l not in on
-    sky.inputs[0].default_value = (*tint, 1); sky.inputs[1].default_value = power
-    for pic, obs in (("near", [meshes["top"], meshes["near"]]), ("far", [meshes["far"]])):
-        im = bpy.data.images.new(f"{state}_{pic}", SIZE, SIZE, float_buffer=True, alpha=True); im.colorspace_settings.name = "Linear Rec.709"
-        for m in bpy.data.materials:
-            if m.node_tree:
-                n = m.node_tree.nodes.get("bake") or m.node_tree.nodes.new("ShaderNodeTexImage"); n.name = "bake"; n.image = im; m.node_tree.nodes.active = n
-        bpy.ops.object.select_all(action="DESELECT")
-        for o in obs: o.select_set(True)
-        bpy.context.view_layer.objects.active = obs[0]
-        bpy.ops.object.bake(type="COMBINED", use_clear=True)
-        im.filepath_raw = f"{OUT}/{ROOM}_{state}_{pic}.exr"; im.file_format = "OPEN_EXR"; im.save(); print("BAKED", im.name, flush=True)
-bpy.ops.object.select_all(action="DESELECT")
-white = bpy.data.materials.new("room")
-for o in meshes.values():
-    o.select_set(True); o.data.materials.clear(); o.data.materials.append(white); o.data.attributes.remove(o.data.attributes["grain"])
-bpy.ops.export_scene.gltf(filepath=f"{OUT}/{ROOM}.glb", use_selection=True, export_normals=False, export_materials="NONE", export_yup=True)
-bpy.ops.wm.save_as_mainfile(filepath=f"{OUT}/{ROOM}.blend")
-print("DONE", ROOM, {g: len(o.data.polygons) for g, o in meshes.items()})
+    ti.inputs[1].default_value = tint; sky.inputs[1].default_value = power
+def camera(theta, phi, away, at=(0, 0, .1), lens=26):
+    c = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); scene.collection.objects.link(c); d = Vector((math.sin(phi) * math.sin(theta), -math.sin(phi) * math.cos(theta), math.cos(phi)))
+    c.location = Vector(at) + d * away; c.rotation_euler = d.to_track_quat("Z", "Y").to_euler(); c.data.sensor_fit = "VERTICAL"; c.data.angle_y = math.radians(lens); c.data.clip_start = .02; scene.camera = c; return c
+
+if PHOTO:
+    scene.cycles.use_denoising = True; scene.render.image_settings.file_format = "PNG"; scene.view_settings.view_transform = "AgX"; scene.view_settings.look = "AgX - Medium High Contrast"
+    scene.render.resolution_x, scene.render.resolution_y = 1100, 700
+    for state in STATES:
+        light(state); scene.view_settings.exposure = {"day": .3, "night": 3.4, "lamp": 1.2}[state]
+        for i, (t, f, r) in enumerate(((.3, 1.43, 1.05), (.95, 1.35, 1.2), (-.7, 1.3, 1.2)) if state == "day" else ((.3, 1.43, 1.05),)):
+            camera(t, f, r); scene.render.filepath = f"{OUT}/photo_{ROOM}_{state}{i}.png"; bpy.ops.render.render(write_still=True)
+    bpy.ops.wm.save_as_mainfile(filepath=f"{OUT}/{ROOM}_photo.blend"); print("DONE", ROOM, {g: len(o.data.polygons) for g, o in meshes.items()}); sys.exit()
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rooms_bake.py")).read())
