@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { Rotate3d } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/shared/lib/cn';
-import type { View3dCopy } from './view3d-dialog';
+import type { PieceSize, View3dCopy } from './view3d-dialog';
 
 // three.js and the model download only when the visitor asks (the code is warmed on touch).
 const load = () => import('./view3d-dialog');
@@ -15,11 +15,13 @@ export function View3dButton({
   slug,
   name,
   copy,
+  size,
   className,
 }: {
   slug: string;
   name: string;
   copy: View3dCopy;
+  size: PieceSize;
   className?: string;
 }) {
   const [mounted, setMounted] = useState(false);
@@ -44,7 +46,14 @@ export function View3dButton({
         {copy.text.open}
       </button>
       {mounted ? (
-        <View3dDialog open={open} onOpenChange={setOpen} slug={slug} name={name} copy={copy} />
+        <View3dDialog
+          open={open}
+          onOpenChange={setOpen}
+          slug={slug}
+          name={name}
+          copy={copy}
+          size={size}
+        />
       ) : null}
     </>
   );

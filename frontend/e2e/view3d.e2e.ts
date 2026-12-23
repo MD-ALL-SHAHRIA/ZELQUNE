@@ -16,6 +16,9 @@ test('a printed piece opens in 3D, its light switches, the views move, and it cl
   const closeUp = dialog.getByRole('button', { name: 'Close up' });
   await closeUp.click();
   await expect(closeUp).toHaveAttribute('aria-pressed', 'true');
+  // The size view writes the shop's own measurements beside the piece.
+  await dialog.getByRole('button', { name: 'Size' }).click();
+  await expect(dialog.getByTestId('view-3d-size')).toContainText('cm');
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
 });

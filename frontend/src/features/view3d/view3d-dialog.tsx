@@ -6,11 +6,17 @@ import { useEffect, useRef, useState } from 'react';
 import { type Dictionary } from '@/i18n/dictionaries/en';
 import { cn } from '@/shared/lib/cn';
 import { MODELS, MODELS_VERSION } from './models';
-import type { Studio, View } from './studio';
+import type { Measure, Studio, View } from './studio';
 
 export interface View3dCopy {
   text: Dictionary['premium']['view3d'];
   close: string;
+}
+
+/** The piece's real size as the shop lists it, already written out ("25 cm"). */
+export interface PieceSize {
+  height: string | null;
+  width: string | null;
 }
 
 /** Arrow keys turn, + and - zoom. */
@@ -26,7 +32,7 @@ const KEYS: Record<string, (s: Studio) => void> = {
 
 const startsLit = (lamp: boolean) => lamp && document.documentElement.dataset.theme === 'dark';
 
-const VIEWS: View[] = ['whole', 'close', 'above'];
+const VIEWS: View[] = ['whole', 'close', 'above', 'size'];
 
 /**
  * Full-screen 3D studio for one piece: set views, a light switch for lamps and a "watch it print"
@@ -38,12 +44,14 @@ export default function View3dDialog({
   slug,
   name,
   copy,
+  size,
 }: {
   open: boolean;
   onOpenChange(open: boolean): void;
   slug: string;
   name: string;
   copy: View3dCopy;
+  size: PieceSize;
 }) {
   const t = copy.text;
   const model = MODELS[slug];
@@ -55,6 +63,7 @@ export default function View3dDialog({
   const [lit, setLit] = useState(() => startsLit(lamp));
   const [view, setView] = useState<View | null>('whole');
   const [printing, setPrinting] = useState(false);
+  const [lines, setLines] = useState<Measure | null>(null);
 
   useEffect(() => {
     if (!host || !model) return;
@@ -67,6 +76,7 @@ export default function View3dDialog({
           still,
           inset: { top: 64, bottom: 168 },
           onGrab: () => setView(null),
+          onMeasure: (at) => !gone && setLines(at),
           onProgress: (share) => !gone && setProgress(Math.min(1, share)),
         }),
       )
@@ -98,6 +108,7 @@ export default function View3dDialog({
     whole: t.viewWhole,
     close: t.viewClose,
     above: t.viewAbove,
+    size: t.viewSize,
   };
   const ready = state === 'ready';
   const button =
@@ -166,13 +177,15 @@ export default function View3dDialog({
             )}
           </div>
 
+          {lines ? <SizeLines at={lines} size={size} shown={view === 'size'} /> : null}
+
           {/* The title and the buttons stay readable when the piece fills the screen. */}
           <div
             aria-hidden
             className={cn(
               'pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b to-transparent transition-opacity duration-500',
               lit ? 'from-[#140d09]' : 'from-[#dfcfba]',
-              view === 'whole' ? 'opacity-0' : 'opacity-100',
+              view === 'whole' || view === 'size' ? 'opacity-0' : 'opacity-100',
             )}
           />
           <div
@@ -180,7 +193,7 @@ export default function View3dDialog({
             className={cn(
               'pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t to-transparent transition-opacity duration-500',
               lit ? 'from-[#140d09] via-[#140d09]/75' : 'from-[#c9b295] via-[#c9b295]/75',
-              view === 'whole' ? 'opacity-0' : 'opacity-100',
+              view === 'whole' || view === 'size' ? 'opacity-0' : 'opacity-100',
             )}
           />
 
@@ -209,10 +222,13 @@ export default function View3dDialog({
                   view === 'whole' && !printing ? 'opacity-80' : 'opacity-0',
                 )}
               >
-                {t.hint}
+                <span className="[@media(hover:hover)_and_(pointer:fine)]:hidden">{t.hint}</span>
+                <span className="hidden [@media(hover:hover)_and_(pointer:fine)]:inline">
+                  {t.hintMouse}
+                </span>
               </p>
               <div className="mx-auto flex max-w-sm justify-center sm:gap-4">
-                {VIEWS.map((v) => (
+                {VIEWS.filter((v) => v !== 'size' || size.height || size.width).map((v) => (
                   <button
                     key={v}
                     type="button"
@@ -244,7 +260,7 @@ export default function View3dDialog({
                       button,
                       'pointer-events-auto',
                       lit
-                        ? 'bg-[#f2c58a] text-[#2b1c14] ring-[#f2c58a] hover:bg-[#f7d3a3]'
+                        ? 'bg-[#f6eee2] text-[#2b1c14] ring-[#f6eee2] hover:bg-white'
                         : 'bg-[#33221b] text-[#f6eee2] ring-[#33221b] hover:bg-[#4a342a]',
                     )}
                   >
@@ -273,5 +289,49 @@ export default function View3dDialog({
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+/** Measuring lines beside and under the piece, with the shop's own sizes. */
+function SizeLines({ at, size, shown }: { at: Measure; size: PieceSize; shown: boolean }) {
+  const { side, foot } = at;
+  const label = 'absolute whitespace-nowrap font-display text-lg font-medium sm:text-xl';
+  return (
+    <div
+      data-testid="view-3d-size"
+      className={cn(
+        'pointer-events-none absolute inset-0 transition-opacity duration-500',
+        shown ? 'opacity-100 delay-700' : 'opacity-0',
+      )}
+    >
+      <svg aria-hidden className="absolute inset-0 size-full" fill="none" stroke="currentColor">
+        {size.height ? (
+          <path
+            d={`M${side.x - 5} ${side.top}h10M${side.x} ${side.top}V${side.bottom}M${side.x - 5} ${side.bottom}h10`}
+          />
+        ) : null}
+        {size.width ? (
+          <path
+            d={`M${foot.left} ${foot.y - 5}v10M${foot.left} ${foot.y}H${foot.right}M${foot.right} ${foot.y - 5}v10`}
+          />
+        ) : null}
+      </svg>
+      {size.height ? (
+        <span
+          className={cn(label, '-translate-y-1/2')}
+          style={{ left: side.x + 9, top: (side.top + side.bottom) / 2 }}
+        >
+          {size.height}
+        </span>
+      ) : null}
+      {size.width ? (
+        <span
+          className={cn(label, '-translate-x-1/2')}
+          style={{ left: (foot.left + foot.right) / 2, top: foot.y + 8 }}
+        >
+          {size.width}
+        </span>
+      ) : null}
+    </div>
   );
 }

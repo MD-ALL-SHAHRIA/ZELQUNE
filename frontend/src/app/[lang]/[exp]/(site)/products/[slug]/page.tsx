@@ -205,6 +205,10 @@ export default async function ProductPage({ params }: { params: Params }) {
                 slug={product.slug}
                 name={name}
                 copy={{ text: dict.premium.view3d, close: dict.ui.close }}
+                size={{
+                  height: dims?.heightMm ? cm(dims.heightMm) : null,
+                  width: dims?.widthMm ? cm(dims.widthMm) : null,
+                }}
                 className="absolute left-3 top-3 z-10"
               />
             ) : null}

@@ -23,14 +23,20 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Model3d } from './models';
-import { lampGlow, softShadow, studioRoom } from './stage';
+import { lampGlow, lensGlow, polishedTable, softShadow, studioRoom } from './stage';
 
 const PRINT_SECONDS = 7;
 /** Printed layers are 0.2 mm high; the models are in metres. */
 const LAYER = 0.0002;
 const WARM = new Color('#ffb27c');
 
-export type View = 'whole' | 'close' | 'above';
+export type View = 'whole' | 'close' | 'above' | 'size';
+
+/** Where the measuring lines go, in pixels: up the side of the piece and along its foot. */
+export interface Measure {
+  side: { x: number; top: number; bottom: number };
+  foot: { y: number; left: number; right: number };
+}
 
 export interface Studio {
   setLit(on: boolean): void;
@@ -54,6 +60,8 @@ interface Options {
   onProgress(share: number): void;
   /** The visitor took the camera: no set view is active any more. */
   onGrab(): void;
+  /** In the size view: the measuring lines, whenever they move. */
+  onMeasure(at: Measure): void;
 }
 
 /**
@@ -92,7 +100,7 @@ function printedSurface(mat: MeshStandardMaterial, layer: number, bulb: Vector3 
         `#include <emissivemap_fragment>
         float glowFar = distance(vAt, uBulb);
         float glowFace = abs(dot(normalize(normal), normalize(vViewPosition)));
-        totalEmissiveRadiance *= (0.35 + 0.65 * pow(glowFace, 1.3)) * (0.3 + 0.95 / (1.0 + 9.0 * glowFar * glowFar));
+        totalEmissiveRadiance *= (0.35 + 0.65 * pow(glowFace, 1.3)) * (0.2 + 1.15 / (1.0 + 13.0 * glowFar * glowFar));
         #ifdef USE_COLOR
           totalEmissiveRadiance *= mix(vec3(1.0), vColor.rgb, 0.5);
         #endif`,
@@ -187,6 +195,12 @@ export async function createStudio(
   key.shadow.needsUpdate = true;
   Object.assign(key.shadow.camera, { left: -1.1, right: 1.1, top: 1.3, bottom: -0.9, far: 7 });
 
+  // Two slim lights behind the piece that follow the camera: they draw its edges in the dark.
+  const rims = [
+    { light: new DirectionalLight('#ffe2c4', 0), side: 2.3, night: 2.4, day: 0.5 },
+    { light: new DirectionalLight('#dfe6f2', 0), side: -2.15, night: 1.3, day: 0.25 },
+  ];
+
   // The bulb: a light inside that the shade lets through and everything else blocks.
   const bulbAt = new Vector3(0, height * (model.bulb ?? 0), 0);
   const bulb = new PointLight(WARM, 0, 6, 1.7);
@@ -200,7 +214,7 @@ export async function createStudio(
   bulb.shadow.autoUpdate = false;
   bulb.shadow.needsUpdate = true;
   // What the table throws back at the lamp.
-  const bounce = new HemisphereLight('#ffc48a', '#ff9d58', 0);
+  const bounce = new HemisphereLight('#ffcfa6', '#ffa672', 0);
 
   const seeThrough = new ShaderMaterial({
     fragmentShader: 'void main() { gl_FragColor = vec4(1.0); discard; }',
@@ -212,8 +226,14 @@ export async function createStudio(
   const glow = model.bulb ? lampGlow(renderer, scene, bulbAt, size.y) : null;
   // Daylight does not pass through the shade, only the bulb's light does.
   for (const m of products) m.customDepthMaterial = undefined;
-  scene.add(key);
+  scene.add(key, ...rims.flatMap((r) => [r.light, r.light.target]));
   if (glow) scene.add(bulb, bounce, ...glow.all);
+
+  // What only the eye sees: not mirrored in the table, and no source of glow.
+  const effects = [shadow.mesh, ...(glow?.all ?? [])];
+  const table = polishedTable(centre, reach, effects);
+  scene.add(table.mesh);
+  const lens = glow ? lensGlow() : null;
 
   // Printing: everything above the layer line is cut away.
   const cut = new Plane(new Vector3(0, -1, 0), 10);
@@ -264,6 +284,7 @@ export async function createStudio(
     centre.z,
   );
   let dirty = true;
+  let measuring = false;
   let flight: {
     t: number;
     seconds: number;
@@ -275,6 +296,7 @@ export async function createStudio(
   } | null = null;
   const grab = () => {
     flight = null;
+    measuring = false;
     controls.autoRotate = false;
     options.onGrab();
   };
@@ -290,8 +312,15 @@ export async function createStudio(
   };
   const views: Record<View, () => [radius: number, phi: number, theta: number, at: Vector3]> = {
     whole: () => [fitted, 1.3, 0.5, middle],
-    close: () => [fitted * 0.4, 1.36, 0.28, detail],
+    close: () => [fitted * 0.48, 1.36, 0.28, detail],
     above: () => [fitted * 0.98, 0.62, 0.7, middle],
+    // Straight on, with room for the measuring lines.
+    size: () => {
+      const edge = (solid.max.x - solid.min.x) / 2;
+      const wide = Math.tan(MathUtils.degToRad(camera.fov) / 2) * camera.aspect;
+      const room = edge / wide / Math.max(0.3, 1 - 164 / host.clientWidth) + solid.max.z - centre.z;
+      return [Math.max(fitted * 1.12, room), 1.45, 0, middle];
+    },
   };
   function fly(view: View, seconds: number) {
     const [radius, phi, theta, at] = views[view]();
@@ -300,6 +329,7 @@ export async function createStudio(
     const turn = MathUtils.euclideanModulo(theta - from.theta + Math.PI, Math.PI * 2) - Math.PI;
     const to = new Spherical(radius, phi, from.theta + turn);
     controls.autoRotate = false;
+    measuring = view === 'size';
     if (options.still) {
       controls.target.copy(at);
       return place(to);
@@ -333,7 +363,7 @@ export async function createStudio(
     } else place(new Spherical(fit * 1.5, 1.08, -0.75));
     fitted = fit;
     controls.minDistance = fit * 0.22;
-    controls.maxDistance = fit * 1.5;
+    controls.maxDistance = fit * 2;
     dirty = true;
   }
   const watcher = new ResizeObserver(resize);
@@ -349,7 +379,9 @@ export async function createStudio(
     scene.environmentIntensity = MathUtils.lerp(0.86, 0.15, night.now);
     shadow.setStrength(MathUtils.lerp(0.95, 0.4, night.now));
     bulb.intensity = on * 1.35;
-    bounce.intensity = on * 0.18;
+    bounce.intensity = on * 0.42;
+    for (const r of rims) r.light.intensity = MathUtils.lerp(r.day, r.night, night.now);
+    table.setStrength(MathUtils.lerp(0.3, 0.6, night.now));
     glow?.set(on);
     for (const s of shades) s.mat.emissiveIntensity = on * (s.amber ? 1.5 : 1.3);
     dirty = true;
@@ -362,6 +394,7 @@ export async function createStudio(
   let frame = 0;
   let drawn = 0;
   let slow = 0;
+  let extras = true;
   let last = performance.now();
   let opening = options.still ? 0 : 0.7;
   function tick(now: number) {
@@ -370,9 +403,14 @@ export async function createStudio(
     const dt = Math.min(gap / 1000, 0.12);
     last = now;
     // A phone that cannot keep up gets fewer pixels instead of a stutter.
-    if (drawn > 4 && drawn < 40) {
-      slow += gap > 34 ? 1 : 0;
-      if (slow === 10) {
+    if (drawn > 4 && drawn < 60) {
+      slow += gap > 200 ? 4 : gap > 34 ? 1 : 0;
+      if (slow >= 8 && extras) {
+        // First to go: the mirror in the table and the glow around the light.
+        extras = table.mesh.visible = false;
+        dirty = true;
+      }
+      if (slow >= 16 && renderer.getPixelRatio() > 1) {
         renderer.setPixelRatio(1);
         resize();
       }
@@ -426,8 +464,39 @@ export async function createStudio(
     if (!dirty) return;
     dirty = false;
     drawn++;
+    const { theta: facing, radius: away } = around();
+    // Like a camera, less exposure when a lit shade fills the picture.
+    const near = 1 - MathUtils.smoothstep(away / fitted, 0.4, 0.95);
+    renderer.toneMappingExposure = 1 - 0.42 * near * lamp.now;
+    for (const { light, side } of rims) {
+      light.position.set(Math.sin(facing + side), 0.55, Math.cos(facing + side)).multiplyScalar(3);
+    }
+    if (extras) table.update(renderer, scene, camera, controls.target);
     renderer.render(scene, camera);
+    if (extras && lens && lamp.now > 0) {
+      lens.draw(renderer, scene, camera, MathUtils.smoothstep(lamp.now, 0, 1), [
+        table.mesh,
+        ...effects,
+      ]);
+    }
+    if (measuring) options.onMeasure(measure());
   }
+  /** The outline of the pots themselves (not their plants) on the screen. */
+  function measure(): Measure {
+    const { clientWidth: w, clientHeight: h } = host;
+    const pixel = (x: number, y: number, z: number) => {
+      const p = new Vector3(x, y, z).project(camera);
+      return { x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h };
+    };
+    const left = pixel(solid.min.x, 0, centre.z);
+    const right = pixel(solid.max.x, 0, centre.z);
+    const front = pixel(centre.x, 0, solid.max.z);
+    return {
+      side: { x: right.x + 14, top: pixel(centre.x, height, centre.z).y, bottom: left.y },
+      foot: { y: front.y + 22, left: left.x, right: right.x },
+    };
+  }
+
   fly('whole', 2.4);
   frame = requestAnimationFrame(tick);
 
@@ -467,6 +536,9 @@ export async function createStudio(
       });
       seeThrough.dispose();
       shadow.dispose();
+      table.dispose();
+      lens?.dispose();
+      for (const r of rims) r.light.dispose();
       glow?.dispose();
       env.dispose();
       key.dispose();

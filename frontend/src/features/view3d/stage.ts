@@ -4,6 +4,7 @@ import {
   BoxGeometry,
   CanvasTexture,
   Color,
+  CustomBlending,
   DirectionalLight,
   DoubleSide,
   HalfFloatType,
@@ -11,7 +12,11 @@ import {
   Mesh,
   MeshBasicMaterial,
   NoBlending,
+  OneFactor,
+  OneMinusSrcColorFactor,
+  type Object3D,
   OrthographicCamera,
+  PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
   Scene,
@@ -21,9 +26,11 @@ import {
   SpotLight,
   Sprite,
   SpriteMaterial,
+  Vector2,
   Vector3,
   type WebGLRenderer,
   WebGLRenderTarget,
+  ZeroFactor,
 } from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
@@ -317,6 +324,208 @@ export function lampGlow(renderer: WebGLRenderer, scene: Scene, at: Vector3, lam
       for (const o of all) o.material.dispose();
       target.dispose();
       haloMap.dispose();
+    },
+  };
+}
+
+/**
+ * A polished table: the piece mirrored in it, sharp where it stands and softer and fainter the
+ * higher it goes. `hidden` is what the table must not mirror (its own shadow and glow).
+ */
+export function polishedTable(centre: Vector3, reach: number, hidden: Object3D[]) {
+  const target = new WebGLRenderTarget(4, 4, { type: HalfFloatType });
+  const mirror = new PerspectiveCamera();
+  const view = new Matrix4();
+  const eye = new Vector3();
+  const material = new ShaderMaterial({
+    uniforms: {
+      map: { value: target.texture },
+      view: { value: view },
+      eye: { value: eye },
+      middle: { value: new Vector3(centre.x, 0, centre.z) },
+      reach: { value: reach },
+      strength: { value: 0 },
+      aspect: { value: 1 },
+    },
+    vertexShader: `uniform mat4 view; varying vec4 vAt; varying vec3 vWorld;
+      void main() {
+        vec4 w = modelMatrix * vec4(position, 1.0);
+        vWorld = w.xyz;
+        vAt = view * w;
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`,
+    fragmentShader: `uniform sampler2D map; uniform vec3 eye; uniform vec3 middle;
+      uniform float reach; uniform float strength; uniform float aspect;
+      varying vec4 vAt; varying vec3 vWorld;
+      void main() {
+        vec2 at = vAt.xy / vAt.w * 0.5 + 0.5;
+        vec3 look = eye - vWorld;
+        // How high up the piece this point of the table mirrors.
+        float ahead = dot(vWorld.xz - middle.xz, normalize(eye.xz - middle.xz));
+        float up = max(0.0, ahead - reach * 0.45) * look.y / max(length(look.xz), 0.05);
+        float blur = 0.0016 + 0.03 * min(up, 0.8);
+        float turn = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) * 6.2832;
+        vec4 sum = vec4(0.0);
+        for (int i = 0; i < 14; i++) {
+          float a = turn + float(i) * 2.39996;
+          float r = sqrt((float(i) + 0.5) / 14.0) * blur;
+          sum += texture2D(map, at + r * vec2(cos(a), sin(a) * aspect));
+        }
+        sum /= 14.0;
+        // Polish mirrors more at a low angle.
+        float low = pow(1.0 - clamp(look.y / length(look), 0.0, 1.0), 2.0);
+        float k = strength * (0.35 + 0.65 * low) * exp(-up * 3.2);
+        // Dimmed as light, before the picture is developed, so a lit shade stays warm in it.
+        gl_FragColor = vec4(sum.rgb / max(sum.a, 0.001) * pow(k, 1.7), 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        gl_FragColor = vec4(gl_FragColor.rgb * sum.a, sum.a * k);
+      }`,
+    transparent: true,
+    premultipliedAlpha: true,
+    depthWrite: false,
+  });
+  const mesh = new Mesh(new PlaneGeometry(7, 7), material);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = 0.0015;
+  const size = new Vector2();
+  return {
+    mesh,
+    setStrength: (v: number) => void (material.uniforms.strength!.value = v),
+    /** Draws the mirrored piece; call it before the picture itself. */
+    update(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, at: Vector3) {
+      renderer.getDrawingBufferSize(size).multiplyScalar(0.5).floor();
+      if (target.width !== size.x || target.height !== size.y) target.setSize(size.x, size.y);
+      material.uniforms.aspect!.value = size.x / size.y;
+      eye.copy(camera.position);
+      mirror.fov = camera.fov * 1.3;
+      mirror.aspect = camera.aspect;
+      mirror.near = camera.near;
+      mirror.far = camera.far;
+      mirror.updateProjectionMatrix();
+      mirror.position.set(eye.x, -eye.y, eye.z);
+      mirror.up.set(0, -1, 0);
+      mirror.lookAt(at.x, -at.y, at.z);
+      mirror.updateMatrixWorld();
+      view.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse);
+      const shown = [mesh, ...hidden].filter((o) => o.visible);
+      for (const o of shown) o.visible = false;
+      renderer.setRenderTarget(target);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.render(scene, mirror);
+      renderer.setRenderTarget(null);
+      for (const o of shown) o.visible = true;
+    },
+    dispose() {
+      target.dispose();
+      mesh.geometry.dispose();
+      material.dispose();
+    },
+  };
+}
+
+/** Light spilling over the edges of whatever is bright, as a camera lens sees a lit lamp. */
+export function lensGlow() {
+  const make = () => new WebGLRenderTarget(4, 4, { type: HalfFloatType });
+  const [bright, soft] = [make(), make()];
+  const vertexShader =
+    'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position, 1.0); }';
+  const spread = new ShaderMaterial({
+    uniforms: { map: { value: null }, by: { value: new Vector2() }, cut: { value: 0 } },
+    vertexShader,
+    fragmentShader: `uniform sampler2D map; uniform vec2 by; uniform float cut; varying vec2 vUv;
+        void main() {
+          vec3 c = vec3(0.0); float n = 0.0;
+          for (int i = -10; i <= 10; i++) {
+            float w = exp(-float(i * i) / 40.0);
+            vec3 s = texture2D(map, vUv + by * float(i)).rgb;
+            c += s * smoothstep(cut, cut + 0.6, max(s.r, s.g) + step(cut, 0.0)) * w; n += w;
+          }
+          gl_FragColor = vec4(c / n, 1.0);
+        }`,
+    blending: NoBlending,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const blur = new FullScreenQuad(spread);
+  const lay = new ShaderMaterial({
+    uniforms: { map: { value: bright.texture }, light: { value: 0 } },
+    vertexShader,
+    fragmentShader: `uniform sampler2D map; uniform float light; varying vec2 vUv;
+        void main() {
+          vec3 c = texture2D(map, vUv).rgb * vec3(0.5, 0.31, 0.18) * light;
+          float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+          gl_FragColor = vec4(max(c / (1.0 + c) + grain / 255.0 * step(0.002, c.r), 0.0), 0.0);
+        }`,
+    transparent: true,
+    premultipliedAlpha: true,
+    // "Screen": lifts the dark around the light and leaves the bright shade its detail.
+    blending: CustomBlending,
+    blendSrc: OneFactor,
+    blendDst: OneMinusSrcColorFactor,
+    blendSrcAlpha: ZeroFactor,
+    blendDstAlpha: OneFactor,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const add = new FullScreenQuad(lay);
+  const size = new Vector2();
+  return {
+    /** Adds the glow on top of the picture that was just drawn. */
+    draw(
+      renderer: WebGLRenderer,
+      scene: Scene,
+      camera: PerspectiveCamera,
+      light: number,
+      hidden: Object3D[],
+    ) {
+      renderer.getDrawingBufferSize(size).multiplyScalar(0.25).floor();
+      if (bright.width !== size.x || bright.height !== size.y) {
+        bright.setSize(size.x, size.y);
+        soft.setSize(size.x, size.y);
+      }
+      const shown = hidden.filter((o) => o.visible);
+      for (const o of shown) o.visible = false;
+      renderer.setRenderTarget(bright);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.render(scene, camera);
+      for (const o of shown) o.visible = true;
+      const u = spread.uniforms;
+      const pass = (
+        from: WebGLRenderTarget,
+        to: WebGLRenderTarget,
+        x: number,
+        y: number,
+        cut: number,
+      ) => {
+        u.map!.value = from.texture;
+        u.by!.value.set(x, y);
+        u.cut!.value = cut;
+        renderer.setRenderTarget(to);
+        blur.render(renderer);
+      };
+      // The same reach on every screen: a share of its height.
+      const step = 0.0042;
+      const across = (step * size.y) / size.x;
+      pass(bright, soft, across, 0, 0.55);
+      pass(soft, bright, 0, step, 0);
+      pass(bright, soft, across * 2.3, 0, 0);
+      pass(soft, bright, 0, step * 2.3, 0);
+      renderer.setRenderTarget(null);
+      lay.uniforms.light!.value = light;
+      const { autoClear } = renderer;
+      renderer.autoClear = false;
+      add.render(renderer);
+      renderer.autoClear = autoClear;
+    },
+    dispose() {
+      for (const t of [bright, soft]) t.dispose();
+      for (const q of [blur, add]) {
+        q.material.dispose();
+        q.dispose();
+      }
     },
   };
 }

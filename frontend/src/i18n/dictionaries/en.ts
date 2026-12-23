@@ -1369,11 +1369,13 @@ export const en = {
     view3d: {
       open: 'View in 3D',
       hint: 'Drag to turn · pinch to zoom',
+      hintMouse: 'Drag to turn · scroll to zoom',
       keys: 'Use the arrow keys to turn it, plus and minus to zoom.',
       loading: 'Opening the 3D view…',
       viewWhole: 'Whole piece',
       viewClose: 'Close up',
       viewAbove: 'From above',
+      viewSize: 'Size',
       lightOn: 'Light on',
       lightOff: 'Light off',
       print: 'Watch it print',

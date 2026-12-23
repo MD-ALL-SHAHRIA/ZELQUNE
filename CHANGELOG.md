@@ -38,6 +38,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Changed
 
+- 3D view: the piece stands on a polished table that mirrors it, lit shades glow like in a photo, edge light draws every shape in the dark, and a new "Size" view measures the piece with the shop's own width and height. Computers read "scroll to zoom" instead of "pinch".
 - Home, a calmer and more premium look: on phones the first slide is one full-width photo with the words under the lamp and a solid button; the promise ribbon, the drifting words, Bulk & Corporate and the "Start a project" card are dark with brass hairlines instead of solid gold; the featured lamp is Mallow, lit photo first (Ember already leads the hero); on desktop "All products" is two rows of four with a link to the rest instead of a sideways scroll about seven screens long; the Construction text is readable on its photo.
 - 3D view: a photo-studio look with soft shadows and shading in every fold; lamps light the table and throw their real shadows; smooth camera moves with whole, close-up and from-above views; print layers show up close. Lamp N° 03's pleats are crisp and its file is half the size.
 - Home, day and night: the Velora Lamp instead of the Ember Lamp, which already leads two other sections; the big words no longer touch the text under them.

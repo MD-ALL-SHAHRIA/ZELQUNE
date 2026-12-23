@@ -19,7 +19,7 @@ button shows for every slug listed in `models.ts` (a test keeps the list and the
 @gltf-transform/functions meshoptimizer sharp three three-mesh-bvh`, then
    `node optimise.mjs ../../frontend/public/models raw/<slug>.glb`.
 4. Add the slug to `models.ts` (lamps also need the bulb height, as a share of the lamp's height;
-   sets need `focus`, where the close-up looks). Raise `MODELS_VERSION` when a file changes.
+   `focus` is where the close-up looks, needed for sets). Raise `MODELS_VERSION` when a file changes.
 
 ## How it looks real
 
@@ -30,6 +30,11 @@ button shows for every slug listed in `models.ts` (a test keeps the list and the
   shadow, and the light and shadows a lamp throws on the table.
 - **Live** (`studio.ts`): turning, the glow of the shade and the 0.2 mm layer lines, which show only
   up close. Nothing is drawn while nothing moves.
+- **Drawn again for each picture:** the piece mirrored in the polished table (`polishedTable`, half
+  size) and, for a lit lamp, the light that spills over its edges (`lensGlow`, quarter size). A device
+  that cannot keep up drops both first, then gets fewer pixels.
+- **Size** shows the width and height from the product record, not from the model; without them the
+  button is not there.
 - On the Night theme a lamp opens in a dark room and comes on; "less motion" skips the camera moves.
 
 The Ghost Pen Cup's print file is a 3MF: export its cup as `ghost_cup.stl` first.
