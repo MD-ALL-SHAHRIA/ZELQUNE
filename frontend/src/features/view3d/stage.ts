@@ -86,14 +86,18 @@ export function softDisc(power: number) {
   return new CanvasTexture(c);
 }
 
-/** The longest one picture may take. */
+/** The longest one picture may take, and how long to work before the page gets a turn. */
 const BAKE_MS = 450;
+const TURN_MS = 12;
+
+/** Lets the page answer touches and draw before the next piece of work. */
+export const breathe = () => new Promise<void>((done) => setTimeout(done));
 
 /**
  * Adds many faint shadows on the table together into one soft picture, worked out once. `aim` puts
  * the light in its place for each of the `count` shadows. The scene must hold no other light.
  */
-function bakeShadow(
+async function bakeShadow(
   renderer: WebGLRenderer,
   scene: Scene,
   light: DirectionalLight | SpotLight,
@@ -136,7 +140,8 @@ function bakeShadow(
   renderer.autoClear = false;
   const gl = renderer.getContext();
   const pixel = new Float32Array(4);
-  const start = performance.now();
+  let worked = 0;
+  let turn = performance.now();
   let done = 0;
   while (done < count) {
     // Mixed order (101 is a prime above any count), so stopping early still covers the whole sky.
@@ -146,7 +151,12 @@ function bakeShadow(
     if (done % 4) continue;
     // Reading one pixel waits for the graphics chip: a weak phone settles for fewer shadows.
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, pixel);
-    if (performance.now() - start > BAKE_MS) break;
+    const spent = performance.now() - turn;
+    if (worked + spent > BAKE_MS) break;
+    if (spent < TURN_MS) continue;
+    worked += spent;
+    await breathe();
+    turn = performance.now();
   }
   renderer.autoClear = autoClear;
 
@@ -195,7 +205,7 @@ const SHADOW_HERE = `uniform sampler2D map; varying vec2 vAt; varying vec3 vWorl
   float shadowHere() { return texture2D(map, vAt * 0.5 + 0.5).a; }`;
 
 /** The daylight shadow: most of it from the whole sky, some from the window on the left. */
-export function softShadow(
+export async function softShadow(
   renderer: WebGLRenderer,
   scene: Scene,
   reach: number,
@@ -209,7 +219,7 @@ export function softShadow(
   const sun = new DirectionalLight('#fff', 1);
   const r = Math.hypot(reach, height) + 0.1;
   Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.1, far: 9 });
-  const { target, view } = bakeShadow(renderer, scene, sun, half, count, 0.007, (i) => {
+  const { target, view } = await bakeShadow(renderer, scene, sun, half, count, 0.007, (i) => {
     // In a room the sun itself throws most of the shadow, with an edge.
     if (from && i % 5 < 3) {
       const a = i * 2.39996;
@@ -253,13 +263,18 @@ export function softShadow(
 }
 
 /** A lit lamp in a dark room: its light on the table, with the shadows it throws, and a halo. */
-export function lampGlow(renderer: WebGLRenderer, scene: Scene, at: Vector3, lampHeight: number) {
+export async function lampGlow(
+  renderer: WebGLRenderer,
+  scene: Scene,
+  at: Vector3,
+  lampHeight: number,
+) {
   const half = 3.2;
   const count = 28;
   // A bulb behind a shade is not a point, so its shadows are soft: many lights close together.
   const spot = new SpotLight('#fff', 1, 0, Math.PI * 0.43);
   spot.shadow.camera.near = 0.02;
-  const { target, view } = bakeShadow(renderer, scene, spot, half, count, 0.0028, (i) => {
+  const { target, view } = await bakeShadow(renderer, scene, spot, half, count, 0.0028, (i) => {
     const r = 0.026 * Math.sqrt((i + 0.5) / count);
     const a = i * 2.39996;
     spot.position.set(
