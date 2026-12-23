@@ -5,6 +5,7 @@ import { Layers, Lightbulb, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { type Dictionary } from '@/i18n/dictionaries/en';
 import { cn } from '@/shared/lib/cn';
+import { HomeLink } from './home-link';
 import { MODELS, MODELS_VERSION } from './models';
 import type { Measure, Place, Studio, View } from './studio';
 
@@ -157,7 +158,7 @@ export default function View3dDialog({
             <div
               ref={setHost}
               className={cn(
-                'absolute inset-0 transition-opacity duration-1000',
+                'absolute inset-0 transition-opacity duration-[1800ms] ease-out',
                 ready ? 'opacity-100' : 'opacity-0',
               )}
             />
@@ -223,7 +224,7 @@ export default function View3dDialog({
                         studio.current?.setPlace(p);
                       }}
                       className={cn(
-                        'pointer-events-auto h-11 px-2 text-sm underline-offset-8 transition-opacity',
+                        'pointer-events-auto h-11 whitespace-nowrap px-2 text-sm underline-offset-8 transition-opacity',
                         place === p
                           ? 'font-medium underline decoration-1'
                           : 'opacity-80 hover:opacity-100',
@@ -232,6 +233,7 @@ export default function View3dDialog({
                       {p === 'room' ? t.placeRoom : t.placeStudio}
                     </button>
                   ))}
+                  <HomeLink slug={slug} name={name} text={t.placeHome} label={t.placeHomeLabel} />
                 </div>
               ) : null}
             </div>

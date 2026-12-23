@@ -46,3 +46,21 @@ test('phones get a bottom bar, and checkout keeps to one task', async ({ page })
   await page.goto('/en/checkout');
   await expect(bar).toHaveCount(0);
 });
+
+test.describe('on an Android phone', () => {
+  test.use({
+    userAgent:
+      'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36',
+  });
+
+  test('a piece can be placed in the customer’s own room', async ({ page, request }) => {
+    const shown = await page.goto('/en/products/ember-lamp');
+    test.skip(shown?.status() === 404, 'needs the owner’s catalog, not the demo range');
+    await page.getByTestId('view-3d').click();
+    await expect(page.getByTestId('view-3d-home')).toBeVisible({ timeout: 30_000 });
+    const iphone = await request.head('/ar/ember-lamp.usdz');
+    expect(iphone.headers()['content-type']).toBe('model/vnd.usdz+zip');
+    const android = await request.head('/ar/ember-lamp.glb');
+    expect(android.headers()['content-type']).toContain('model/gltf-binary');
+  });
+});

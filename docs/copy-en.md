@@ -468,7 +468,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 ### 3D view (for owner review)
 
 - **Empty dropdowns:** Choose
-- **Product page, 3D view:** View in 3D · Drag to turn · pinch to zoom · Drag to turn · scroll to zoom · Use the arrow keys to turn it, plus and minus to zoom. · Opening the 3D view… · In a room · Studio 360° · Whole piece · Close up · From above · Size · Light on · Light off · Watch it print · Printing… · The 3D view could not open on this device. Please see the photos instead.
+- **Product page, 3D view:** View in 3D · Drag to turn · pinch to zoom · Drag to turn · scroll to zoom · Use the arrow keys to turn it, plus and minus to zoom. · Opening the 3D view… · In a room · Studio 360° · In your room · See it in your own room with your phone’s camera · Whole piece · Close up · From above · Size · Light on · Light off · Watch it print · Printing… · The 3D view could not open on this device. Please see the photos instead.
 
 ### Premium build (for owner review)
 

@@ -92,10 +92,15 @@ export default function config(phase: string): NextConfig {
       ];
       return [
         { source: '/:path*', headers: securityHeaders(phase === PHASE_DEVELOPMENT_SERVER) },
-        ...['images', 'videos', 'fonts', 'email', 'models'].map((dir) => ({
+        ...['images', 'videos', 'fonts', 'email', 'models', 'ar'].map((dir) => ({
           source: `/${dir}/:path*`,
           headers: publicCache,
         })),
+        // iPhones open it in their own AR viewer only under this name.
+        {
+          source: '/ar/:file.usdz',
+          headers: [{ key: 'Content-Type', value: 'model/vnd.usdz+zip' }],
+        },
       ];
     },
     // One thread per resize and no libvips cache: a crawler asking for dozens of sizes at once ran

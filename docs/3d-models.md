@@ -18,7 +18,11 @@ button shows for every slug listed in `models.ts` (a test keeps the list and the
 3. In `tools/3d-models`: `npm i --no-save @gltf-transform/core @gltf-transform/extensions
 @gltf-transform/functions meshoptimizer sharp three three-mesh-bvh`, then
    `node optimise.mjs ../../frontend/public/models raw/<slug>.glb`.
-4. Add the slug to `models.ts` (lamps also need the bulb height, as a share of the lamp's height;
+4. Planters: `node plants.mjs pots <model> <slug> pots.json`, then Blender with `plants.py --
+pots.json <plants folder> plants.glb`, then `node plants.mjs plant <model> plants.glb <out>`.
+   What grows where is listed in `plants.mjs`. Start from the file of step 3, not from a planted one.
+5. `node ar.mjs ../../frontend <slug>` makes the files for "In your room" (needs a Mac).
+6. Add the slug to `models.ts` (lamps also need the bulb height, as a share of the lamp's height;
    `focus` is where the close-up looks, needed for sets). Raise `MODELS_VERSION` when a file changes.
 
 ## The rooms
@@ -57,5 +61,17 @@ Each piece opens in a room at its true size: lamps by the bed (`bedside`), plant
 - **Size** shows the width and height from the product record, not from the model; without them the
   button is not there.
 - On the Night theme a lamp opens in a dark room and comes on; "less motion" skips the camera moves.
+
+- **Leaves** (`leaves.ts`): the sun shines through them and they stir a little, only while the
+  picture is being drawn anyway.
+- **Print surface** (`printedSurface`): matte, with the slightly uneven bands a real print has.
+
+## In your room
+
+On a phone, "In your room" hands the piece to the phone's own camera app, at its real size: Quick
+Look on iPhone (`public/ar/<slug>.usdz`), Scene Viewer on Android (`<slug>.glb`, plain glTF, because
+Scene Viewer does not read our packed files). The button is hidden on computers and in the browsers
+inside Facebook and Instagram, which cannot open the camera app. Lamps stand there with their light
+on. `ar.mjs` checks each iPhone file with Apple's `usdchecker --arkit`.
 
 The Ghost Pen Cup's print file is a 3MF: export its cup as `ghost_cup.stl` first.

@@ -28,13 +28,13 @@ const C = {
   terracotta: ['AA6046', 0.65],
   tan: ['C6AE90', 0.65],
   darkbrown: ['3A2920', 0.6],
-  buttercream: ['F0E2C2', 0.6],
+  buttercream: ['F3EBDC', 0.6],
   charcoal: ['2E2B29', 0.6],
   gold: ['C89B4B', 0.35, 0.85],
   soil: ['2E2118', 0.95],
   face: ['3F261B', 0.6],
   shade_ivory: ['F1E9DB', 0.55],
-  shade_cream: ['F0E2C2', 0.55],
+  shade_cream: ['F3EBDC', 0.55],
   shade_amber: ['C98B48', 0.5],
 };
 const io = new NodeIO()

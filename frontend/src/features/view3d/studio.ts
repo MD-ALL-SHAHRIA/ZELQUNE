@@ -23,6 +23,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Model3d } from './models';
+import { livingLeaves } from './leaves';
 import { loadRoom, sunOf } from './room';
 import { lampGlow, lensGlow, polishedTable, softShadow, studioRoom } from './stage';
 
@@ -89,7 +90,22 @@ function printedSurface(mat: MeshStandardMaterial, layer: number, bulb: Vector3 
     let fragment = shader.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nvarying vec3 vAt;\nuniform float uLayer;\nuniform vec3 uBulb;',
+        `#include <common>
+        varying vec3 vAt; uniform float uLayer; uniform vec3 uBulb;
+        // No two layers come out quite the same: a slow, uneven banding, as on a real print.
+        float layerOf(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+        float bandAt(float y) {
+          float n = floor(y); return mix(layerOf(n), layerOf(n + 1.0), smoothstep(0.0, 1.0, y - n)) - 0.5;
+        }`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+        float wide = fwidth(vAt.y / uLayer);
+        float band = bandAt(vAt.y / uLayer / 7.0) * (1.0 - smoothstep(2.0, 5.0, wide))
+          + bandAt(vAt.y / uLayer / 23.0) * (1.0 - smoothstep(7.0, 16.0, wide));
+        roughnessFactor = clamp(roughnessFactor + band * 0.1, 0.05, 1.0);
+        diffuseColor.rgb *= 1.0 + band * 0.022;`,
       )
       .replace(
         '#include <normal_fragment_maps>',
@@ -98,7 +114,7 @@ function printedSurface(mat: MeshStandardMaterial, layer: number, bulb: Vector3 
         vec3 up = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
         float side = 1.0 - abs(dot(normal, up));
         float near = 1.0 - smoothstep(0.18, 0.5, fwidth(line));
-        normal = normalize(normal + up * sin(line * 6.28318) * 0.3 * near * side);`,
+        normal = normalize(normal + up * sin(line * 6.28318) * 0.3 * near * side + up * band * 0.035 * side);`,
       );
     if (bulb) {
       // Thin plastic lit from inside: bright near the bulb, darker where it turns away.
@@ -162,7 +178,7 @@ export async function createStudio(
   gltf.scene.traverse((o) => {
     if (!(o instanceof Mesh)) return;
     const name = (o.material as MeshStandardMaterial).name;
-    (name === 'leaf' || name === 'soil' ? greens : products).push(o);
+    (/^(leaf|soil|bark)$/.test(name) ? greens : products).push(o);
     o.castShadow = o.receiveShadow = true;
   });
   const span = raw.getSize(new Vector3());
@@ -279,6 +295,13 @@ export async function createStudio(
     mat.emissive.set(amber ? '#ff9d4a' : '#ffcf9f');
   }
 
+  // The leaves let the sun through and move in a soft breeze.
+  const breeze = { value: 0 };
+  for (const m of greens) {
+    const mat = m.material as MeshStandardMaterial;
+    if (mat.name === 'leaf') livingLeaves(mat, breeze, scale, height);
+  }
+
   // A small brass nozzle drawing each layer.
   const nozzle = new Group();
   const tip = new Mesh(
@@ -354,7 +377,7 @@ export async function createStudio(
   };
   // Small pieces need more room around them before a room shows.
   const stepBack = () =>
-    MathUtils.clamp(1.35 + scale * 0.045, 1.5, 1.8) * (camera.aspect < 1 ? 0.96 : 1);
+    MathUtils.clamp(1.35 + scale * 0.045, 1.5, 1.8) * (camera.aspect < 1 ? 1.08 : 1);
   function fly(view: View, seconds: number) {
     const [radius, phi, theta, at] = views[view]();
     const from = around();
@@ -453,11 +476,12 @@ export async function createStudio(
   let sway = 0;
   let calm = options.still;
   let last = performance.now();
-  let opening = options.still ? 0 : 0.7;
+  let opening = options.still ? 0 : 1.1;
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
     const gap = now - last;
-    const dt = Math.min(gap / 1000, 0.12);
+    // A very slow device skips ahead, so nothing takes longer than it should.
+    const dt = Math.min(gap / 1000, calm ? 1.5 : 0.12);
     last = now;
     // A phone that cannot keep up gets fewer pixels instead of a stutter.
     if (drawn > 4 && drawn < 60) {
@@ -480,7 +504,8 @@ export async function createStudio(
     }
     opening -= dt;
     if (night.now !== night.goal || (lamp.now !== lamp.goal && opening <= 0)) {
-      const step = options.still ? 1 : dt * 1.5;
+      // The first time, the lamp comes on slowly, like a real one on a dimmer.
+      const step = options.still ? 1 : dt * (opening > -2 ? 0.7 : 1.5);
       night.now += MathUtils.clamp(night.goal - night.now, -step, step);
       lamp.now += MathUtils.clamp(lamp.goal - lamp.now, -step, step);
       applyLight();
@@ -532,6 +557,7 @@ export async function createStudio(
     if (!dirty) return;
     dirty = false;
     drawn++;
+    if (!options.still) breeze.value += dt;
     const { theta: facing, radius: away } = around();
     // Like a camera, less exposure when a lit shade fills the picture.
     const near = 1 - MathUtils.smoothstep(away / fitted, 0.4, 0.95);
@@ -575,7 +601,7 @@ export async function createStudio(
   // The graphics programs are prepared in the background too.
   await renderer.compileAsync(scene, camera);
   last = performance.now();
-  fly('whole', 2.4);
+  fly('whole', 3.2);
   frame = requestAnimationFrame(tick);
 
   return {

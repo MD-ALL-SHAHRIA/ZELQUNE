@@ -24,6 +24,16 @@ describe('3D models', () => {
     for (const f of files(dir)) expect(statSync(join(dir, f)).size, f).toBeLessThan(2e6);
   });
 
+  it('has a camera file of each piece for Android and iPhone, light enough for mobile data', () => {
+    const ar = join(dir, '../ar');
+    expect(files(ar)).toEqual(
+      Object.keys(MODELS)
+        .flatMap((slug) => [`${slug}.glb`, `${slug}.usdz`])
+        .sort(),
+    );
+    for (const f of files(ar)) expect(statSync(join(ar, f)).size, f).toBeLessThan(5e6);
+  });
+
   it('has every room a piece stands in, each under 2 MB in all', () => {
     for (const room of new Set(Object.values(MODELS).map((m) => m!.room))) {
       const own = files(rooms).filter((f) => f.startsWith(room));
