@@ -9,10 +9,16 @@ test('a printed piece opens in 3D, its light switches, the views move, and it cl
   const dialog = page.getByTestId('view-3d-dialog');
   await expect(dialog).toHaveAttribute('data-state3d', 'ready', { timeout: 30_000 });
   await expect(dialog.locator('canvas')).toBeVisible();
+  // It opens in its room; the studio is one tap away.
+  await expect(dialog.getByRole('button', { name: 'In a room' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   // On the Night theme (the default) a lamp opens with its light on.
   await dialog.getByRole('button', { name: 'Light off' }).click();
   await dialog.getByRole('button', { name: 'Light on' }).click();
   await expect(dialog.getByRole('button', { name: 'Light off' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Studio 360°' }).click();
   const closeUp = dialog.getByRole('button', { name: 'Close up' });
   await closeUp.click();
   await expect(closeUp).toHaveAttribute('aria-pressed', 'true');

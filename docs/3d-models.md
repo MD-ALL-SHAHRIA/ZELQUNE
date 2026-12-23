@@ -21,6 +21,21 @@ button shows for every slug listed in `models.ts` (a test keeps the list and the
 4. Add the slug to `models.ts` (lamps also need the bulb height, as a share of the lamp's height;
    `focus` is where the close-up looks, needed for sets). Raise `MODELS_VERSION` when a file changes.
 
+## The rooms
+
+Each piece opens in a room at its true size: lamps by the bed (`bedside`), planters at the window
+(`window`), the rest on a desk (`desk`); `room` in `models.ts`. "Studio 360°" shows it alone.
+
+- `rooms.py` builds a room in Blender (metres; the piece stands at the origin) and bakes its light:
+  day, and for the bedside also night and lamplight. Only matt surfaces, because a stored picture
+  looks the same from everywhere.
+- `rooms_develop.py` removes the noise and writes the pictures; `rooms_optimise.mjs` packs the
+  shapes. Both go to `frontend/public/models/rooms`. Then raise `ROOMS_VERSION` in `room.ts`.
+- Three meshes: `top` (the table), `near` (what stands on it) and `far` (walls, floor, bed), which
+  `room.ts` draws behind the table and out of focus. Whatever stands on the table must be `near`.
+- The sun in `rooms.py` and `ROOMS` must agree, so the piece's shadow falls like the others.
+- A room that cannot load is left out; the studio still opens.
+
 ## How it looks real
 
 - **Stored in the model:** soft shading in folds (`shade.mjs`, about a minute per piece). A shade

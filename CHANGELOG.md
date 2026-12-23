@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Added
 
+- 3D view: every piece stands in a room at its true size, lamps by the bed in the evening (switching the lamp lights the room), planters at a sunny window, desk pieces on a work desk. "Studio 360°" still shows the piece alone.
 - Collection pages answer what buyers ask (price range from the live catalog, fit, delivery time) in English and Bangla, and the sitemap lists product photos for image search.
 - Search engines: every collection and product page has its own title and description in the words customers type, breadcrumbs for Google, Bangla pages in the sitemap, and an IndexNow key (`frontend/public/546803f39294f35f1b861d72498e8953.txt`, public by design) to tell Bing about new pages.
 - "View in 3D" on the product page of every 3D-printed piece (6 lamps, 4 planters, 2 desk pieces): turn and zoom the real model, switch a lamp on, and watch the piece print layer by layer (docs/3d-models.md). Nothing extra loads until it is opened.

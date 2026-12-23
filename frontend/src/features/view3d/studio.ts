@@ -23,8 +23,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Model3d } from './models';
+import { loadRoom, ROOMS, sunOf } from './room';
 import { lampGlow, lensGlow, polishedTable, softShadow, studioRoom } from './stage';
 
+/** The tables in the rooms reach this far (metres) towards the visitor. */
+const TABLE_FRONT = 0.33;
 const PRINT_SECONDS = 7;
 /** Printed layers are 0.2 mm high; the models are in metres. */
 const LAYER = 0.0002;
@@ -38,7 +41,13 @@ export interface Measure {
   foot: { y: number; left: number; right: number };
 }
 
+/** In its room, or alone in the photo studio where it turns all the way round. */
+export type Place = 'room' | 'studio';
+
 export interface Studio {
+  /** False when the room could not load: only the studio is there. */
+  hasRoom: boolean;
+  setPlace(place: Place): void;
   setLit(on: boolean): void;
   /** Builds the piece from the bottom up, like the printer does. */
   print(onDone: () => void): void;
@@ -163,6 +172,9 @@ export async function createStudio(
   piece.scale.setScalar(scale);
   piece.updateMatrixWorld(true);
   scene.add(piece);
+  // A piece without its room is still worth seeing.
+  const room = await loadRoom(model.room, renderer, scale).catch(() => null);
+  let inRoom = room !== null;
   const height = products.reduce((h, m) => Math.max(h, new Box3().setFromObject(m).max.y), 0);
   const box = new Box3().setFromObject(piece);
   const size = box.getSize(new Vector3());
@@ -180,8 +192,11 @@ export async function createStudio(
     (n, m) => n + (m.geometry.index?.count ?? 0) / 3,
     0,
   );
-  const shadow = softShadow(renderer, scene, reach, size.y, triangles);
+  const shadow = softShadow(renderer, scene, reach, size.y, triangles, null);
   scene.add(shadow.mesh);
+  const sun = room ? sunOf(model.room) : null;
+  const sunShadow = sun ? softShadow(renderer, scene, reach, size.y, triangles, sun) : null;
+  if (sunShadow) scene.add(sunShadow.mesh);
 
   // The big soft light on the left. Nothing on the table moves, so its shadow is drawn once.
   const key = new DirectionalLight('#fff0dc', 0);
@@ -228,9 +243,17 @@ export async function createStudio(
   for (const m of products) m.customDepthMaterial = undefined;
   scene.add(key, ...rims.flatMap((r) => [r.light, r.light.target]));
   if (glow) scene.add(bulb, bounce, ...glow.all);
+  // Only now: the shadows above are worked out with nothing else on the table.
+  if (room) scene.add(...room.all);
+  if (glow && room) room.setLampShadow(glow.shadow.map, glow.shadow.view);
 
   // What only the eye sees: not mirrored in the table, and no source of glow.
-  const effects = [shadow.mesh, ...(glow?.all ?? [])];
+  const effects = [
+    shadow.mesh,
+    ...(sunShadow ? [sunShadow.mesh] : []),
+    ...(glow?.all ?? []),
+    ...(room?.all ?? []),
+  ];
   const table = polishedTable(centre, reach, effects);
   scene.add(table.mesh);
   const lens = glow ? lensGlow() : null;
@@ -273,8 +296,6 @@ export async function createStudio(
   controls.enableDamping = !options.still;
   controls.dampingFactor = 0.06;
   controls.rotateSpeed = 0.85;
-  controls.minPolarAngle = 0.35;
-  controls.maxPolarAngle = Math.PI / 2 - 0.02;
   controls.autoRotateSpeed = 0.9;
   // The close-up: the upper part of the piece, or of one pot in a set.
   const [aside, up] = model.focus ?? [0, 0.62];
@@ -311,9 +332,15 @@ export async function createStudio(
     dirty = true;
   };
   const views: Record<View, () => [radius: number, phi: number, theta: number, at: Vector3]> = {
-    whole: () => [fitted, 1.3, 0.5, middle],
+    // Further back in a room, to see where it stands.
+    whole: () => (inRoom ? [fitted * stepBack(), 1.43, 0.3, middle] : [fitted, 1.3, 0.5, middle]),
     close: () => [fitted * 0.48, 1.36, 0.28, detail],
-    above: () => [fitted * 0.98, 0.62, 0.7, middle],
+    above: () => [
+      fitted * (inRoom ? 1.15 : 0.98),
+      inRoom ? 0.85 : 0.62,
+      inRoom ? 0.4 : 0.7,
+      middle,
+    ],
     // Straight on, with room for the measuring lines.
     size: () => {
       const edge = (solid.max.x - solid.min.x) / 2;
@@ -322,6 +349,9 @@ export async function createStudio(
       return [Math.max(fitted * 1.12, room), 1.45, 0, middle];
     },
   };
+  // Small pieces need more room around them before a room shows.
+  const stepBack = () =>
+    MathUtils.clamp(1.35 + scale * 0.045, 1.5, 1.8) * (camera.aspect < 1 ? 0.84 : 1);
   function fly(view: View, seconds: number) {
     const [radius, phi, theta, at] = views[view]();
     const from = around();
@@ -360,7 +390,7 @@ export async function createStudio(
         flight.from.radius *= k;
         flight.to.radius *= k;
       }
-    } else place(new Spherical(fit * 1.5, 1.08, -0.75));
+    } else place(new Spherical(fit * 1.6, 1.12, inRoom ? -0.55 : -0.75));
     fitted = fit;
     controls.minDistance = fit * 0.22;
     controls.maxDistance = fit * 2;
@@ -373,20 +403,43 @@ export async function createStudio(
   // Two dimmers: the daylight in the room and the bulb. A lamp opened at night starts in the dark.
   const night = { now: options.lit ? 1 : 0, goal: options.lit ? 1 : 0 };
   const lamp = { now: 0, goal: options.lit ? 1 : 0 };
+  const tableShadow = () => (inRoom && sunShadow ? sunShadow : shadow);
   function applyLight() {
     const on = MathUtils.smoothstep(lamp.now, 0, 1);
-    key.intensity = MathUtils.lerp(2.7, 0.11, night.now);
-    scene.environmentIntensity = MathUtils.lerp(0.86, 0.15, night.now);
-    shadow.setStrength(MathUtils.lerp(0.95, 0.4, night.now));
+    key.intensity = MathUtils.lerp(inRoom ? 3 : 2.7, 0.11, night.now);
+    scene.environmentIntensity = MathUtils.lerp(inRoom ? 0.72 : 0.86, 0.15, night.now);
+    tableShadow().setStrength(MathUtils.lerp(inRoom ? 0.8 : 0.95, 0.4, night.now));
+    room?.setLight(night.now, on);
     bulb.intensity = on * 1.35;
     bounce.intensity = on * 0.42;
     for (const r of rims) r.light.intensity = MathUtils.lerp(r.day, r.night, night.now);
-    table.setStrength(MathUtils.lerp(0.3, 0.6, night.now));
+    table.setStrength(
+      MathUtils.lerp(0.3, 0.6, night.now) * (inRoom ? ROOMS[model.room].polish : 1),
+    );
     glow?.set(on);
+    // A room's own table shows the lamplight itself.
+    if (glow && inRoom) glow.all[0]!.visible = false;
     for (const s of shades) s.mat.emissiveIntensity = on * (s.amber ? 1.5 : 1.3);
     dirty = true;
   }
-  applyLight();
+  function setPlace(place: Place) {
+    inRoom = place === 'room' && room !== null;
+    if (room) room.visible = inRoom;
+    shadow.mesh.visible = tableShadow() === shadow;
+    if (sunShadow) sunShadow.mesh.visible = !shadow.mesh.visible;
+    if (inRoom && sun) key.position.copy(sun).multiplyScalar(3.9);
+    else key.position.set(-1.9, 2.9, 1.9);
+    key.shadow.needsUpdate = true;
+    // The room has walls: you look around the piece from the front. The studio turns all the way.
+    controls.minAzimuthAngle = inRoom ? -0.8 : -Infinity;
+    controls.maxAzimuthAngle = inRoom ? 1.05 : Infinity;
+    controls.minPolarAngle = inRoom ? 0.6 : 0.35;
+    controls.maxPolarAngle = inRoom ? 1.5 : Math.PI / 2 - 0.02;
+    controls.maxDistance = fitted * 2;
+    table.setEdge(inRoom ? TABLE_FRONT * scale : 1e3);
+    applyLight();
+  }
+  setPlace('room');
 
   let printing: { from: number; done: () => void } | null = null;
   const showGreens = (on: boolean) => greens.forEach((g) => (g.visible = on));
@@ -395,6 +448,8 @@ export async function createStudio(
   let drawn = 0;
   let slow = 0;
   let extras = true;
+  let sway = 0;
+  let calm = options.still;
   let last = performance.now();
   let opening = options.still ? 0 : 0.7;
   function tick(now: number) {
@@ -413,6 +468,11 @@ export async function createStudio(
       if (slow >= 16 && renderer.getPixelRatio() > 1) {
         renderer.setPixelRatio(1);
         resize();
+      }
+      // Still too slow: no turning by itself, so it answers when touched.
+      if (slow >= 24) {
+        calm = true;
+        controls.autoRotate = false;
       }
     }
     opening -= dt;
@@ -433,7 +493,7 @@ export async function createStudio(
         centre.z + Math.sin(a * 1.31) * size.z * 0.4,
       );
       key.shadow.needsUpdate = true;
-      shadow.setStrength(0.95 * Math.min(1, 0.35 + t));
+      tableShadow().setStrength(0.95 * Math.min(1, 0.35 + t));
       dirty = true;
       if (t >= 1) {
         const { done } = printing;
@@ -458,9 +518,14 @@ export async function createStudio(
       );
       if (t === 1) {
         flight = null;
-        controls.autoRotate = spin;
+        controls.autoRotate = spin && !calm;
       }
-    } else controls.update(dt);
+    } else {
+      // In a room it sways gently from side to side.
+      sway = controls.autoRotate ? sway + dt * 0.35 : 0;
+      controls.autoRotateSpeed = inRoom ? 0.9 * Math.cos(sway) : 0.9;
+      controls.update(dt);
+    }
     if (!dirty) return;
     dirty = false;
     drawn++;
@@ -472,6 +537,7 @@ export async function createStudio(
       light.position.set(Math.sin(facing + side), 0.55, Math.cos(facing + side)).multiplyScalar(3);
     }
     if (extras) table.update(renderer, scene, camera, controls.target);
+    if (inRoom) room?.update(camera, fitted / away);
     renderer.render(scene, camera);
     if (extras && lens && lamp.now > 0) {
       lens.draw(renderer, scene, camera, MathUtils.smoothstep(lamp.now, 0, 1), [
@@ -501,6 +567,11 @@ export async function createStudio(
   frame = requestAnimationFrame(tick);
 
   return {
+    hasRoom: room !== null,
+    setPlace(place) {
+      setPlace(place);
+      fly('whole', 1.4);
+    },
     setLit(on) {
       night.goal = lamp.goal = on && model.bulb ? 1 : 0;
     },
@@ -513,7 +584,7 @@ export async function createStudio(
     turn(yaw, pitch) {
       grab();
       const s = around();
-      s.theta += yaw;
+      s.theta = MathUtils.clamp(s.theta + yaw, controls.minAzimuthAngle, controls.maxAzimuthAngle);
       s.phi = MathUtils.clamp(s.phi + pitch, controls.minPolarAngle, controls.maxPolarAngle);
       place(s);
     },
@@ -536,6 +607,8 @@ export async function createStudio(
       });
       seeThrough.dispose();
       shadow.dispose();
+      sunShadow?.dispose();
+      room?.dispose();
       table.dispose();
       lens?.dispose();
       for (const r of rims) r.light.dispose();

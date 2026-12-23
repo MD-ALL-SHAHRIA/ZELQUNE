@@ -1372,6 +1372,8 @@ export const en = {
       hintMouse: 'Drag to turn · scroll to zoom',
       keys: 'Use the arrow keys to turn it, plus and minus to zoom.',
       loading: 'Opening the 3D view…',
+      placeRoom: 'In a room',
+      placeStudio: 'Studio 360°',
       viewWhole: 'Whole piece',
       viewClose: 'Close up',
       viewAbove: 'From above',
