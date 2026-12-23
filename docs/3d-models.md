@@ -26,14 +26,20 @@ button shows for every slug listed in `models.ts` (a test keeps the list and the
 Each piece opens in a room at its true size: lamps by the bed (`bedside`), planters at the window
 (`window`), the rest on a desk (`desk`); `room` in `models.ts`. "Studio 360°" shows it alone.
 
-- `rooms.py` builds a room in Blender (metres; the piece stands at the origin) and bakes its light:
-  day, and for the bedside also night and lamplight. Only matt surfaces, because a stored picture
-  looks the same from everywhere.
+- `rooms.py` builds a room in Blender (metres; the piece stands at the origin) from scanned objects,
+  photographed materials and a photographed garden, all from Poly Haven (CC0, free for business
+  use). `rooms.py -- <room> <out> <files> photo` takes test pictures in a minute or two.
+- `rooms_bake.py` (run by it) stores the light: day, and for the bedside also night and lamplight.
 - `rooms_develop.py` removes the noise and writes the pictures; `rooms_optimise.mjs` packs the
   shapes. Both go to `frontend/public/models/rooms`. Then raise `ROOMS_VERSION` in `room.ts`.
-- Three meshes: `top` (the table), `near` (what stands on it) and `far` (walls, floor, bed), which
-  `room.ts` draws behind the table and out of focus. Whatever stands on the table must be `near`.
-- The sun in `rooms.py` and `ROOMS` must agree, so the piece's shadow falls like the others.
+- Three meshes. `top` is the table: only the light on it is stored; `room.ts` lays the photographed
+  wood or stone under it and a live mirror image of the room and the piece over it. `near` is what
+  stands on the table, `far` the walls, floor and bed, drawn behind the table and out of focus.
+- `<room>_around.hdr` is the light that reaches the piece itself, so it belongs in the room.
+- Light is developed like film (`FILM` in `room.ts`); `HELD` there and `STATES` in
+  `rooms_develop.py` must agree.
+- Bake one room at a time: three at once can use up a 16 GB Mac.
+- The sun in `rooms.py` and `SUN` in `room.ts` must agree, so the piece's shadow falls like the others.
 - A room that cannot load is left out; the studio still opens.
 
 ## How it looks real

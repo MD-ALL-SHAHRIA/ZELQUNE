@@ -23,11 +23,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Model3d } from './models';
-import { loadRoom, ROOMS, sunOf } from './room';
+import { loadRoom, sunOf } from './room';
 import { lampGlow, lensGlow, polishedTable, softShadow, studioRoom } from './stage';
 
-/** The tables in the rooms reach this far (metres) towards the visitor. */
-const TABLE_FRONT = 0.33;
 const PRINT_SECONDS = 7;
 /** Printed layers are 0.2 mm high; the models are in metres. */
 const LAYER = 0.0002;
@@ -254,7 +252,12 @@ export async function createStudio(
     ...(glow?.all ?? []),
     ...(room?.all ?? []),
   ];
-  const table = polishedTable(centre, reach, effects);
+  // A room's table mirrors the things on it as well, but not itself.
+  const table = polishedTable(centre, reach, [
+    ...effects.filter((o) => !room?.all.includes(o)),
+    ...(room?.unmirrored ?? []),
+  ]);
+  if (room) table.lend(room.mirror);
   scene.add(table.mesh);
   const lens = glow ? lensGlow() : null;
 
@@ -351,7 +354,7 @@ export async function createStudio(
   };
   // Small pieces need more room around them before a room shows.
   const stepBack = () =>
-    MathUtils.clamp(1.35 + scale * 0.045, 1.5, 1.8) * (camera.aspect < 1 ? 0.84 : 1);
+    MathUtils.clamp(1.35 + scale * 0.045, 1.5, 1.8) * (camera.aspect < 1 ? 0.96 : 1);
   function fly(view: View, seconds: number) {
     const [radius, phi, theta, at] = views[view]();
     const from = around();
@@ -413,9 +416,7 @@ export async function createStudio(
     bulb.intensity = on * 1.35;
     bounce.intensity = on * 0.42;
     for (const r of rims) r.light.intensity = MathUtils.lerp(r.day, r.night, night.now);
-    table.setStrength(
-      MathUtils.lerp(0.3, 0.6, night.now) * (inRoom ? ROOMS[model.room].polish : 1),
-    );
+    table.setStrength(MathUtils.lerp(0.3, 0.6, night.now));
     glow?.set(on);
     // A room's own table shows the lamplight itself.
     if (glow && inRoom) glow.all[0]!.visible = false;
@@ -436,9 +437,11 @@ export async function createStudio(
     controls.minPolarAngle = inRoom ? 0.6 : 0.35;
     controls.maxPolarAngle = inRoom ? 1.5 : Math.PI / 2 - 0.02;
     controls.maxDistance = fitted * 2;
-    table.setEdge(inRoom ? TABLE_FRONT * scale : 1e3);
+    table.mesh.visible = extras && !inRoom;
+    scene.environment = inRoom && room ? room.env : env.texture;
     applyLight();
   }
+  let extras = true;
   setPlace('room');
 
   let printing: { from: number; done: () => void } | null = null;
@@ -447,7 +450,6 @@ export async function createStudio(
   let frame = 0;
   let drawn = 0;
   let slow = 0;
-  let extras = true;
   let sway = 0;
   let calm = options.still;
   let last = performance.now();
@@ -463,6 +465,7 @@ export async function createStudio(
       if (slow >= 8 && extras) {
         // First to go: the mirror in the table and the glow around the light.
         extras = table.mesh.visible = false;
+        if (room) room.mirror.mirrorOn.value = 0;
         dirty = true;
       }
       if (slow >= 16 && renderer.getPixelRatio() > 1) {
@@ -536,7 +539,13 @@ export async function createStudio(
     for (const { light, side } of rims) {
       light.position.set(Math.sin(facing + side), 0.55, Math.cos(facing + side)).multiplyScalar(3);
     }
-    if (extras) table.update(renderer, scene, camera, controls.target);
+    if (extras && inRoom && room) {
+      room.cutBelow(true);
+      table.update(renderer, scene, camera, controls.target, room.behind);
+      room.cutBelow(false);
+      room.mirror.mirrorOn.value = 1;
+      room.mirror.mirrorHigh.value = canvas.height / 2;
+    } else if (extras) table.update(renderer, scene, camera, controls.target);
     if (inRoom) room?.update(camera, fitted / away);
     renderer.render(scene, camera);
     if (extras && lens && lamp.now > 0) {

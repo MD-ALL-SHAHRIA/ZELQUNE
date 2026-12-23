@@ -8,6 +8,8 @@ import {
   DirectionalLight,
   DoubleSide,
   HalfFloatType,
+  type IUniform,
+  LinearMipmapLinearFilter,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
@@ -31,6 +33,7 @@ import {
   type WebGLRenderer,
   WebGLRenderTarget,
   ZeroFactor,
+  type Texture,
 } from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
@@ -356,12 +359,25 @@ export async function lampGlow(
   };
 }
 
+/** What a room's own table needs to mirror (uniforms of its material). */
+export interface Mirror extends Record<string, IUniform> {
+  mirrorMap: IUniform<Texture | null>;
+  mirrorView: IUniform<Matrix4>;
+  mirrorEye: IUniform<Vector3>;
+  mirrorHigh: IUniform<number>;
+  mirrorOn: IUniform<number>;
+}
+
 /**
  * A polished table: the piece mirrored in it, sharp where it stands and softer and fainter the
  * higher it goes. `hidden` is what the table must not mirror (its own shadow and glow).
  */
 export function polishedTable(centre: Vector3, reach: number, hidden: Object3D[]) {
-  const target = new WebGLRenderTarget(4, 4, { type: HalfFloatType });
+  const target = new WebGLRenderTarget(4, 4, {
+    type: HalfFloatType,
+    generateMipmaps: true,
+    minFilter: LinearMipmapLinearFilter,
+  });
   const mirror = new PerspectiveCamera();
   const view = new Matrix4();
   const eye = new Vector3();
@@ -372,7 +388,6 @@ export function polishedTable(centre: Vector3, reach: number, hidden: Object3D[]
       eye: { value: eye },
       middle: { value: new Vector3(centre.x, 0, centre.z) },
       reach: { value: reach },
-      edge: { value: 1e3 },
       strength: { value: 0 },
       aspect: { value: 1 },
     },
@@ -384,10 +399,9 @@ export function polishedTable(centre: Vector3, reach: number, hidden: Object3D[]
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
     fragmentShader: `uniform sampler2D map; uniform vec3 eye; uniform vec3 middle;
-      uniform float reach; uniform float strength; uniform float aspect; uniform float edge;
+      uniform float reach; uniform float strength; uniform float aspect;
       varying vec4 vAt; varying vec3 vWorld;
       void main() {
-        if (vWorld.z > edge) discard;
         vec2 at = vAt.xy / vAt.w * 0.5 + 0.5;
         vec3 look = eye - vWorld;
         // How high up the piece this point of the table mirrors.
@@ -422,10 +436,20 @@ export function polishedTable(centre: Vector3, reach: number, hidden: Object3D[]
   return {
     mesh,
     setStrength: (v: number) => void (material.uniforms.strength!.value = v),
-    /** Where the table ends towards the visitor. */
-    setEdge: (z: number) => void (material.uniforms.edge!.value = z),
+    /** Lets the table of a room mirror instead of this one. */
+    lend(to: Mirror) {
+      to.mirrorMap.value = target.texture;
+      to.mirrorView.value = view;
+      to.mirrorEye.value = eye;
+    },
     /** Draws the mirrored piece; call it before the picture itself. */
-    update(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, at: Vector3) {
+    update(
+      renderer: WebGLRenderer,
+      scene: Scene,
+      camera: PerspectiveCamera,
+      at: Vector3,
+      behind?: Scene,
+    ) {
       renderer.getDrawingBufferSize(size).multiplyScalar(0.5).floor();
       if (target.width !== size.x || target.height !== size.y) target.setSize(size.x, size.y);
       material.uniforms.aspect!.value = size.x / size.y;
@@ -445,7 +469,11 @@ export function polishedTable(centre: Vector3, reach: number, hidden: Object3D[]
       renderer.setRenderTarget(target);
       renderer.setClearColor(0x000000, 0);
       renderer.clear();
+      if (behind) renderer.render(behind, mirror);
+      const { autoClear } = renderer;
+      renderer.autoClear = !behind;
       renderer.render(scene, mirror);
+      renderer.autoClear = autoClear;
       renderer.setRenderTarget(null);
       for (const o of shown) o.visible = true;
     },
