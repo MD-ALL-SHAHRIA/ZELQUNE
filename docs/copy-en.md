@@ -527,7 +527,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **close:** Close
 - **necessary:** Necessary: Your cart, your cookie choice, day or night mode, and bot protection on forms.
 - **analytics:** Analytics: A random visit id and the campaign link you came from, so we can see which pages and products are used. Never your name or phone number.
-- **marketing:** Marketing: Meta (Facebook) Pixel, to measure our ads. Used only if we run ads.
+- **marketing:** Marketing: Meta (Facebook) Pixel, to measure our ads and visits. Used only if you allow it.
 - **title:** Cookie Policy
 - **updated:** Last updated: 1 November 2026
 - **intro:** This page explains the cookies and similar browser storage this website uses, why we use them, and how you can control them.
@@ -541,7 +541,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - Cloudflare Turnstile | Necessary | Cloudflare | Checks that forms are sent by a person, not a bot. | Set by Cloudflare
 - zq_sid | Analytics | Zelqune | A random visit id, to count which pages and products are viewed. | 12 months
 - zq_utm | Analytics | Zelqune | The campaign link you arrived from. | 30 days
-- Meta Pixel (for example _fbp) | Marketing | Meta Platforms | Measures our Facebook and Instagram ads; used only if we run ads. | Set by Meta
+- Meta Pixel (for example _fbp) | Marketing | Meta Platforms | Measures our Facebook and Instagram ads and visits; used only if you allow it. | Set by Meta
 - **changeHeading:** Changing your choice
 - **change:** You can change or withdraw your choice at any time with Cookie settings, here or in the footer. Saying no to analytics deletes those cookies straight away. You can also delete cookies in your browser; the website will then ask again.
 - **thirdHeading:** Other services
@@ -588,7 +588,7 @@ This policy explains what personal information Zelqune collects through this web
 
 - The delivery courier receives your name, phone number and address to deliver your order.
 - Cloudflare runs the bot check on our forms and receives your IP address and basic browser information.
-- Meta (Facebook) receives data only if you accept marketing cookies and we run ads.
+- Meta (Facebook) receives data only if you accept marketing cookies: the pages and products you view, and the value of an order. Never your name, phone number or address.
 - WhatsApp receives only the messages you choose to send us.
 - Our website and data are hosted by Microsoft Azure, in its Hong Kong data centre.
 - We share information with authorities only when the law requires it.

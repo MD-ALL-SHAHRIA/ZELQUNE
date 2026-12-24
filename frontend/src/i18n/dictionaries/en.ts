@@ -557,7 +557,7 @@ export const en = {
     },
     marketing: {
       title: 'Marketing',
-      text: 'Meta (Facebook) Pixel, to measure our ads. Used only if we run ads.',
+      text: 'Meta (Facebook) Pixel, to measure our ads and visits. Used only if you allow it.',
     },
   },
   cookies: {
@@ -598,7 +598,7 @@ export const en = {
         'Meta Pixel (for example _fbp)',
         'Marketing',
         'Meta Platforms',
-        'Measures our Facebook and Instagram ads; used only if we run ads.',
+        'Measures our Facebook and Instagram ads and visits; used only if you allow it.',
         'Set by Meta',
       ],
     ],
@@ -837,7 +837,7 @@ export const en = {
           items: [
             'The delivery courier receives your name, phone number and address to deliver your order.',
             'Cloudflare runs the bot check on our forms and receives your IP address and basic browser information.',
-            'Meta (Facebook) receives data only if you accept marketing cookies and we run ads.',
+            'Meta (Facebook) receives data only if you accept marketing cookies: the pages and products you view, and the value of an order. Never your name, phone number or address.',
             'WhatsApp receives only the messages you choose to send us.',
             'Our website and data are hosted by Microsoft Azure, in its Hong Kong data centre.',
             'We share information with authorities only when the law requires it.',
