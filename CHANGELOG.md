@@ -25,6 +25,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Changed
 
+- The bot check stays out of sight unless Cloudflare needs the visitor to do something.
 - Product pages for ad visitors: on phones the price, the earlier price and "Add to cart" are on the first screen; the price comes before the description. A lower everyday price is shown quietly, with a brass hairline; red is kept for timed sales.
 - Ordering: product pages have one button, "Add to cart"; "Pre-order now" and the ৳300 advance are gone from the shop's words, terms and refund rules (English and Bangla). Customers pay when the piece arrives, in cash or by bKash.
 - Mallow Lamp: the 3D view and the phone camera show the new design (twelve petals, sand base, 24.2 × 24.2 cm), built from the final print files. `build.py` can hollow a spiral print the way the printer does (`spiral_mm`).
