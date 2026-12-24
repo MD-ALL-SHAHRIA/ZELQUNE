@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { Truck } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useCart } from '@/features/cart/use-cart';
@@ -9,7 +8,6 @@ import { type Locale } from '@/i18n/config';
 import { fill, formatNumber, formatTaka } from '@/i18n/format';
 import { type District, type ProductDetail } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
-import { href } from '@/shared/lib/site';
 import { Button } from '@/shared/ui/button';
 import { CopyText } from '@/shared/ui/copy-text';
 import { Select } from '@/shared/ui/field';
@@ -22,21 +20,18 @@ export interface PurchaseCopy {
   variantLabel: string;
   variants: Record<string, string | undefined>;
   addToCart: string;
-  preOrderNow: string;
   deliveryFee: string;
   /** "Order today, delivered by {date}". */
   arrival: string;
   estimate: { district: string; choose: string; result: string; failed: string };
   unavailable: string;
-  preOrder: boolean;
   /** Lead-time line for the sale mode (e.g. "Made to order · 21 days"). */
   leadTime?: string;
-  buyNow: string;
   sizeLabel: string;
   /** "{w} × {h} cm" template. */
   size: string;
   deliveryHeading: string;
-  /** Pre-orders: how the advance works (shown in the delivery card). */
+  /** Made after ordering, paid on delivery (shown in the delivery card). */
   preOrderNote?: string;
 }
 
@@ -46,10 +41,10 @@ const label =
   'text-xs font-medium uppercase tracking-eyebrow text-stone [:lang(bn)_&]:text-sm [:lang(bn)_&]:normal-case [:lang(bn)_&]:tracking-normal';
 
 /**
- * Price, finish swatches, the size, Buy now / Add to cart, then the delivery card with the
+ * Price, finish swatches, the size, Add to cart, then the delivery card with the
  * estimate for the chosen finish. `afterCta` (server-rendered: confidence card, chat, cross-sell)
  * follows it. On phones a
- * slim bar with the price and the main button slides up once the buttons scroll out of view.
+ * slim bar with the price and the main button is there whenever the button itself is off screen.
  */
 export function Purchase({
   product,
@@ -57,6 +52,7 @@ export function Purchase({
   lang,
   copy,
   afterCta,
+  intro,
   sizeAction,
 }: {
   product: Pick<ProductDetail, 'id' | 'variants' | 'saleMode' | 'leadTimeDays'>;
@@ -64,10 +60,11 @@ export function Purchase({
   lang: Locale;
   copy: PurchaseCopy;
   afterCta?: React.ReactNode;
+  /** The description, read after the price. */
+  intro?: React.ReactNode;
   /** Beside the size (e.g. "See it on your wall"), where the size is decided. */
   sizeAction?: React.ReactNode;
 }) {
-  const router = useRouter();
   const { add, busy } = useCart();
   const [variantId, setVariantId] = useState(product.variants[0]?.id ?? '');
   const variant = product.variants.find((v) => v.id === variantId);
@@ -94,17 +91,14 @@ export function Purchase({
   const barRef = useRef<HTMLDivElement>(null);
   const [barVisible, setBarVisible] = useState(false);
 
-  // The sticky bar shows only after the main buttons have scrolled up out of view.
+  // The sticky bar shows whenever the main button is off screen, so a visitor from an ad sees the
+  // price and "Add to cart" on the first phone screen, under the photo.
   useEffect(() => {
     const el = ctaRef.current;
     if (!el) return;
-    // The root extends far below the viewport, so "not intersecting" means "scrolled past".
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry) setBarVisible(!entry.isIntersecting);
-      },
-      { rootMargin: '0px 0px 100000px 0px' },
-    );
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry) setBarVisible(!entry.isIntersecting);
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -128,24 +122,21 @@ export function Purchase({
     if (code && forVariant) void estimate({ district: code, variantId: forVariant, qty: 1 }, true);
   };
 
-  async function buy(goToCheckout: boolean) {
+  async function buy() {
     if (!variant?.price) return;
-    const added = await add({
+    await add({
       productId: product.id,
       variantId: variant.id,
       qty: 1,
       unitPricePaisa: variant.price.amountPaisa,
-      openDrawer: !goToCheckout,
     });
-    if (added && goToCheckout) router.push(href(lang, '/checkout'));
   }
 
   const sorted = [...districts].sort((a, b) =>
     (lang === 'bn' ? a.nameBn : a.nameEn).localeCompare(lang === 'bn' ? b.nameBn : b.nameEn),
   );
   const price = variant?.price ? formatTaka(variant.price.amountPaisa, lang) : null;
-  // Apex pattern: one primary action that goes straight to checkout, "Add to cart" beside it.
-  const primaryLabel = copy.preOrder ? copy.preOrderNow : copy.buyNow;
+  const regular = variant?.price?.sale?.regularPaisa ?? variant?.price?.compareAtPaisa ?? null;
   const dims = variant?.dimensions;
   const cm = (mm: number) => formatNumber(Math.round(mm / 10), lang);
   const sizeText =
@@ -164,6 +155,7 @@ export function Purchase({
       ) : (
         <p className="text-danger">{copy.unavailable}</p>
       )}
+      {intro}
 
       {product.variants.length > 1 ? (
         <fieldset>
@@ -218,16 +210,13 @@ export function Purchase({
       ) : null}
 
       <div className="space-y-6">
-        <div ref={ctaRef} data-buy-cta-in-view={barVisible ? undefined : ''} className="grid gap-3">
-          <Button size="lg" disabled={busy || !variant?.price} onClick={() => buy(true)}>
-            {primaryLabel}
-          </Button>
-          <Button
-            size="lg"
-            variant="outline"
-            disabled={busy || !variant?.price}
-            onClick={() => buy(false)}
-          >
+        <div
+          ref={ctaRef}
+          data-buy-cta
+          data-buy-cta-in-view={barVisible ? undefined : ''}
+          className="grid gap-3"
+        >
+          <Button size="lg" disabled={busy || !variant?.price} onClick={() => buy()}>
             {copy.addToCart}
           </Button>
         </div>
@@ -321,19 +310,20 @@ export function Purchase({
         >
           <div className="mx-auto flex max-w-[1440px] items-center gap-4 px-5 py-3 md:px-10">
             <div className="min-w-0 flex-1">
-              <p className="font-display text-[1.6rem] font-medium leading-none tabular-nums">
-                {price}
+              <p className="flex items-baseline gap-2.5 font-display font-medium leading-none tabular-nums">
+                <span className={cn('text-[1.6rem]', variant?.price?.sale && 'text-sale')}>
+                  {price}
+                </span>
+                {regular ? (
+                  <del className="text-base text-stone">{formatTaka(regular, lang)}</del>
+                ) : null}
               </p>
               {variant && product.variants.length > 1 ? (
                 <p className="mt-1 truncate text-xs text-stone">{finishName(variant)}</p>
               ) : null}
             </div>
-            <Button
-              disabled={busy}
-              onClick={() => buy(copy.preOrder)}
-              className="h-12 shrink-0 px-6"
-            >
-              {primaryLabel}
+            <Button disabled={busy} onClick={() => buy()} className="h-12 shrink-0 px-6">
+              {copy.addToCart}
             </Button>
           </div>
         </div>

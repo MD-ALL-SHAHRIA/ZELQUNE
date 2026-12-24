@@ -50,7 +50,8 @@ Each piece opens in a room at its true size: lamps by the bed (`bedside`), plant
 
 - **Stored in the model:** soft shading in folds (`shade.mjs`, about a minute per piece). A shade
   with regular pleats is rebuilt along them (`"pleats"` in its spec), because removing triangles
-  breaks pleats up.
+  breaks pleats up. A spiral (vase mode) print, whose file is solid, is hollowed to its real wall
+  (`"spiral_mm"`).
 - **Worked out once when the view opens** (`stage.ts`): the studio the piece reflects, its soft
   shadow, and the light and shadows a lamp throws on the table.
 - **Live** (`studio.ts`): turning, the glow of the shade and the 0.2 mm layer lines, which show only

@@ -27,6 +27,7 @@ const C = {
   cocoa: ['5C4033', 0.6],
   terracotta: ['AA6046', 0.65],
   tan: ['C6AE90', 0.65],
+  desert: ['DDC4A0', 0.7],
   darkbrown: ['3A2920', 0.6],
   buttercream: ['F3EBDC', 0.6],
   charcoal: ['2E2B29', 0.6],

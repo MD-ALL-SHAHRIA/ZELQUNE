@@ -7,7 +7,7 @@ import { Container, Eyebrow, Heading } from '@/shared/ui/typography';
 const ICONS = [Banknote, Undo2, ShieldCheck, BadgeCheck];
 
 /**
- * "Buy with confidence": the four promises from the terms (COD after a ৳300 advance, refund if
+ * "Buy with confidence": the four promises from the terms (pay on delivery, no advance, refund if
  * late, damage covered, made in Dhaka). Shared by home, product and service pages. Facts only.
  */
 export function TrustBand({

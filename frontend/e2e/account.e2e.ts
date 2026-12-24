@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { signInCustomer } from './helpers';
+import { addAndCheckOut, signInCustomer } from './helpers';
 
 const MAILPIT = 'http://localhost:8025';
 
@@ -105,7 +105,7 @@ test('address book: a saved address is the default and checkout fills it in', as
   await expect(page.getByText('Dhanmondi, Dhaka')).toBeVisible();
 
   await page.goto('/en/products/alo-arch-panel');
-  await page.getByRole('button', { name: 'Pre-order now' }).first().click();
+  await addAndCheckOut(page, 'en');
   await expect(page).toHaveURL(/\/en\/checkout$/);
   await expect(page.locator('#f-area')).toHaveValue('dhanmondi');
   await expect(page.locator('#f-line')).toHaveValue('House 7, Road 4');

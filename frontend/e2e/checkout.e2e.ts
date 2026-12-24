@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { fillCheckout, uniquePhone, uniqueTrxId, signInCustomer } from './helpers';
+import { addAndCheckOut, fillCheckout, uniquePhone, uniqueTrxId, signInCustomer } from './helpers';
 
 /**
  * Checkout path against the real backend (Docker stack, `pnpm seed`): a visitor from an ad
@@ -26,8 +26,8 @@ test('pre-order with a bKash advance, then track it', async ({ page }) => {
   await page.goto('/bn/products/alo-arch-panel?p=a');
   await expect(page.getByTestId('price')).toHaveText('৳৩,৪৯০');
 
-  // The panel button and the mobile sticky bar share the label; either places the pre-order.
-  await page.getByRole('button', { name: 'এখনই প্রি-অর্ডার করুন' }).first().click();
+  // The panel button and the mobile sticky bar share the label; either adds it to the cart.
+  await addAndCheckOut(page, 'bn');
   await expect(page).toHaveURL(/\/bn\/checkout$/);
 
   await fillCheckout(page, {
@@ -72,7 +72,7 @@ test('pre-order with cash on delivery: no advance, the whole total on delivery',
 }) => {
   await signInCustomer(page);
   await page.goto('/en/products/alo-arch-panel');
-  await page.getByRole('button', { name: 'Pre-order now' }).first().click();
+  await addAndCheckOut(page, 'en');
   await expect(page).toHaveURL(/\/en\/checkout$/);
   await fillCheckout(page, {
     name: 'E2E Cod',
@@ -100,7 +100,7 @@ test('a visitor with no ?p sees the base price, which equals arm a (৳3,490)', 
 test('a guest orders with name and phone (no account) and tracks the order', async ({ page }) => {
   const phone = uniquePhone();
   await page.goto('/en/products/alo-arch-panel');
-  await page.getByRole('button', { name: 'Pre-order now' }).first().click();
+  await addAndCheckOut(page, 'en');
   await expect(page).toHaveURL(/\/en\/checkout$/);
   // Signing in is offered, never required (ADR 0023).
   await expect(page.getByTestId('guest-hint').getByRole('link')).toHaveAttribute(

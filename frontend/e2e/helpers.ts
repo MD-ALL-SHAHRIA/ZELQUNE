@@ -8,6 +8,14 @@ export function uniqueTrxId(): string {
   return `E2E${Date.now().toString(36).toUpperCase()}`.slice(0, 20);
 }
 
+/** Product page: "Add to cart", then the cart drawer's own link to checkout. */
+export async function addAndCheckOut(page: Page, lang: 'en' | 'bn') {
+  const names = { en: ['Add to cart', 'Go to checkout'], bn: ['কার্টে যোগ করুন', 'চেকআউটে যান'] };
+  const [add, checkout] = names[lang];
+  await page.getByRole('button', { name: add, exact: true }).first().click();
+  await page.getByRole('dialog').getByRole('link', { name: checkout }).click();
+}
+
 export async function fillCheckout(
   page: Page,
   input: {

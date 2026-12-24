@@ -69,6 +69,12 @@ else:
         bpy.context.view_layer.update(); me = o.data; me.transform(o.matrix_world); bpy.data.objects.remove(o)
         col = {"ivory_glow": "shade_ivory", "buttercream_glow": "shade_cream", "amber": "shade_amber"}.get(p["color"], p["color"])
         if p.get("pleats"): me = pleated(me, p["pleats"])
+        if p.get("spiral_mm"):  # a spiral print: the file is solid, the printer makes only its wall
+            bm = bmesh.new(); bm.from_mesh(me); top = max(v.co.z for v in bm.verts)
+            caps = [f for f in bm.faces if abs(f.normal.z) > .95 and (f.calc_center_median().z > top-.0002 if f.normal.z > 0 else f.calc_center_median().z > .0002)]
+            bmesh.ops.delete(bm, geom=caps, context="FACES"); bm.to_mesh(me); bm.free()
+            o = bpy.data.objects.new("wall", me); bpy.context.scene.collection.objects.link(o); w = o.modifiers.new("w", "SOLIDIFY"); w.thickness = p["spiral_mm"]*.001; w.offset = -1; w.use_rim = True
+            me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
         if p.get("flip"):
             co = np.empty(len(me.vertices)*3, np.float32); me.vertices.foreach_get("co", co)
             me.transform(Matrix.Translation((0, 0, float(co[2::3].max()))) @ Matrix.Rotation(math.pi, 4, "X"))

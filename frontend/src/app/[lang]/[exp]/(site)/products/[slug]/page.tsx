@@ -120,7 +120,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             name: pairName,
             image: img ? { src: img.src, alt: img.alt } : null,
             unitPricePaisa: v.price.amountPaisa,
-            regularPaisa: v.price.sale?.regularPaisa ?? null,
+            regularPaisa: v.price.sale?.regularPaisa ?? v.price.compareAtPaisa ?? null,
           };
         }),
     )
@@ -243,9 +243,9 @@ export default async function ProductPage({ params }: { params: Params }) {
                   leadTimeDays={product.leadTimeDays}
                   leadTimeMinDays={product.leadTimeMinDays}
                 />
-                {description ? <Lead className="text-pretty">{description}</Lead> : null}
               </div>
               <Purchase
+                intro={description ? <Lead className="text-pretty">{description}</Lead> : undefined}
                 product={{
                   id: product.id,
                   variants: product.variants,
@@ -260,8 +260,6 @@ export default async function ProductPage({ params }: { params: Params }) {
                   variantLabel: dict.product.variantLabel,
                   variants: dict.product.variants,
                   addToCart: dict.product.addToCart,
-                  preOrderNow: dict.product.preOrderNow,
-                  buyNow: dict.product.buyNow,
                   sizeLabel: dict.product.sizeLabel,
                   size: dict.product.size,
                   deliveryHeading: dict.product.deliveryHeading,
@@ -270,7 +268,6 @@ export default async function ProductPage({ params }: { params: Params }) {
                   deliveryFee: dict.product.deliveryFee,
                   estimate: dict.product.estimate,
                   unavailable: dict.product.unavailable,
-                  preOrder,
                   leadTime: saleBadgeText(
                     dict,
                     lang,

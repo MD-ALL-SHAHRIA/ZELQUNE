@@ -167,11 +167,11 @@ export const en = {
     heroHeadingAccent: 'quiet story.',
     explore: 'Explore the collection',
     heroSubline: 'Lamps, planters and wall pieces, made to order in Dhaka.',
-    cta: 'Pre-order now',
+    cta: 'Shop now',
     benefits: [
       { title: 'Made to order', text: 'every piece is made with care after you order.' },
       { title: 'Warm light', text: 'a soft, warm glow that turns wood into a lamp.' },
-      { title: 'Small advance', text: 'just ৳300 upfront, the rest when it arrives.' },
+      { title: 'No advance', text: 'you pay when it arrives.' },
     ],
     bulkBanner: 'Need several for an office, café, restaurant or corporate gift?',
     bulkBannerCta: 'Request a bulk quote',
@@ -264,14 +264,12 @@ export const en = {
       failed: "We couldn't load the delivery fee. Please try again.",
     },
     preOrderNote:
-      "This is a pre-order, made for you. Pay cash on delivery, or a ৳300 advance and the rest on delivery. If we can't deliver on time, any advance is refunded in full.",
+      'Made for you after you order. No advance: pay when it arrives, in cash or by bKash to 01906369088.',
     addToCart: 'Add to cart',
-    preOrderNow: 'Pre-order now',
     added: 'Added to cart',
     qtyLimit: 'Up to {max} per item',
     unavailable: "This item isn't available right now.",
     related: 'You may also like',
-    buyNow: 'Buy now',
     share: 'Share',
     linkCopied: 'Link copied',
     sizeLabel: 'Size',
@@ -343,7 +341,7 @@ export const en = {
     copyNumber: 'Copy number',
     copied: 'Copied',
     codText:
-      'Pay the full amount in cash when it arrives, no advance. We call you to confirm the order.',
+      'No advance. Pay the full amount when it arrives, in cash or by bKash to 01906369088. We call you to confirm the order.',
     trxId: 'Transaction ID (e.g. 9AB1C2D3EF)',
     summary: {
       items: 'Items',
@@ -376,14 +374,14 @@ export const en = {
   },
   success: {
     heading: "Thank you! We've received your order",
-    text: "Your order code is {code}. Keep it to track your order. We'll check your payment and confirm by SMS.",
+    text: "Your order code is {code}. Keep it to track your order. We'll call you to confirm it.",
     reassure:
       'Your order is saved. If anything is unclear, message us on WhatsApp with your order code.',
     nextHeading: 'What happens next',
     steps: [
-      'We check your bKash or Nagad advance and confirm your order.',
+      'We call you to confirm your order. There is nothing to pay now.',
       'We make your piece. 3D-printed pieces are made in 3–5 days and wall panels in 7 days, then shipped.',
-      'The courier delivers it, and you pay the rest in cash on delivery.',
+      'The courier delivers it, and you pay then, in cash or by bKash to 01906369088.',
     ],
     track: 'Track order',
     keepBrowsing: 'Keep browsing',
@@ -484,8 +482,8 @@ export const en = {
         a: '3D-printed pieces are made in 3–5 days and wall panels in 7 days, then shipped. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.',
       },
       {
-        q: 'When do I get my advance back?',
-        a: "If we can't deliver on time, or we cancel your order, we refund the full advance to the same bKash/Nagad number within 7 days.",
+        q: 'Do I pay anything before delivery?',
+        a: 'No. You pay when it arrives, in cash or by bKash to 01906369088.',
       },
       {
         q: 'What if it arrives damaged?',
@@ -496,9 +494,9 @@ export const en = {
   terms: {
     title: 'Terms',
     items: [
-      'A pre-order is confirmed once the ৳300 advance is verified.',
-      "If the advance doesn't arrive within 48 hours, the order is cancelled automatically.",
-      'If you cancel before production starts, your advance is refunded. Once production has started, the advance is not refundable.',
+      'We call you to confirm your order. You pay nothing before delivery.',
+      'You pay the full amount when it arrives, in cash or by bKash to 01906369088.',
+      'You can cancel free of charge before we start making your piece. Call or message us on WhatsApp.',
       'Damaged or defective items reported within 24 hours are replaced or refunded. Returns for change of mind: unused items within 3 days, in the original box; you pay the return delivery.',
       'Each piece is made to order, so colour, wood grain and print texture may vary slightly.',
       'Your phone number and address are used only for your order and delivery, never sold or shared.',
@@ -513,7 +511,7 @@ export const en = {
     menu: 'Menu',
     closeMenu: 'Close menu',
     story: 'Our story',
-    announcement: 'Pre-orders are open · Cash on delivery available',
+    announcement: 'No advance payment · Pay on delivery',
     columns: { shop: 'Shop', help: 'Help', company: 'Company' },
   },
   heroSlides: {
@@ -559,7 +557,7 @@ export const en = {
     },
     marketing: {
       title: 'Marketing',
-      text: 'Meta (Facebook) Pixel, to measure our ads. Used only if we run ads.',
+      text: 'Meta (Facebook) Pixel, to measure our ads and visits. Used only if you allow it.',
     },
   },
   cookies: {
@@ -600,7 +598,7 @@ export const en = {
         'Meta Pixel (for example _fbp)',
         'Marketing',
         'Meta Platforms',
-        'Measures our Facebook and Instagram ads; used only if we run ads.',
+        'Measures our Facebook and Instagram ads and visits; used only if you allow it.',
         'Set by Meta',
       ],
     ],
@@ -815,7 +813,7 @@ export const en = {
         {
           heading: 'What we collect',
           items: [
-            'Orders: your name, mobile number, delivery address, payment method, the bKash or Nagad Transaction ID for your advance, and any coupon you use.',
+            'Orders: your name, mobile number, delivery address, payment method, the bKash or Nagad Transaction ID if you pay that way, and any coupon you use.',
             'Interior design and construction requests: your name, mobile number, email if you give it, and the project details you describe (type, size, district, budget, start date, notes).',
             'Bulk and corporate quotes: company name, contact person, mobile number, email, the date you need the order by, and your notes.',
             'Order and quote tracking: the code and mobile number you type are used to find your order and are not stored.',
@@ -826,7 +824,7 @@ export const en = {
         {
           heading: 'Why we use it',
           items: [
-            'To confirm, make and deliver your order, and to check your advance payment.',
+            'To confirm, make and deliver your order, and to check your payment.',
             'To call or message you about your order or request.',
             'To stop spam and fraud, for example with the bot check on our forms.',
             'If you allow it, to understand which pages and products are used and which campaigns bring visitors.',
@@ -839,7 +837,7 @@ export const en = {
           items: [
             'The delivery courier receives your name, phone number and address to deliver your order.',
             'Cloudflare runs the bot check on our forms and receives your IP address and basic browser information.',
-            'Meta (Facebook) receives data only if you accept marketing cookies and we run ads.',
+            'Meta (Facebook) receives data only if you accept marketing cookies: the pages and products you view, and the value of an order. Never your name, phone number or address.',
             'WhatsApp receives only the messages you choose to send us.',
             'Our website and data are hosted by Microsoft Azure, in its Hong Kong data centre.',
             'We share information with authorities only when the law requires it.',
@@ -890,10 +888,9 @@ export const en = {
         {
           heading: 'Orders and payment',
           items: [
-            'A pre-order is confirmed once the ৳300 advance is verified.',
-            "If the advance doesn't arrive within 48 hours, the order is cancelled automatically.",
-            'You pay the rest in cash on delivery.',
-            'If we cannot verify your advance or cannot make your order, we cancel it and refund any advance you paid.',
+            'We call you to confirm your order. You pay nothing before delivery.',
+            'You pay the full amount when it arrives, in cash or by bKash to 01906369088.',
+            'If we cannot reach you or cannot make your order, we cancel it and tell you. For bulk and custom work, any advance is written in your quote, and we refund it if we cancel.',
           ],
         },
         {
@@ -905,7 +902,7 @@ export const en = {
         {
           heading: 'Cancellations, returns and refunds',
           items: [
-            'If you cancel before production starts, your advance is refunded. Once production has started, the advance is not refundable.',
+            'You can cancel free of charge before we start making your piece. Call or message us on WhatsApp.',
             'Returns, damaged items and refunds are covered in our Returns and refunds policy.',
           ],
         },
@@ -959,20 +956,19 @@ export const en = {
         {
           heading: 'Cancelling an order',
           items: [
-            'If you cancel before production starts, your advance is refunded. Once production has started, the advance is not refundable.',
-            "If the advance doesn't arrive within 48 hours, the order is cancelled automatically.",
+            'You can cancel free of charge before we start making your piece. Call or message us on WhatsApp.',
           ],
         },
         {
           heading: 'If we are late or cancel',
           items: [
-            "If we can't deliver on time, or we cancel your order, we refund the full advance to the same bKash/Nagad number within 7 days.",
+            "If we can't deliver on time, you can cancel free of charge. If you had already paid anything, we refund all of it within 7 days.",
           ],
         },
         {
           heading: 'How refunds are paid',
           items: [
-            'Advances are refunded to the bKash or Nagad number they came from.',
+            'Money paid by bKash or Nagad is refunded to the number it came from.',
             'Money paid in cash on delivery is refunded by bKash or Nagad, to a number you give us.',
           ],
         },
@@ -1010,16 +1006,16 @@ export const en = {
     craftHeading: 'Made to order in Dhaka',
     craftText:
       'Each piece is made after you order: wood is cut and finished in our workshop, and lamps and planters are 3D printed layer by layer. Every piece is checked before it leaves.',
-    processEyebrow: 'How pre-order works',
+    processEyebrow: 'How ordering works',
     steps: [
       {
-        title: 'Reserve with ৳300',
-        text: 'Pay a small advance by bKash or Nagad to confirm your piece.',
+        title: 'Order without paying',
+        text: 'Add it to your cart and place the order. We call you to confirm.',
       },
       { title: 'We make yours', text: 'Your piece is made and checked in 3–7 days.' },
       {
-        title: 'Pay the rest on delivery',
-        text: 'The courier brings it to your door. Pay the rest in cash.',
+        title: 'Pay on delivery',
+        text: 'The courier brings it to your door. Pay in cash or by bKash to 01906369088.',
       },
     ],
     roomsEyebrow: 'Inspiration',
@@ -1028,7 +1024,7 @@ export const en = {
     values: [
       { title: 'Made to order', text: 'Made for you after you order' },
       { title: 'Warm light', text: 'A soft glow for every room' },
-      { title: 'Cash on delivery', text: 'Or a ৳300 bKash advance' },
+      { title: 'Cash on delivery', text: 'Or bKash, when it arrives' },
       { title: 'Across Bangladesh', text: 'Delivered to all 64 districts' },
     ],
     businessEyebrow: 'For business',
@@ -1344,11 +1340,11 @@ export const en = {
       items: [
         {
           title: 'Cash on delivery',
-          text: 'Pay in cash when it arrives, or send a ৳300 bKash or Nagad advance and pay the rest on delivery.',
+          text: 'No advance. Pay when it arrives, in cash or by bKash to 01906369088.',
         },
         {
-          title: 'Refund if we are late',
-          text: "If we can't deliver on time, your advance is refunded within 7 days.",
+          title: 'Free to cancel if we are late',
+          text: "If we can't deliver on time, you can cancel and pay nothing.",
         },
         {
           title: 'Damage covered',
@@ -1362,7 +1358,7 @@ export const en = {
     },
     madeForYou: 'Made for you',
     timeline: [
-      { title: 'Today', text: 'Reserve with ৳300' },
+      { title: 'Today', text: 'Order, pay nothing now' },
       { title: 'Our workshop', text: 'Made for you in {days} days' },
       { title: 'Your door', text: 'Delivered in 1–4 days' },
     ],
