@@ -260,6 +260,8 @@ services:
       # One hop: Caddy. Client IPs drive rate limits and session metadata.
       TRUST_PROXY: '1'
       COOKIE_SECURE: 'true'
+      # Without this the gateway falls back to the fake verifier, which accepts any token.
+      TURNSTILE_DRIVER: cloudflare
       TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:?}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
