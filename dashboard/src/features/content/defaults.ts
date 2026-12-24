@@ -10,8 +10,8 @@ export type Localized = HomeContent['announcement'];
  */
 export const DEFAULT_HOME: HomeContent = {
   announcement: {
-    en: 'Pre-orders are open · ৳300 advance, the rest on delivery',
-    bn: 'প্রি-অর্ডার চলছে · ৳৩০০ অগ্রিম, বাকি টাকা ডেলিভারিতে',
+    en: 'No advance payment · Pay on delivery',
+    bn: 'কোনো অগ্রিম নেই · টাকা দেবেন ডেলিভারিতে',
   },
   hero: {
     eyebrow: {
@@ -56,8 +56,8 @@ export const DEFAULT_HOME: HomeContent = {
     },
     {
       icon: 'coins',
-      title: { en: '৳300 advance', bn: '৳৩০০ অগ্রিম' },
-      text: { en: 'The rest on delivery', bn: 'বাকি টাকা ডেলিভারিতে' },
+      title: { en: 'No advance', bn: 'অগ্রিম লাগে না' },
+      text: { en: 'Pay when it arrives', bn: 'টাকা দেবেন পণ্য হাতে পেয়ে' },
     },
     {
       icon: 'truck',
