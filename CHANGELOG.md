@@ -29,6 +29,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Fixed
 
+- Meta Pixel: the first page view and early events were lost because they came before Meta's script; they now wait for it. Meta's automatic button and form tracking is off.
 - 3D view: opening it no longer freezes the page (up to 1.4 s on a slow phone, now about 0.1 s): shadows are worked out in small steps and the room pictures unpacked in the background.
 - Phones: the buttons in the "Start a project" card no longer run past its edge or cut their text.
 - The cookie message no longer covers the buttons of "View in 3D" and "See it on your wall"; it waits until they close.
