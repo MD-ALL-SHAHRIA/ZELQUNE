@@ -25,12 +25,14 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Changed
 
+- The bot check stays out of sight unless Cloudflare needs the visitor to do something.
 - Product pages for ad visitors: on phones the price, the earlier price and "Add to cart" are on the first screen; the price comes before the description. A lower everyday price is shown quietly, with a brass hairline; red is kept for timed sales.
 - Ordering: product pages have one button, "Add to cart"; "Pre-order now" and the ৳300 advance are gone from the shop's words, terms and refund rules (English and Bangla). Customers pay when the piece arrives, in cash or by bKash.
 - Mallow Lamp: the 3D view and the phone camera show the new design (twelve petals, sand base, 24.2 × 24.2 cm), built from the final print files. `build.py` can hollow a spiral print the way the printer does (`spiral_mm`).
 
 ### Fixed
 
+- Production now really verifies the bot check with Cloudflare; the gateway was using its development stand-in.
 - Header: the menu links no longer run into the logo on laptops 1360 to 1440 px wide.
 - Meta Pixel: the first page view and early events were lost because they came before Meta's script; they now wait for it. Meta's automatic button and form tracking is off.
 - 3D view: opening it no longer freezes the page (up to 1.4 s on a slow phone, now about 0.1 s): shadows are worked out in small steps and the room pictures unpacked in the background.

@@ -14,6 +14,7 @@ interface TurnstileApi {
     options: {
       sitekey: string;
       language?: string;
+      appearance?: 'always' | 'execute' | 'interaction-only';
       callback(token: string): void;
       'expired-callback'(): void;
       'error-callback'(): void;
@@ -64,6 +65,8 @@ export function Turnstile({ lang, onToken }: { lang: 'en' | 'bn'; onToken(token:
       id = window.turnstile.render(box.current, {
         sitekey: SITE_KEY,
         language: lang,
+        // Seen only by the few visitors Cloudflare wants to ask something.
+        appearance: 'interaction-only',
         callback: (token) => report.current(token),
         'expired-callback': () => report.current(''),
         'error-callback': () => report.current(''),
@@ -75,5 +78,5 @@ export function Turnstile({ lang, onToken }: { lang: 'en' | 'bn'; onToken(token:
     };
   }, [lang]);
 
-  return SITE_KEY ? <div ref={box} className="min-h-16" /> : null;
+  return SITE_KEY ? <div ref={box} className="empty:hidden" /> : null;
 }
