@@ -14,13 +14,13 @@ export interface Model3d {
 }
 
 /** Raise it when a model file changes, so browsers fetch the new one. */
-export const MODELS_VERSION = 3;
+export const MODELS_VERSION = 4;
 
 export const MODELS: Record<string, Model3d | undefined> = {
   'ember-lamp': { room: 'bedside', bulb: 0.5, focus: [-0.35, 0.66] },
   'velora-lamp': { room: 'bedside', bulb: 0.55 },
   'velora-mini-lamp': { room: 'bedside', bulb: 0.55 },
-  'mallow-lamp': { room: 'bedside', bulb: 0.66, focus: [0.3, 0.5] },
+  'mallow-lamp': { room: 'bedside', bulb: 0.66, focus: [0.3, 0.55] },
   'arbora-lamp': { room: 'bedside', bulb: 0.42 },
   'lamp-no-03': { room: 'bedside', bulb: 0.65, focus: [0.35, 0.42] },
   'crescent-planter-set': { room: 'window', focus: [-0.4, 0.6] },

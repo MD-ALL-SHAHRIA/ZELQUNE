@@ -1,13 +1,19 @@
 {
   "parts": [
     {
-      "file": "Zelqune Lamp/Mallow - Lamp 04/STL files for printing/ZELQUNE_Buttercream_Base.stl",
-      "color": "buttercream"
+      "file": "Zelqune Lamp/Mallow - Lamp 04/FINAL PRINT READY/STL files/Mallow_Base.stl",
+      "color": "desert"
     },
     {
-      "file": "Zelqune Lamp/Mallow - Lamp 04/STL files for printing/ZELQUNE_Buttercream_Shade.stl",
-      "color": "buttercream_glow",
-      "loc": [0, 0, 76]
+      "file": "Zelqune Lamp/Mallow - Lamp 04/FINAL PRINT READY/STL files/Mallow_Inner_Tube.stl",
+      "color": "desert"
+    },
+    {
+      "file": "Zelqune Lamp/Mallow - Lamp 04/FINAL PRINT READY/STL files/Mallow_Shade.stl",
+      "color": "ivory_glow",
+      "spiral_mm": 0.9,
+      "flip": true,
+      "loc": [0, 0, 102]
     }
   ]
 }
