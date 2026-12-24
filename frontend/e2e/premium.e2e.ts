@@ -33,8 +33,12 @@ test('see it on your wall: opens with a sample wall and the piece can be resized
   await expect(dialog).toBeHidden();
 });
 
-test('the sticky purchase bar appears once the main button scrolls away', async ({ page }) => {
+test('the sticky purchase bar is there whenever the main button is off screen', async ({
+  page,
+}) => {
   await page.goto('/en/products/wave-shelf');
+  await expect(page.locator('[data-sticky-bar]')).toBeVisible();
+  await page.locator('[data-buy-cta]').scrollIntoViewIfNeeded();
   await expect(page.locator('[data-sticky-bar]')).toHaveCount(0);
   await page.getByTestId('related-products').scrollIntoViewIfNeeded();
   await expect(page.locator('[data-sticky-bar]')).toBeVisible();

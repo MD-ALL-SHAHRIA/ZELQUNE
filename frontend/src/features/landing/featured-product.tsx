@@ -41,6 +41,7 @@ export function FeaturedProduct({
   );
   const lead = copy?.short ?? (lang === 'bn' ? record?.descriptionBn : record?.descriptionEn);
   const link = href(lang, `/products/${product.slug}`);
+  const regular = product.fromPrice?.sale?.regularPaisa ?? product.fromPrice?.compareAtPaisa;
   return (
     <section className="glow relative overflow-hidden py-14 sm:py-32 lg:pb-28 lg:pt-36">
       <Container className="grid gap-16 lg:grid-cols-12 lg:items-center lg:gap-x-6">
@@ -97,6 +98,9 @@ export function FeaturedProduct({
             <p className="flex items-baseline gap-4 border-t border-ink/15 pt-6">
               <span className="font-display text-5xl font-medium leading-none sm:text-6xl">
                 {formatTaka(product.fromPrice.amountPaisa, lang)}
+                {regular ? (
+                  <del className="ml-4 text-[0.55em] text-stone">{formatTaka(regular, lang)}</del>
+                ) : null}
               </span>
             </p>
           ) : null}

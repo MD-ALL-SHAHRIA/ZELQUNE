@@ -16,7 +16,7 @@ export interface PairItem {
   name: string;
   image: { src: string; alt: string } | null;
   unitPricePaisa: number;
-  /** The regular price while a sale runs (shown struck through). */
+  /** The earlier or regular price (shown struck through). */
   regularPaisa: number | null;
 }
 

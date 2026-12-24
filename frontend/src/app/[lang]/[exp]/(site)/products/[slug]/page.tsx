@@ -120,7 +120,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             name: pairName,
             image: img ? { src: img.src, alt: img.alt } : null,
             unitPricePaisa: v.price.amountPaisa,
-            regularPaisa: v.price.sale?.regularPaisa ?? null,
+            regularPaisa: v.price.sale?.regularPaisa ?? v.price.compareAtPaisa ?? null,
           };
         }),
     )
@@ -243,9 +243,9 @@ export default async function ProductPage({ params }: { params: Params }) {
                   leadTimeDays={product.leadTimeDays}
                   leadTimeMinDays={product.leadTimeMinDays}
                 />
-                {description ? <Lead className="text-pretty">{description}</Lead> : null}
               </div>
               <Purchase
+                intro={description ? <Lead className="text-pretty">{description}</Lead> : undefined}
                 product={{
                   id: product.id,
                   variants: product.variants,

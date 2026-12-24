@@ -44,7 +44,7 @@ const label =
  * Price, finish swatches, the size, Add to cart, then the delivery card with the
  * estimate for the chosen finish. `afterCta` (server-rendered: confidence card, chat, cross-sell)
  * follows it. On phones a
- * slim bar with the price and the main button slides up once the buttons scroll out of view.
+ * slim bar with the price and the main button is there whenever the button itself is off screen.
  */
 export function Purchase({
   product,
@@ -52,6 +52,7 @@ export function Purchase({
   lang,
   copy,
   afterCta,
+  intro,
   sizeAction,
 }: {
   product: Pick<ProductDetail, 'id' | 'variants' | 'saleMode' | 'leadTimeDays'>;
@@ -59,6 +60,8 @@ export function Purchase({
   lang: Locale;
   copy: PurchaseCopy;
   afterCta?: React.ReactNode;
+  /** The description, read after the price. */
+  intro?: React.ReactNode;
   /** Beside the size (e.g. "See it on your wall"), where the size is decided. */
   sizeAction?: React.ReactNode;
 }) {
@@ -88,17 +91,14 @@ export function Purchase({
   const barRef = useRef<HTMLDivElement>(null);
   const [barVisible, setBarVisible] = useState(false);
 
-  // The sticky bar shows only after the main buttons have scrolled up out of view.
+  // The sticky bar shows whenever the main button is off screen, so a visitor from an ad sees the
+  // price and "Add to cart" on the first phone screen, under the photo.
   useEffect(() => {
     const el = ctaRef.current;
     if (!el) return;
-    // The root extends far below the viewport, so "not intersecting" means "scrolled past".
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry) setBarVisible(!entry.isIntersecting);
-      },
-      { rootMargin: '0px 0px 100000px 0px' },
-    );
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry) setBarVisible(!entry.isIntersecting);
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -136,6 +136,7 @@ export function Purchase({
     (lang === 'bn' ? a.nameBn : a.nameEn).localeCompare(lang === 'bn' ? b.nameBn : b.nameEn),
   );
   const price = variant?.price ? formatTaka(variant.price.amountPaisa, lang) : null;
+  const regular = variant?.price?.sale?.regularPaisa ?? variant?.price?.compareAtPaisa ?? null;
   const dims = variant?.dimensions;
   const cm = (mm: number) => formatNumber(Math.round(mm / 10), lang);
   const sizeText =
@@ -154,6 +155,7 @@ export function Purchase({
       ) : (
         <p className="text-danger">{copy.unavailable}</p>
       )}
+      {intro}
 
       {product.variants.length > 1 ? (
         <fieldset>
@@ -208,7 +210,12 @@ export function Purchase({
       ) : null}
 
       <div className="space-y-6">
-        <div ref={ctaRef} data-buy-cta-in-view={barVisible ? undefined : ''} className="grid gap-3">
+        <div
+          ref={ctaRef}
+          data-buy-cta
+          data-buy-cta-in-view={barVisible ? undefined : ''}
+          className="grid gap-3"
+        >
           <Button size="lg" disabled={busy || !variant?.price} onClick={() => buy()}>
             {copy.addToCart}
           </Button>
@@ -303,8 +310,13 @@ export function Purchase({
         >
           <div className="mx-auto flex max-w-[1440px] items-center gap-4 px-5 py-3 md:px-10">
             <div className="min-w-0 flex-1">
-              <p className="font-display text-[1.6rem] font-medium leading-none tabular-nums">
-                {price}
+              <p className="flex items-baseline gap-2.5 font-display font-medium leading-none tabular-nums">
+                <span className={cn('text-[1.6rem]', variant?.price?.sale && 'text-sale')}>
+                  {price}
+                </span>
+                {regular ? (
+                  <del className="text-base text-stone">{formatTaka(regular, lang)}</del>
+                ) : null}
               </p>
               {variant && product.variants.length > 1 ? (
                 <p className="mt-1 truncate text-xs text-stone">{finishName(variant)}</p>

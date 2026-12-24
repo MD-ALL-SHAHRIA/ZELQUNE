@@ -50,7 +50,7 @@ export function PriceTag({
             page
               ? 'font-display text-[2.6rem] font-medium leading-none sm:text-[2.9rem]'
               : 'text-[0.85rem] tracking-wide text-ink/85',
-            off && 'text-sale',
+            price.sale && off && 'text-sale',
           )}
         >
           {from ? fill(copy.from, { price: amount }) : amount}
@@ -73,7 +73,13 @@ export function PriceTag({
             page ? 'text-[0.8rem]' : 'justify-end text-xs',
           )}
         >
-          <span className="bg-sale-fill px-2 py-0.5 font-medium uppercase tracking-[0.12em] text-ivory [:lang(bn)_&]:normal-case [:lang(bn)_&]:tracking-normal">
+          {/* A timed sale speaks in red; a lower everyday price stays quiet, with a brass hairline. */}
+          <span
+            className={cn(
+              'px-2 py-0.5 font-medium uppercase tracking-[0.12em] [:lang(bn)_&]:normal-case [:lang(bn)_&]:tracking-normal',
+              price.sale ? 'bg-sale-fill text-ivory' : 'border border-brass/70 text-ink',
+            )}
+          >
             {price.sale?.flash ? `${copy.flashSale} · ` : ''}
             {fill(copy.off, { n: formatNumber(off, lang) })}
           </span>

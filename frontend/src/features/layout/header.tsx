@@ -91,8 +91,8 @@ export function Header({
             <Logo className="gap-2.5 [&>span]:text-[1.06rem] [&>svg]:h-6 lg:gap-3.5 lg:[&>span]:text-[1.45rem] lg:[&>svg]:h-[2.1rem]" />
           </Link>
 
-          <div className="flex items-center justify-end gap-0.5 lg:gap-5 xl:gap-8">
-            <ul className="hidden items-center gap-6 min-[1360px]:flex min-[1360px]:gap-9">
+          <div className="flex items-center justify-end gap-0.5 lg:gap-5">
+            <ul className="hidden items-center gap-6 min-[1440px]:flex">
               {services.map((l) => (
                 <li key={l.href}>
                   <ActiveLink {...l} />
