@@ -22,6 +22,10 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 - `infra/scripts/restore-test.sh`: a weekly proof that the newest backup restores, into a throwaway database with no network. `backup.sh` can copy each backup off the server (`BACKUP_REMOTE`, an rclone remote).
 - docs/deploy.md: build on the Mac and send the images to the server (a 4 GB server cannot build), swap, one-off commands with `run --rm`, the owner seed command, Cloudflare caching rules, monitoring, measured memory and restore times.
 
+### Changed
+
+- Mallow Lamp: the 3D view and the phone camera show the new design (twelve petals, sand base, 24.2 × 24.2 cm), built from the final print files. `build.py` can hollow a spiral print the way the printer does (`spiral_mm`).
+
 ### Fixed
 
 - 3D view: opening it no longer freezes the page (up to 1.4 s on a slow phone, now about 0.1 s): shadows are worked out in small steps and the room pictures unpacked in the background.
