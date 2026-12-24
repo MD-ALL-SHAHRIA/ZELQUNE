@@ -240,8 +240,19 @@ export const bn: Dictionary = {
   },
   product: {
     whatYouGetHeading: 'কী পাচ্ছেন',
-    variants: { WALNUT: 'ওয়ালনাট (গাঢ়)', NATURAL: 'ন্যাচারাল (হালকা)' },
+    variants: {
+      WALNUT: 'ওয়ালনাট (গাঢ়)',
+      NATURAL: 'ন্যাচারাল (হালকা)',
+      FULL_SET: 'পুরো সেট',
+      SPIRAL: 'শুধু স্পাইরাল',
+      TIDE: 'শুধু টাইড',
+      DRAPE: 'শুধু ড্রেপ',
+      TULIP: 'শুধু টিউলিপ',
+      GLOBE: 'শুধু গ্লোব',
+      BARREL: 'শুধু ব্যারেল',
+    },
     variantLabel: 'ফিনিশ',
+    pieceLabel: 'সেট বা একটি',
     badge: {
       PRE_ORDER: 'প্রি-অর্ডার · {days} দিনে তৈরি হয়ে পাঠানো হবে',
       MADE_TO_ORDER: 'অর্ডারে বানানো · {days} দিন',
@@ -1170,6 +1181,7 @@ export const bn: Dictionary = {
     priceAsc: 'দাম: কম থেকে বেশি',
     priceDesc: 'দাম: বেশি থেকে কম',
     finishes: '{n}টি ফিনিশ',
+    singleFrom: 'একটি টব {price} থেকে',
     clear: 'ফিল্টার মুছুন',
     categoryLines: {
       'wall-panels': 'ফিচার ওয়ালের জন্য খোদাই করা কাঠ আর উষ্ণ আলো।',

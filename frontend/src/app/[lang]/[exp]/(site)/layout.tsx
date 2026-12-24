@@ -1,3 +1,4 @@
+import { withSetPrices } from '@/features/catalog/listing-data';
 import { productPhotos } from '@/features/cart/line-photo';
 import { WhatsappFab } from '@/features/chat/whatsapp-fab';
 import { Footer } from '@/features/layout/footer';
@@ -25,7 +26,9 @@ export default async function SiteLayout({
   // search finds only pages.
   const [categories, products, content, sale] = await Promise.all([
     listCategories().catch(() => []),
-    listProducts(segment).catch(() => []),
+    listProducts(segment)
+      .then((list) => withSetPrices(list, segment))
+      .catch(() => []),
     getHomeContent(),
     getActiveSale(),
   ]);

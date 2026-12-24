@@ -159,6 +159,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 ### Product page
 
 - **Variant label:** Finish
+- **Set or single pots (planter sets):** Set or single · Full set · Spiral only · Tide only · Drape only · Tulip only · Globe only · Barrel only
 - **Delivery estimate:** Your district · Choose a district · Delivery to {district}: {fee} · We couldn't load the delivery fee. Please try again.
 - **Added:** Added to cart
 - **Quantity limit:** Up to {max} per item
@@ -377,6 +378,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Availability:** Availability · All · Pre-order · Made to order · In stock
 - **Sort:** Sort · Featured · Price: low to high · Price: high to low
 - **Finishes:** {n} finishes
+- **Single pots (sets, under the price):** Single pots from {price}
 - **Clear:** Clear filters
 
 ### Home services

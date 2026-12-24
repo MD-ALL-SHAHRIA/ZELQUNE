@@ -13,11 +13,12 @@ import { CopyText } from '@/shared/ui/copy-text';
 import { Select } from '@/shared/ui/field';
 import { useLazyShippingEstimateQuery } from '@/store/api';
 import { arrivalDate, formatArrival } from './arrival';
-import { finishColor, variantValue } from './finishes';
+import { finishColor, FULL_SET, soldByPiece, variantValue } from './finishes';
 
 export interface PurchaseCopy {
   price: PriceCopy;
   variantLabel: string;
+  pieceLabel: string;
   variants: Record<string, string | undefined>;
   addToCart: string;
   deliveryFee: string;
@@ -143,6 +144,7 @@ export function Purchase({
     dims?.widthMm && dims.heightMm
       ? fill(copy.size, { w: cm(dims.widthMm), h: cm(dims.heightMm) })
       : null;
+  const byPiece = soldByPiece(product.variants);
   const finishName = (v: (typeof product.variants)[number]) => {
     const value = variantValue(v);
     return copy.variants[value] ?? value;
@@ -160,7 +162,7 @@ export function Purchase({
       {product.variants.length > 1 ? (
         <fieldset>
           <legend className="mb-3 flex w-full items-baseline gap-3">
-            <span className={label}>{copy.variantLabel}</span>
+            <span className={label}>{byPiece ? copy.pieceLabel : copy.variantLabel}</span>
             {variant ? (
               <span aria-hidden className="text-sm text-ink">
                 {finishName(variant)}
@@ -173,7 +175,10 @@ export function Purchase({
               return (
                 <label
                   key={v.id}
-                  className="group/finish flex cursor-pointer items-center gap-3 border border-line bg-paper px-3 py-3 transition-colors duration-300 hover:border-ink/40 has-[:checked]:border-ink has-[:checked]:bg-surface has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
+                  className={cn(
+                    'group/finish flex cursor-pointer items-center gap-3 border border-line bg-paper px-3 py-3 transition-colors duration-300 hover:border-ink/40 has-[:checked]:border-ink has-[:checked]:bg-surface has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2',
+                    value === FULL_SET && 'col-span-2',
+                  )}
                 >
                   <input
                     type="radio"
@@ -186,12 +191,19 @@ export function Purchase({
                     }}
                     className="sr-only"
                   />
-                  <span
-                    aria-hidden
-                    className="size-7 shrink-0 rounded-full ring-1 ring-ink/15 ring-offset-2 ring-offset-paper transition-shadow group-has-[:checked]/finish:ring-ink"
-                    style={{ background: finishColor(value) }}
-                  />
-                  <span className="min-w-0 text-sm leading-snug">{finishName(v)}</span>
+                  {byPiece ? null : (
+                    <span
+                      aria-hidden
+                      className="size-7 shrink-0 rounded-full ring-1 ring-ink/15 ring-offset-2 ring-offset-paper transition-shadow group-has-[:checked]/finish:ring-ink"
+                      style={{ background: finishColor(value) }}
+                    />
+                  )}
+                  <span className="min-w-0 flex-1 text-sm leading-snug">{finishName(v)}</span>
+                  {byPiece && v.price ? (
+                    <span className="shrink-0 text-sm tabular-nums text-ink/80">
+                      {formatTaka(v.price.amountPaisa, lang)}
+                    </span>
+                  ) : null}
                 </label>
               );
             })}

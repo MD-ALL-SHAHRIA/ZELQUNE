@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { type Locale } from '@/i18n/config';
 import { type Dictionary } from '@/i18n/dictionaries/en';
-import { fill, formatNumber } from '@/i18n/format';
+import { fill, formatNumber, formatTaka } from '@/i18n/format';
 import { type ProductDetail, type ProductSummary } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
 import { href } from '@/shared/lib/site';
@@ -30,7 +30,7 @@ export function ProductCard({
   sizes = DEFAULT_SIZES,
   headingLevel = 'h3',
 }: {
-  product: ProductSummary;
+  product: ProductSummary & { singleFromPaisa?: number };
   lang: Locale;
   dict: Dictionary;
   /** Finish option values (e.g. WALNUT, NATURAL); swatches are shown when known. */
@@ -119,6 +119,11 @@ export function ProductCard({
             )}
           </CopyText>
         </p>
+        {product.singleFromPaisa ? (
+          <p className="text-xs text-stone">
+            {fill(dict.listing.singleFrom, { price: formatTaka(product.singleFromPaisa, lang) })}
+          </p>
+        ) : null}
         {finishes.length ? (
           <div className="flex items-center gap-2.5 text-xs text-stone">
             <span className="flex -space-x-0.5" aria-hidden>
