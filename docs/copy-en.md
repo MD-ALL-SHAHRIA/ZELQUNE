@@ -21,11 +21,11 @@
 - **Hero heading:** Sculptural pieces and gentle light, for rooms that tell a _quiet story._ (the last words set in italic)
 - **Hero button:** Explore the collection
 - **Hero subline:** Lamps, planters and wall pieces, made to order in Dhaka.
-- **Button:** Pre-order now
+- **Button:** Shop now
 - **Three benefits:**
   - **Made to order:** every piece is made with care after you order.
   - **Warm light:** a soft, warm glow that turns wood into a lamp.
-  - **Small advance:** just ৳300 upfront, the rest when it arrives.
+  - **No advance:** you pay when it arrives.
 - **Bulk banner:** Need several for an office, café, restaurant or corporate gift? [Request a bulk quote]
 
 ## Product page: Alo-Arch Panel
@@ -44,8 +44,8 @@
   - Made to order: "Made to order · 3–5 days"
   - In stock: "In stock · delivered in 1–3 days" (only when actually in stock)
 - **Delivery fee field:** Delivery fee: shown when you choose your area
-- **Pre-order note (small box):** This is a pre-order, made for you. Pay cash on delivery, or a ৳300 advance and the rest on delivery. If we can't deliver on time, any advance is refunded in full.
-- **Buttons:** Add to cart · Pre-order now
+- **Pre-order note (small box):** Made for you after you order. No advance: pay when it arrives, in cash or by bKash to 01906369088.
+- **Buttons:** Add to cart
 
 ## Checkout
 
@@ -57,7 +57,7 @@
   - **Pick up from our workshop:** Collect it from our workshop in Dhaka; we call you when it is ready. · Free
 - **Payment:**
   - **bKash/Nagad advance:** Open bKash or Nagad, choose Send Money and send ৳300 to the number shown at checkout. Then type the Transaction ID from the confirmation message below. · Copy number · Copied
-  - **Cash on delivery:** Pay the full amount in cash when it arrives, no advance. We call you to confirm the order.
+  - **Cash on delivery:** No advance. Pay the full amount when it arrives, in cash or by bKash to 01906369088. We call you to confirm the order.
 - **Transaction ID field:** Transaction ID (e.g. 9AB1C2D3EF)
 - **Summary:** Items · Delivery · Total · Pay now (advance) · Pay on delivery
 - **Button:** Place order
@@ -72,7 +72,7 @@
 ## Order placed
 
 - **Heading:** Thank you! We've received your order
-- **Text:** Your order code is **{code}**. Keep it to track your order. We'll check your payment and confirm by SMS.
+- **Text:** Your order code is **{code}**. Keep it to track your order. We'll call you to confirm it.
 - **Buttons:** Track order · Keep browsing
 
 ## Track order
@@ -114,14 +114,14 @@
 - **Can I put a real plant in a planter?** Yes. Each planter's page says whether it has drainage holes. If it has none, keep the plant in a small nursery pot inside it, or water lightly.
 - **How do I care for it?** Wipe with a soft, dry cloth. Keep it away from standing water, strong sun and heat.
 - **How long does delivery take?** 3D-printed pieces are made in 3–5 days and wall panels in 7 days, then shipped. The courier takes 1–2 days in Dhaka and 2–4 days outside Dhaka.
-- **When do I get my advance back?** If we can't deliver on time, or we cancel your order, we refund the full advance to the same bKash/Nagad number within 7 days.
+- **Do I pay anything before delivery?** No. You pay when it arrives, in cash or by bKash to 01906369088.
 - **What if it arrives damaged?** Tell us within 24 hours of delivery with a photo or video, and we'll replace it or refund you.
 
 ## Terms and returns (summary)
 
-- A pre-order is confirmed once the ৳300 advance is verified.
-- If the advance doesn't arrive within 48 hours, the order is cancelled automatically.
-- If you cancel before production starts, your advance is refunded. Once production has started, the advance is not refundable.
+- We call you to confirm your order. You pay nothing before delivery.
+- You pay the full amount when it arrives, in cash or by bKash to 01906369088.
+- You can cancel free of charge before we start making your piece. Call or message us on WhatsApp.
 - Damaged or defective items reported within 24 hours are replaced or refunded. Returns for change of mind: unused items within 3 days, in the original box; you pay the return delivery.
 - Each piece is made to order, so colour, wood grain and print texture may vary slightly.
 - Your phone number and address are used only for your order and delivery, never sold or shared.
@@ -211,7 +211,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Footer columns:** Shop · Help · Company
 - **Footer invitation:** Start a project · Let’s bring warmth to your space. · Tell us about your home, shop or café. We design it, make the woodwork and light in our workshop, and install it. · Book a design consultation · Shop the collection
 - **Footer details:** Designed and made in Dhaka, Bangladesh · Call · Email · Follow · Back to top
-- **Announcement:** Pre-orders are open · Cash on delivery available
+- **Announcement:** No advance payment · Pay on delivery
 
 ### Landing page
 
@@ -226,18 +226,18 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Craft eyebrow:** The making
 - **Craft heading:** Made to order in Dhaka
 - **Craft text:** Each piece is made after you order: wood is cut and finished in our workshop, and lamps and planters are 3D printed layer by layer. Every piece is checked before it leaves.
-- **Process eyebrow:** How pre-order works
+- **Process eyebrow:** How ordering works
 - **Process steps:**
-  - **Reserve with ৳300:** Pay a small advance by bKash or Nagad to confirm your piece.
+  - **Order without paying:** Add it to your cart and place the order. We call you to confirm.
   - **We make yours:** Your piece is made and checked in 3–7 days.
-  - **Pay the rest on delivery:** The courier brings it to your door. Pay the rest in cash.
+  - **Pay on delivery:** The courier brings it to your door. Pay in cash or by bKash to 01906369088.
 - **Rooms eyebrow:** Inspiration
 - **Rooms heading:** Warmth for every room
 - **Room names:** Living room · Bedroom · Café · Office
 - **Values:**
   - **Made to order:** Made for you after you order
   - **Warm light:** A soft glow for every room
-  - **Cash on delivery:** Or a ৳300 bKash advance
+  - **Cash on delivery:** Or bKash, when it arrives
   - **Across Bangladesh:** Delivered to all 64 districts
 - **Business eyebrow:** For business
 - **Sample photo note:** Sample photo, for inspiration.
@@ -479,11 +479,11 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
   - **Warm light:** Soft warm-white LEDs that make the wood glow.
   - **3D printed:** Lamps and planters are printed in-house in matte PLA, layer by layer.
 - **Trust:** Why Zelqune · Buy with confidence
-  - **Cash on delivery:** Pay in cash when it arrives, or send a ৳300 bKash or Nagad advance and pay the rest on delivery.
-  - **Refund if we are late:** If we can't deliver on time, your advance is refunded within 7 days.
+  - **Cash on delivery:** No advance. Pay when it arrives, in cash or by bKash to 01906369088.
+  - **Free to cancel if we are late:** If we can't deliver on time, you can cancel and pay nothing.
   - **Damage covered:** Tell us within 24 hours with a photo and we replace it or refund you.
   - **Made in Dhaka:** Designed and made in our own workshop. Dhaka, Bangladesh.
-- **Product timeline:** Made for you · Today: Reserve with ৳300 · Our workshop: Made for you in 3–5 days · Your door: Delivered in 1–4 days
+- **Product timeline:** Made for you · Today: Order, pay nothing now · Our workshop: Made for you in 3–5 days · Your door: Delivered in 1–4 days
 - **Wall preview:** See it on your wall · Add a photo of your wall, then drag and resize the piece. Your photo stays on your phone. · Choose a photo · Try a sample wall · Size · Reset · Save image · Drag to move · use the slider to resize
 - **WhatsApp:** Chat on WhatsApp · Hello Zelqune, I have a question about {item}
 - **Statement:** Wood, light and space, made for the way Bangladesh lives.
@@ -568,7 +568,7 @@ This policy explains what personal information Zelqune collects through this web
 
 **What we collect**
 
-- Orders: your name, mobile number, delivery address, payment method, the bKash or Nagad Transaction ID for your advance, and any coupon you use.
+- Orders: your name, mobile number, delivery address, payment method, the bKash or Nagad Transaction ID if you pay that way, and any coupon you use.
 - Interior design and construction requests: your name, mobile number, email if you give it, and the project details you describe (type, size, district, budget, start date, notes).
 - Bulk and corporate quotes: company name, contact person, mobile number, email, the date you need the order by, and your notes.
 - Order and quote tracking: the code and mobile number you type are used to find your order and are not stored.
@@ -577,7 +577,7 @@ This policy explains what personal information Zelqune collects through this web
 
 **Why we use it**
 
-- To confirm, make and deliver your order, and to check your advance payment.
+- To confirm, make and deliver your order, and to check your payment.
 - To call or message you about your order or request.
 - To stop spam and fraud, for example with the bot check on our forms.
 - If you allow it, to understand which pages and products are used and which campaigns bring visitors.
@@ -629,10 +629,9 @@ These terms apply when you use this website or order from Zelqune. Please read t
 
 **Orders and payment**
 
-- A pre-order is confirmed once the ৳300 advance is verified.
-- If the advance doesn't arrive within 48 hours, the order is cancelled automatically.
-- You pay the rest in cash on delivery.
-- If we cannot verify your advance or cannot make your order, we cancel it and refund any advance you paid.
+- We call you to confirm your order. You pay nothing before delivery.
+- You pay the full amount when it arrives, in cash or by bKash to 01906369088.
+- If we cannot reach you or cannot make your order, we cancel it and tell you. For bulk and custom work, any advance is written in your quote, and we refund it if we cancel.
 
 **Delivery**
 
@@ -640,7 +639,7 @@ These terms apply when you use this website or order from Zelqune. Please read t
 
 **Cancellations, returns and refunds**
 
-- If you cancel before production starts, your advance is refunded. Once production has started, the advance is not refundable.
+- You can cancel free of charge before we start making your piece. Call or message us on WhatsApp.
 - Returns, damaged items and refunds are covered in our Returns and refunds policy.
 
 **Interior design, construction and bulk orders**
@@ -678,16 +677,15 @@ How to cancel an order, return an item or get your money back.
 
 **Cancelling an order**
 
-- If you cancel before production starts, your advance is refunded. Once production has started, the advance is not refundable.
-- If the advance doesn't arrive within 48 hours, the order is cancelled automatically.
+- You can cancel free of charge before we start making your piece. Call or message us on WhatsApp.
 
 **If we are late or cancel**
 
-- If we can't deliver on time, or we cancel your order, we refund the full advance to the same bKash/Nagad number within 7 days.
+- If we can't deliver on time, you can cancel free of charge. If you had already paid anything, we refund all of it within 7 days.
 
 **How refunds are paid**
 
-- Advances are refunded to the bKash or Nagad number they came from.
+- Money paid by bKash or Nagad is refunded to the number it came from.
 - Money paid in cash on delivery is refunded by bKash or Nagad, to a number you give us.
 
 **How to ask**
@@ -713,9 +711,9 @@ How to cancel an order, return an item or get your money back.
 - **cart browse:** Browse the shop
 - **order placed reassure:** Your order is saved. If anything is unclear, message us on WhatsApp with your order code.
 - **order placed next heading:** What happens next
-- **order placed next step:** We check your bKash or Nagad advance and confirm your order.
+- **order placed next step:** We call you to confirm your order. There is nothing to pay now.
 - **order placed next step:** We make your piece. 3D-printed pieces are made in 3–5 days and wall panels in 7 days, then shipped.
-- **order placed next step:** The courier delivers it, and you pay the rest in cash on delivery.
+- **order placed next step:** The courier delivers it, and you pay then, in cash or by bKash to 01906369088.
 - **required (checkout error):** This field is needed. Please fill it in.
 - **generic (checkout error):** Our server had a problem; it is not your fault. Your details are still here. Try again in a minute, or message us on WhatsApp.
 - **outOfStock (checkout error):** This item is out of stock right now. Remove it from your cart or choose another finish.
