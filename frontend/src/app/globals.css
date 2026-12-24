@@ -376,7 +376,7 @@ html[lang='bn'] .font-display .italic {
   }
 }
 
-/* Motion after the reference study (ease and distances): letter-by-letter headings and the
+/* Motion after the reference study (ease and distances): word-by-word headings and the
    button label roll. Reduced motion keeps everything still. */
 .split-piece {
   display: inline-block;
@@ -420,28 +420,15 @@ html[lang='bn'] .font-display .italic {
   }
 }
 
-/* Photos open up as they arrive (clip from the edges, then settle from a slight zoom), tied to
-   scroll with CSS only. */
+/* Photos settle from a slight zoom as they arrive, tied to scroll with CSS only. Transforms only:
+   an animated clip-path repainted the whole photo on every frame of the scroll. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .media-reveal {
-      animation: media-open linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 35%;
-    }
     .media-reveal > img {
       animation: media-settle linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 55%;
     }
-  }
-}
-@keyframes media-open {
-  from {
-    clip-path: inset(12% 5% 0 5%);
-  }
-  to {
-    clip-path: inset(0);
   }
 }
 @keyframes media-settle {
@@ -583,14 +570,6 @@ html[lang='bn'] .font-display .italic {
   .glide:focus-within .loop-run {
     animation-play-state: paused;
   }
-}
-/* The arc (glide-arc.tsx): 3D only once the script has taken over. */
-.glide[data-arc] {
-  perspective: 1400px;
-}
-.glide[data-arc] .loop-run,
-.glide[data-arc] .loop-run > ul {
-  transform-style: preserve-3d;
 }
 @media (prefers-reduced-motion: reduce) {
   .glide {

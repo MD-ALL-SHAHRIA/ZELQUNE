@@ -48,7 +48,8 @@ html[lang='bn'] .hero-slides .light-word { font-family: inherit; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); }
 .hero-slides .spark-spoke { opacity: .35; }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-slides .spark-spoke { animation: spark 1.2s linear infinite; animation-delay: calc(var(--s) * 150ms - 1.2s); }
+  .hero-slides .spark-spoke { animation: spark 1.2s linear 4; animation-delay: calc(var(--s) * 150ms - 1.2s); }
+  .hero-slides[data-away] * { animation-play-state: paused !important; }
 }
 @keyframes spark { 0% { opacity: 1; } 100% { opacity: .2; } }
 /* Same path as the old clip: closed, then a frame 20% x 36% in the centre at 25%, then open. */

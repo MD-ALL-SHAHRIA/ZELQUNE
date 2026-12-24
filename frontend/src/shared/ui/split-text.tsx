@@ -2,13 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-const BANGLA = /[ঀ-৿]/;
 /** The whole heading takes at most this long to finish its wave, however long it is. */
 const MAX_WAVE_MS = 700;
 
 /**
- * A heading that writes itself in when it scrolls into view: each letter (each word in Bangla,
- * whose joined letters must never be split) fades up in a short wave. Screen readers get the
+ * A heading that writes itself in when it scrolls into view: its words fade up in a short wave
+ * (whole words: a layer per letter made scrolling stutter, and Bangla letters must not be split). Screen readers get the
  * plain sentence once. Server HTML shows the text; only headings still below the fold are hidden
  * before they animate, and reduced motion skips it all (globals.css).
  */
@@ -35,11 +34,8 @@ export function SplitText({ text }: { text: string }) {
     return () => io.disconnect();
   }, []);
 
-  const byWord = BANGLA.test(text);
   const words = text.split(/\s+/).filter(Boolean);
-  const count = byWord ? words.length : words.reduce((n, w) => n + Array.from(w).length, 0);
-  const step = Math.min(byWord ? 70 : 24, MAX_WAVE_MS / Math.max(count, 1));
-  let i = 0;
+  const step = Math.min(70, MAX_WAVE_MS / Math.max(words.length, 1));
 
   return (
     <span
@@ -53,22 +49,11 @@ export function SplitText({ text }: { text: string }) {
       <span aria-hidden>
         {words.map((word, w) => (
           <span key={w}>
-            <span className="inline-block whitespace-nowrap">
-              {byWord ? (
-                <span className="split-piece" style={{ '--i': i++ } as React.CSSProperties}>
-                  {word}
-                </span>
-              ) : (
-                Array.from(word).map((ch, c) => (
-                  <span
-                    key={c}
-                    className="split-piece"
-                    style={{ '--i': i++ } as React.CSSProperties}
-                  >
-                    {ch}
-                  </span>
-                ))
-              )}
+            <span
+              className="split-piece whitespace-nowrap"
+              style={{ '--i': w } as React.CSSProperties}
+            >
+              {word}
             </span>
             {w < words.length - 1 ? ' ' : null}
           </span>
