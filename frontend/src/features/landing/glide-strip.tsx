@@ -6,7 +6,6 @@ import { type Locale } from '@/i18n/config';
 import { type Dictionary } from '@/i18n/dictionaries/en';
 import { type ProductSummary } from '@/shared/api/types';
 import { href } from '@/shared/lib/site';
-import { GlideArc } from './glide-arc';
 
 /**
  * The collection, always quietly on the move: arch-framed pieces glide sideways under the trust
@@ -31,7 +30,7 @@ export function GlideStrip({
   const run = (copy: boolean) => (
     <ul aria-hidden={copy || undefined} className="flex shrink-0 gap-5 pr-5 sm:gap-8 sm:pr-8">
       {pieces.map((p) => (
-        <li key={p.slug} className="glide-item w-[9.5rem] shrink-0 sm:w-[13rem]">
+        <li key={p.slug} className="w-[9.5rem] shrink-0 sm:w-[13rem]">
           <Link
             href={href(lang, `/products/${p.slug}`)}
             tabIndex={copy ? -1 : undefined}
@@ -55,11 +54,15 @@ export function GlideStrip({
     </ul>
   );
   return (
-    <GlideArc label={dict.shop.title}>
+    <section
+      aria-label={dict.shop.title}
+      data-loop
+      className="glide overflow-hidden py-14 sm:py-20"
+    >
       <div className="loop-run flex w-max">
         {run(false)}
         {run(true)}
       </div>
-    </GlideArc>
+    </section>
   );
 }

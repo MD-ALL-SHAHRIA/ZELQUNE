@@ -34,6 +34,10 @@ export function RibbonMotion({ children }: { children: ReactNode }) {
     let lastY = window.scrollY;
     let last = performance.now();
     let frame = 0;
+    // Measured when it changes, not on every frame (reading it mid-frame forces a layout).
+    let half = t.scrollWidth / 2;
+    const sized = new ResizeObserver(() => (half = t.scrollWidth / 2));
+    sized.observe(t);
 
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -50,7 +54,6 @@ export function RibbonMotion({ children }: { children: ReactNode }) {
         v += (rest - v) * Math.min(1, dt * (hover ? 5 : 2.2));
         x += v * dt;
       }
-      const half = t.scrollWidth / 2;
       if (half > 0) {
         x %= half;
         if (x > 0) x -= half;
@@ -108,6 +111,7 @@ export function RibbonMotion({ children }: { children: ReactNode }) {
     return () => {
       stop();
       seen.disconnect();
+      sized.disconnect();
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerup', up);

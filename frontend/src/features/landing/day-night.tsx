@@ -68,7 +68,7 @@ export function DayNight({ dict }: { dict: Dictionary }) {
       </div>
       {/* Heading on the seam, against the top edge so it stays clear of the lamps. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center px-5">
-        <div className="reveal max-w-[46rem] bg-paper/90 px-7 py-8 text-center backdrop-blur-sm sm:px-12 sm:py-10">
+        <div className="reveal max-w-[46rem] bg-paper/95 px-7 py-8 text-center sm:px-12 sm:py-10">
           <Eyebrow className="mb-4">{l.dayNightEyebrow}</Eyebrow>
           <Heading level="h3" className="sm:text-[2.4rem]">
             <SplitText text={l.dayNightHeading} />

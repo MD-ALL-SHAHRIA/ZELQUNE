@@ -343,7 +343,8 @@ export function HeroSlides({
   const root = useRef<HTMLDivElement>(null);
   const swipe = useRef<number | null>(null);
   const [engaged, setEngaged] = useState(false);
-  const running = ready && engaged && !paused && !held && !still && slides.length > 1;
+  const [away, setAway] = useState(false);
+  const running = ready && engaged && !away && !paused && !held && !still && slides.length > 1;
 
   useEffect(() => {
     let timer = 0;
@@ -373,6 +374,16 @@ export function HeroSlides({
     };
   }, []);
 
+  // Scrolled past: the slides and every animation in them rest (hero.tsx, [data-away]). Left
+  // running, they made the browser redraw on every frame of the whole page's scroll.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const seen = new IntersectionObserver(([e]) => setAway(!e?.isIntersecting));
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
+
   useEffect(() => {
     if (!running) return;
     const timer = window.setTimeout(() => {
@@ -387,6 +398,7 @@ export function HeroSlides({
   return (
     <div
       ref={root}
+      data-away={away || undefined}
       className="hero-slides relative isolate grid min-h-[min(calc(100svh-12.75rem),46rem)] overflow-hidden bg-espresso text-ivory lg:h-[calc(100svh-11.5rem)] lg:min-h-[42rem] lg:max-h-[52rem]"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
       onPointerLeave={() => setHeld(false)}
