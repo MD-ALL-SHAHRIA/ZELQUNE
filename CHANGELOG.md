@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Added
 
+- Planter sets can be bought whole or one pot at a time, each with its own price; cards, the home row and search show the set's price.
 - 3D view: real plants in real soil, with sun shining through leaves that stir in a soft breeze; prints with a matte, slightly uneven surface; room objects placed so phones show them too; a slower opening in which the lamp comes on.
 - "In your room" in the 3D view on iPhone and Android: the piece stands on the customer's own table at its real size, through the phone's camera.
 - 3D view: the rooms look like photographs: scanned objects, photographed wood, stone and linen, a real garden outside the window, a table that mirrors the room, and the piece lit by the light of its own room.

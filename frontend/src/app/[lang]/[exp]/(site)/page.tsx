@@ -13,6 +13,7 @@ import { ShopTheRoom } from '@/features/landing/shop-the-room';
 import { Statement } from '@/features/landing/statement';
 import { TrustBand } from '@/features/trust/trust-band';
 import { TrustStrip } from '@/features/trust/trust-strip';
+import { withSetPrices } from '@/features/catalog/listing-data';
 import { getProduct, listCategories, listProducts } from '@/shared/api/server';
 import { getHomeContent, withContent } from '@/shared/api/content';
 import { ClientsStrip } from '@/features/showcase/clients-strip';
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: { params: PageParams }): Prom
 export default async function Home({ params }: { params: PageParams }) {
   const { lang, segment, dict: base } = await resolvePage(params);
   const [products, categories, content] = await Promise.all([
-    listProducts(segment),
+    listProducts(segment).then((list) => withSetPrices(list, segment)),
     listCategories(),
     getHomeContent(),
   ]);

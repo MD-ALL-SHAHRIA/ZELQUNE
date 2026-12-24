@@ -258,6 +258,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                 copy={{
                   price: priceCopy(dict),
                   variantLabel: dict.product.variantLabel,
+                  pieceLabel: dict.product.pieceLabel,
                   variants: dict.product.variants,
                   addToCart: dict.product.addToCart,
                   sizeLabel: dict.product.sizeLabel,

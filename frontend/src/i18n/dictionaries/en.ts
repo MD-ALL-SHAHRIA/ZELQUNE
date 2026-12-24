@@ -246,11 +246,19 @@ export const en = {
   } as Record<string, { name: string; short: string; whatYouGet: string[] } | undefined>,
   product: {
     whatYouGetHeading: 'What you get',
-    variants: { WALNUT: 'Walnut (dark)', NATURAL: 'Natural (light)' } as Record<
-      string,
-      string | undefined
-    >,
+    variants: {
+      WALNUT: 'Walnut (dark)',
+      NATURAL: 'Natural (light)',
+      FULL_SET: 'Full set',
+      SPIRAL: 'Spiral only',
+      TIDE: 'Tide only',
+      DRAPE: 'Drape only',
+      TULIP: 'Tulip only',
+      GLOBE: 'Globe only',
+      BARREL: 'Barrel only',
+    } as Record<string, string | undefined>,
     variantLabel: 'Finish',
+    pieceLabel: 'Set or single',
     badge: {
       PRE_ORDER: 'Pre-order · ships within {days} days',
       MADE_TO_ORDER: 'Made to order · {days} days',
@@ -1208,6 +1216,7 @@ export const en = {
     priceAsc: 'Price: low to high',
     priceDesc: 'Price: high to low',
     finishes: '{n} finishes',
+    singleFrom: 'Single pots from {price}',
     clear: 'Clear filters',
     categoryLines: {
       'wall-panels': 'Sculpted wood and warm light for a feature wall.',
