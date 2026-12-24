@@ -46,6 +46,7 @@ export default function View3dDialog({
   name,
   copy,
   size,
+  photo,
 }: {
   open: boolean;
   onOpenChange(open: boolean): void;
@@ -53,6 +54,8 @@ export default function View3dDialog({
   name: string;
   copy: View3dCopy;
   size: PieceSize;
+  /** The photo already on the page, shown until the 3D view is ready. */
+  photo: string | null;
 }) {
   const t = copy.text;
   const model = MODELS[slug];
@@ -143,6 +146,18 @@ export default function View3dDialog({
             )}
           />
 
+          {photo && state !== 'failed' ? (
+            // eslint-disable-next-line @next/next/no-img-element -- the very file the page shows, so it is there at once
+            <img
+              src={photo}
+              alt=""
+              className={cn(
+                'pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-700',
+                ready ? 'opacity-0' : 'opacity-60',
+              )}
+            />
+          ) : null}
+
           <div
             role="group"
             tabIndex={0}
@@ -158,20 +173,23 @@ export default function View3dDialog({
             <div
               ref={setHost}
               className={cn(
-                'absolute inset-0 transition-opacity duration-[1800ms] ease-out',
+                'absolute inset-0 transition-opacity duration-500 ease-out',
                 ready ? 'opacity-100' : 'opacity-0',
               )}
             />
             {ready ? null : (
               <div
                 role="status"
-                className="absolute inset-0 grid place-items-center px-8 text-center"
+                className={cn(
+                  'absolute inset-0 grid justify-items-center px-8 text-center',
+                  state === 'failed' ? 'items-center' : 'items-end pb-24',
+                )}
               >
                 {state === 'failed' ? (
                   <p className="max-w-xs leading-relaxed">{t.failed}</p>
                 ) : (
-                  <div className="w-52 space-y-5">
-                    <p className="font-display text-2xl font-medium">{t.loading}</p>
+                  <div className="space-y-3 bg-[#140d09]/80 px-6 py-4 text-[#f6eee2]">
+                    <p className="text-sm">{t.loading}</p>
                     <div aria-hidden className="h-px bg-current/20">
                       <div
                         className="h-full origin-left bg-current transition-transform duration-300"

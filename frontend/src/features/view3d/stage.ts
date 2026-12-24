@@ -90,7 +90,7 @@ export function softDisc(power: number) {
 }
 
 /** The longest one picture may take, and how long to work before the page gets a turn. */
-const BAKE_MS = 450;
+const BAKE_MS = 200;
 const TURN_MS = 12;
 
 /** Lets the page answer touches and draw before the next piece of work. */

@@ -77,18 +77,31 @@ const load = (url: string) =>
       return t;
     });
 
-export async function loadRoom(name: RoomName, renderer: WebGLRenderer, scale: number) {
+const statesOf = (name: RoomName): State[] =>
+  name === 'bedside' ? ['day', 'night', 'lamp'] : ['day'];
+const parts: Part[] = ['top', 'near', 'far'];
+
+/** Starts the downloads of a room; asked for at the same time as the piece, not after it. */
+export function fetchRoom(name: RoomName) {
   const at = (file: string) => `/models/rooms/${name}${file}?v=${ROOMS_VERSION}`;
-  const states: State[] = name === 'bedside' ? ['day', 'night', 'lamp'] : ['day'];
-  const parts: Part[] = ['top', 'near', 'far'];
-  const [gltf, around, garden, surface, relief, ...light] = await Promise.all([
+  return Promise.all([
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(at('.glb')),
     new HDRLoader().loadAsync(at('_around.hdr')),
     load(`/models/rooms/garden.webp?v=${ROOMS_VERSION}`),
     load(at('_surface.webp')),
     load(at('_relief.webp')),
-    ...parts.flatMap((p) => states.map((s) => load(at(`_${s}_${p}.webp`)))),
+    ...parts.flatMap((p) => statesOf(name).map((s) => load(at(`_${s}_${p}.webp`)))),
   ]);
+}
+
+export async function loadRoom(
+  name: RoomName,
+  files: ReturnType<typeof fetchRoom>,
+  renderer: WebGLRenderer,
+  scale: number,
+) {
+  const states = statesOf(name);
+  const [gltf, around, garden, surface, relief, ...light] = await files;
   // One at a time to the graphics chip, so the page can answer in between.
   const pictures = [garden, surface, relief, ...light];
   relief.colorSpace = NoColorSpace;

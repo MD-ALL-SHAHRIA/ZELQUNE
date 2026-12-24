@@ -24,7 +24,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Model3d } from './models';
 import { livingLeaves } from './leaves';
-import { loadRoom, sunOf } from './room';
+import { fetchRoom, loadRoom, sunOf } from './room';
 import { lampGlow, lensGlow, polishedTable, softShadow, studioRoom } from './stage';
 
 const PRINT_SECONDS = 7;
@@ -146,6 +146,9 @@ export async function createStudio(
 ): Promise<Studio> {
   // Throws when the device has no WebGL: the dialog then shows its message.
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
+  const roomFiles = fetchRoom(model.room);
+  // Reported where the room is used; without this a piece that fails first would leave it unheard.
+  roomFiles.catch(() => undefined);
   const gltf = await new GLTFLoader()
     .setMeshoptDecoder(MeshoptDecoder)
     .loadAsync(url, (e) => {
@@ -187,7 +190,7 @@ export async function createStudio(
   piece.updateMatrixWorld(true);
   scene.add(piece);
   // A piece without its room is still worth seeing.
-  const room = await loadRoom(model.room, renderer, scale).catch(() => null);
+  const room = await loadRoom(model.room, roomFiles, renderer, scale).catch(() => null);
   let inRoom = room !== null;
   const height = products.reduce((h, m) => Math.max(h, new Box3().setFromObject(m).max.y), 0);
   const box = new Box3().setFromObject(piece);
@@ -206,11 +209,24 @@ export async function createStudio(
     (n, m) => n + (m.geometry.index?.count ?? 0) / 3,
     0,
   );
-  const shadow = await softShadow(renderer, scene, reach, size.y, triangles, null);
-  scene.add(shadow.mesh);
+  type Shadow = Awaited<ReturnType<typeof softShadow>>;
+  // The studio's own shadow is worked out when the studio is first asked for.
+  const studioShade = new Group();
+  scene.add(studioShade);
+  let shadow: Shadow | null = null;
   const sun = room ? sunOf(model.room) : null;
   const sunShadow = sun ? await softShadow(renderer, scene, reach, size.y, triangles, sun) : null;
   if (sunShadow) scene.add(sunShadow.mesh);
+  async function bakeStudioShadow() {
+    // Only the piece may be there.
+    const hidden = scene.children.filter((o) => o !== piece && o.visible);
+    for (const o of hidden) o.visible = false;
+    const made = await softShadow(renderer, scene, reach, size.y, triangles, null);
+    for (const o of hidden) o.visible = true;
+    shadow = made;
+    studioShade.add(made.mesh);
+  }
+  if (!room) await bakeStudioShadow();
 
   // The big soft light on the left. Nothing on the table moves, so its shadow is drawn once.
   const key = new DirectionalLight('#fff0dc', 0);
@@ -263,7 +279,7 @@ export async function createStudio(
 
   // What only the eye sees: not mirrored in the table, and no source of glow.
   const effects = [
-    shadow.mesh,
+    studioShade,
     ...(sunShadow ? [sunShadow.mesh] : []),
     ...(glow?.all ?? []),
     ...(room?.all ?? []),
@@ -429,12 +445,12 @@ export async function createStudio(
   // Two dimmers: the daylight in the room and the bulb. A lamp opened at night starts in the dark.
   const night = { now: options.lit ? 1 : 0, goal: options.lit ? 1 : 0 };
   const lamp = { now: 0, goal: options.lit ? 1 : 0 };
-  const tableShadow = () => (inRoom && sunShadow ? sunShadow : shadow);
+  const tableShadow = () => (inRoom ? sunShadow : shadow);
   function applyLight() {
     const on = MathUtils.smoothstep(lamp.now, 0, 1);
     key.intensity = MathUtils.lerp(inRoom ? 3 : 2.7, 0.11, night.now);
     scene.environmentIntensity = MathUtils.lerp(inRoom ? 0.72 : 0.86, 0.15, night.now);
-    tableShadow().setStrength(MathUtils.lerp(inRoom ? 0.8 : 0.95, 0.4, night.now));
+    tableShadow()?.setStrength(MathUtils.lerp(inRoom ? 0.8 : 0.95, 0.4, night.now));
     room?.setLight(night.now, on);
     bulb.intensity = on * 1.35;
     bounce.intensity = on * 0.42;
@@ -449,8 +465,8 @@ export async function createStudio(
   function setPlace(place: Place) {
     inRoom = place === 'room' && room !== null;
     if (room) room.visible = inRoom;
-    shadow.mesh.visible = tableShadow() === shadow;
-    if (sunShadow) sunShadow.mesh.visible = !shadow.mesh.visible;
+    studioShade.visible = !inRoom;
+    if (sunShadow) sunShadow.mesh.visible = inRoom;
     if (inRoom && sun) key.position.copy(sun).multiplyScalar(3.9);
     else key.position.set(-1.9, 2.9, 1.9);
     key.shadow.needsUpdate = true;
@@ -470,15 +486,18 @@ export async function createStudio(
   let printing: { from: number; done: () => void } | null = null;
   const showGreens = (on: boolean) => greens.forEach((g) => (g.visible = on));
 
+  let gone = false;
   let frame = 0;
   let drawn = 0;
   let slow = 0;
   let sway = 0;
   let calm = options.still;
   let last = performance.now();
-  let opening = options.still ? 0 : 1.1;
+  let paused = false;
+  let opening = options.still ? 0 : 0.35;
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
+    if (paused) return void (last = now);
     const gap = now - last;
     // A very slow device skips ahead, so nothing takes longer than it should.
     const dt = Math.min(gap / 1000, calm ? 1.5 : 0.12);
@@ -521,7 +540,7 @@ export async function createStudio(
         centre.z + Math.sin(a * 1.31) * size.z * 0.4,
       );
       key.shadow.needsUpdate = true;
-      tableShadow().setStrength(0.95 * Math.min(1, 0.35 + t));
+      tableShadow()?.setStrength(0.95 * Math.min(1, 0.35 + t));
       dirty = true;
       if (t >= 1) {
         const { done } = printing;
@@ -601,14 +620,23 @@ export async function createStudio(
   // The graphics programs are prepared in the background too.
   await renderer.compileAsync(scene, camera);
   last = performance.now();
-  fly('whole', 3.2);
+  fly('whole', 2);
   frame = requestAnimationFrame(tick);
 
   return {
     hasRoom: room !== null,
     setPlace(place) {
-      setPlace(place);
-      fly('whole', 1.4);
+      const show = () => {
+        setPlace(place);
+        fly('whole', 1.4);
+      };
+      if (place === 'room' || shadow) return show();
+      if (paused) return;
+      paused = true;
+      void bakeStudioShadow().then(() => {
+        paused = false;
+        if (!gone) show();
+      });
     },
     setLit(on) {
       night.goal = lamp.goal = on && model.bulb ? 1 : 0;
@@ -633,6 +661,7 @@ export async function createStudio(
       place(s);
     },
     dispose() {
+      gone = true;
       cancelAnimationFrame(frame);
       watcher.disconnect();
       controls.dispose();
@@ -644,7 +673,7 @@ export async function createStudio(
         mat.dispose();
       });
       seeThrough.dispose();
-      shadow.dispose();
+      shadow?.dispose();
       sunShadow?.dispose();
       room?.dispose();
       table.dispose();
