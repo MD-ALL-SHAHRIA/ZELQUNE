@@ -25,6 +25,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Changed
 
+- The 3D view opens much sooner: the product photo is there at once, the room downloads together with the piece, the studio's shadow is worked out only when asked for, and the code is ready before the tap (not for visitors who save data).
 - The bot check stays out of sight unless Cloudflare needs the visitor to do something.
 - Product pages for ad visitors: on phones the price, the earlier price and "Add to cart" are on the first screen; the price comes before the description. A lower everyday price is shown quietly, with a brass hairline; red is kept for timed sales.
 - Ordering: product pages have one button, "Add to cart"; "Pre-order now" and the ৳300 advance are gone from the shop's words, terms and refund rules (English and Bangla). Customers pay when the piece arrives, in cash or by bKash.
