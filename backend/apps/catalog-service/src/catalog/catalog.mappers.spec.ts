@@ -131,4 +131,17 @@ describe('public catalog read model', () => {
     expect(detail.variants[0].dimensions).toEqual({ widthMm: 320, heightMm: 640, depthMm: null });
     expect(detail.media.map((m) => m.id)).toEqual(['m2', 'm1']);
   });
+
+  it('never shows customers what a piece costs to make', () => {
+    const costed = {
+      ...row,
+      variants: row.variants.map((v) => ({
+        ...v,
+        costPaisa: 98_765,
+        costParts: { filamentGrams: 4_321 },
+      })),
+    };
+    const seen = JSON.stringify(new CatalogMapper(storage).detail(costed, undefined, now));
+    expect(seen).not.toMatch(/cost|98765|4321/i);
+  });
 });

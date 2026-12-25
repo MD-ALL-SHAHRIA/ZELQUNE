@@ -4,6 +4,7 @@ import { type Channel, connect, type ChannelModel } from 'amqplib';
 import { Redis } from 'ioredis';
 import request from 'supertest';
 import { CatalogAdminService } from '../../apps/catalog-service/src/admin/catalog-admin.service';
+import { CostService } from '../../apps/catalog-service/src/costs/cost.service';
 import { PrismaService as CatalogPrisma } from '../../apps/catalog-service/src/prisma/prisma.service';
 import { SEED, seedCatalog } from '../../apps/catalog-service/src/seed/catalog.seed';
 import { PrismaService as IdentityPrisma } from '../../apps/identity-service/src/prisma/prisma.service';
@@ -226,6 +227,37 @@ describe('gateway end-to-end on real infrastructure', () => {
         .get('/v1/catalog/products/does-not-exist')
         .expect(404);
       expect(missing.body.error.code).toBe('PRODUCT_NOT_FOUND');
+    });
+
+    it('keeps unit costs in step with the shared rates and out of the public product', async () => {
+      const costs = stack.catalog!.get(CostService);
+      const first = (await costs.list()).items.find((i) => i.sku.startsWith('ALO-ARCH'))!;
+      const read = async () =>
+        (await costs.list()).items.find((i) => i.variantId === first.variantId)!;
+      const rates = { filamentPerKgPaisa: 150_000, printHourPaisa: 1_000, failedPrintPercent: 0 };
+
+      await costs.setRates(rates);
+      await costs.setVariantCost({
+        variantId: first.variantId,
+        parts: { filamentGrams: 400, printMinutes: 600, electricalPaisa: 20_000 },
+      });
+      expect(await read()).toMatchObject({
+        costPaisa: 90_000,
+        parts: { filamentGrams: 400, labourPaisa: 0 },
+      });
+
+      expect(await costs.setRates({ ...rates, filamentPerKgPaisa: 200_000 })).toEqual({
+        updated: 1,
+      });
+      expect((await read()).costPaisa).toBe(110_000);
+
+      const shown = await request(gw.getHttpServer())
+        .get('/v1/catalog/products/alo-arch-panel')
+        .expect(200);
+      expect(JSON.stringify(shown.body)).not.toMatch(/cost|filament/i);
+
+      await costs.setVariantCost({ variantId: first.variantId, parts: {} });
+      expect(await read()).toMatchObject({ costPaisa: null, parts: null });
     });
 
     it('hides DRAFT products, inactive variants and non-READY media; media appears after upload + confirm', async () => {

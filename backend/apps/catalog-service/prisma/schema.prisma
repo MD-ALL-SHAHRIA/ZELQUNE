@@ -144,6 +144,8 @@ model ProductVariant {
   isActive           Boolean  @default(true) @map("is_active")
   /// What one unit costs to make (materials + labour), for profit and loss. Admin only.
   costPaisa          Int?     @map("cost_paisa")
+  /// What makes up costPaisa (costPartsSchema); null = one total was typed. Admin only.
+  costParts          Json?    @map("cost_parts")
   createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -275,4 +277,16 @@ model PromotionProduct {
   @@id([promotionId, productId])
   @@index([productId])
   @@map("promotion_products")
+}
+
+/// Filament price, cost of a printing hour and failed-print allowance shared by every product
+/// (costRatesSchema). One row. Owner only.
+model CostRates {
+  id                 Int      @id @default(1)
+  filamentPerKgPaisa Int      @map("filament_per_kg_paisa")
+  printHourPaisa     Int      @map("print_hour_paisa")
+  failedPrintPercent Int      @map("failed_print_percent")
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("cost_rates")
 }

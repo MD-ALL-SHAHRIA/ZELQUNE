@@ -75,6 +75,9 @@ export const RPC_PATTERNS = {
       updatePromotion: 'catalog.admin.promotions.update',
       removePromotion: 'catalog.admin.promotions.remove',
       variantCosts: 'catalog.admin.variants.costs',
+      listProductCosts: 'catalog.admin.costs.list',
+      setCostRates: 'catalog.admin.costs.setRates',
+      setVariantCost: 'catalog.admin.costs.setVariant',
     },
   },
   inventory: {

@@ -979,7 +979,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Product with all variants, current RETAIL prices, experiments and media. */
+    /** Product with all variants, current RETAIL prices, experiments and media (unit costs: OWNER only). */
     get: operations['AdminCatalogController_product'];
     put?: never;
     post?: never;
@@ -1446,6 +1446,57 @@ export interface paths {
     /** Revenue - cost of goods (variant unit costs) - expenses, with the previous period and months. */
     get: operations['AdminBusinessController_profitLoss'];
     put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/admin/product-costs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Price, unit cost and its parts for every finish, plus shared rates. */
+    get: operations['AdminCostsController_list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/admin/product-costs/rates': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Save the shared rates and recalculate costs entered in parts. */
+    put: operations['AdminCostsController_setRates'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/admin/product-costs/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Save what one finish is made of (all zero clears its cost). */
+    put: operations['AdminCostsController_setCost'];
     post?: never;
     delete?: never;
     options?: never;
@@ -3496,8 +3547,6 @@ export interface components {
       packageHeightMm?: number | null;
       /** @default null */
       packageWeightGrams?: number | null;
-      /** @example 349000 */
-      costPaisa?: number | null;
     };
     SetPriceDto: {
       /** @example 349000 */
@@ -4238,6 +4287,109 @@ export interface components {
         expensesPaisa: number;
         netProfitPaisa: number;
       }[];
+    };
+    ProductCostListDto_Output: {
+      rates: {
+        /** @example 349000 */
+        filamentPerKgPaisa: number;
+        /** @example 349000 */
+        printHourPaisa: number;
+        failedPrintPercent: number;
+      } | null;
+      items: {
+        /** Format: uuid */
+        variantId: string;
+        /** Format: uuid */
+        productId: string;
+        nameEn: string;
+        sku: string;
+        options: {
+          [key: string]: string;
+        };
+        /** @enum {string} */
+        status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+        imageUrl: string | null;
+        /** @example 349000 */
+        pricePaisa: number | null;
+        /** @example 349000 */
+        costPaisa: number | null;
+        parts: {
+          /** @default 0 */
+          filamentGrams: number;
+          /** @default 0 */
+          printMinutes: number;
+          /**
+           * @default 0
+           * @example 349000
+           */
+          electricalPaisa: number;
+          /**
+           * @default 0
+           * @example 349000
+           */
+          materialsPaisa: number;
+          /**
+           * @default 0
+           * @example 349000
+           */
+          packagingPaisa: number;
+          /**
+           * @default 0
+           * @example 349000
+           */
+          labourPaisa: number;
+          /**
+           * @default 0
+           * @example 349000
+           */
+          otherPaisa: number;
+        } | null;
+      }[];
+    };
+    CostRatesDto: {
+      /** @example 349000 */
+      filamentPerKgPaisa: number;
+      /** @example 349000 */
+      printHourPaisa: number;
+      failedPrintPercent: number;
+    };
+    RatesSavedDto_Output: {
+      updated: number;
+    };
+    CostPartsDto: {
+      /** @default 0 */
+      filamentGrams?: number;
+      /** @default 0 */
+      printMinutes?: number;
+      /**
+       * @default 0
+       * @example 349000
+       */
+      electricalPaisa?: number;
+      /**
+       * @default 0
+       * @example 349000
+       */
+      materialsPaisa?: number;
+      /**
+       * @default 0
+       * @example 349000
+       */
+      packagingPaisa?: number;
+      /**
+       * @default 0
+       * @example 349000
+       */
+      labourPaisa?: number;
+      /**
+       * @default 0
+       * @example 349000
+       */
+      otherPaisa?: number;
+    };
+    UnitCostDto_Output: {
+      /** @example 349000 */
+      costPaisa: number | null;
     };
     PaymentSettingsViewDto_Output: {
       value: {
@@ -6878,6 +7030,73 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['ProfitLossDto_Output'];
+        };
+      };
+    };
+  };
+  AdminCostsController_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProductCostListDto_Output'];
+        };
+      };
+    };
+  };
+  AdminCostsController_setRates: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CostRatesDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RatesSavedDto_Output'];
+        };
+      };
+    };
+  };
+  AdminCostsController_setCost: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CostPartsDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnitCostDto_Output'];
         };
       };
     };

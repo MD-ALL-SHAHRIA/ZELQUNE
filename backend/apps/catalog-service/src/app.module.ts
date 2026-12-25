@@ -9,6 +9,8 @@ import { PublicCatalogService } from './catalog/public-catalog.service';
 import { catalogEnvSchema } from './config/catalog-env';
 import { ContentRpcController } from './content/content.rpc.controller';
 import { ContentService } from './content/content.service';
+import { CostRpcController } from './costs/cost.rpc.controller';
+import { CostService } from './costs/cost.service';
 import { PrismaService } from './prisma/prisma.service';
 import { PromotionRpcController } from './promotions/promotion.rpc.controller';
 import { PromotionService } from './promotions/promotion.service';
@@ -28,6 +30,7 @@ import { StorageModule } from './storage/storage.module';
     CatalogAdminRpcController,
     ContentRpcController,
     PromotionRpcController,
+    CostRpcController,
   ],
   providers: [
     CatalogRepository,
@@ -36,6 +39,7 @@ import { StorageModule } from './storage/storage.module';
     CatalogAdminQueries,
     ContentService,
     PromotionService,
+    CostService,
   ],
 })
 export class AppModule {}

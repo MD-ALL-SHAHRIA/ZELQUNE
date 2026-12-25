@@ -91,7 +91,8 @@ export class UpdateCategoryDto extends createZodDto(categoryChangesSchema.partia
 export class CreateProductDto extends createZodDto(createProductInputSchema) {}
 export class UpdateProductDto extends createZodDto(productChangesSchema.partial()) {}
 export class UpsertVariantDto extends createZodDto(
-  upsertVariantInputSchema.omit({ productId: true, sku: true }),
+  // Unit costs have their own OWNER-only route (admin/product-costs).
+  upsertVariantInputSchema.omit({ productId: true, sku: true, costPaisa: true }),
 ) {}
 export class SetPriceDto extends createZodDto(
   z.object({

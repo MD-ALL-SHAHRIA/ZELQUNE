@@ -21,7 +21,8 @@ import {
   type StockLevelView,
 } from '@zelqune/contracts';
 import { z } from 'zod';
-import { Roles } from '../auth/guards';
+import { type AuthenticatedUser } from '../auth/auth.types';
+import { CurrentUser, Roles } from '../auth/guards';
 import {
   AdjustStockDto,
   AdminCategoryListDto,
@@ -100,11 +101,14 @@ export class AdminCatalogController {
 
   @Get('products/:id')
   @ApiOperation({
-    summary: 'Product with all variants, current RETAIL prices, experiments and media.',
+    summary:
+      'Product with all variants, current RETAIL prices, experiments and media (unit costs: OWNER only).',
   })
   @ZodResponse({ type: AdminProductDto })
-  product(@Param() { id }: IdParamDto) {
-    return this.catalog<AdminProduct>(C.getProduct, { productId: id });
+  async product(@Param() { id }: IdParamDto, @CurrentUser() user: AuthenticatedUser) {
+    const product = await this.catalog<AdminProduct>(C.getProduct, { productId: id });
+    if (user.role === 'OWNER') return product;
+    return { ...product, variants: product.variants.map((v) => ({ ...v, costPaisa: null })) };
   }
 
   @Patch('products/:id')
