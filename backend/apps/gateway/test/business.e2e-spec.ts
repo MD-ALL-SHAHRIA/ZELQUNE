@@ -51,7 +51,15 @@ describe('business routes: coupons, sales, reports, finance (e2e, services mocke
   it('profit and loss composes sales, unit costs and expenses', async () => {
     const sold = {
       items: [
-        { month: '2026-10', variantId: VARIANT, sku: 'MOON-W', units: 2, revenuePaisa: 700_000 },
+        {
+          month: '2026-10',
+          variantId: VARIANT,
+          sku: 'MOON-W',
+          nameEn: 'Moon',
+          options: {},
+          units: 2,
+          revenuePaisa: 700_000,
+        },
       ],
       months: [{ month: '2026-10', grossPaisa: 700_000, discountPaisa: 0, shippingPaisa: 20_000 }],
     };
@@ -72,6 +80,7 @@ describe('business routes: coupons, sales, reports, finance (e2e, services mocke
     expect(res.body.revenue.totalPaisa).toBe(720_000);
     expect(res.body.costOfGoods.totalPaisa).toBe(400_000);
     expect(res.body.netProfitPaisa).toBe(320_000);
+    expect(res.body.byProduct[0].profitPaisa).toBe(300_000);
     expect(h.clients.catalog.send).toHaveBeenCalledWith(
       RPC_PATTERNS.catalog.admin.variantCosts,
       expect.objectContaining({ variantIds: [VARIANT] }),

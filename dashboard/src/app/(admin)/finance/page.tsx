@@ -21,11 +21,12 @@ import { RangePicker, useReportRange } from '@/components/ui/range-picker';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
 import { EXPENSE_LABEL } from '@/features/finance/expenses';
+import { ProductProfits } from '@/features/finance/product-profits';
 import { api, errorMessage, type Schemas } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/cn';
 import { downloadCsv, takaCell } from '@/lib/csv';
-import { delta, formatTaka, formatTakaShort } from '@/lib/format';
+import { delta, formatSignedTaka as signed, formatTaka, formatTakaShort } from '@/lib/format';
 
 type PL = Schemas['ProfitLossDto_Output'];
 
@@ -33,7 +34,6 @@ const monthName = (m: string) =>
   new Intl.DateTimeFormat('en-GB', { month: 'short', year: '2-digit', timeZone: 'UTC' }).format(
     new Date(`${m}-01T00:00:00Z`),
   );
-const signed = (paisa: number) => (paisa < 0 ? `−${formatTaka(-paisa)}` : formatTaka(paisa));
 
 function Line({
   label,
@@ -126,6 +126,16 @@ export default function FinancePage() {
       ]),
       ['Net profit', takaCell(pl.netProfitPaisa)],
       [],
+      ['Product', 'SKU', 'Sold', 'Sales', 'Product cost', 'Profit'],
+      ...pl.byProduct.map((p) => [
+        p.nameEn,
+        p.sku,
+        p.units,
+        takaCell(p.revenuePaisa),
+        p.costPaisa === null ? '' : takaCell(p.costPaisa),
+        p.profitPaisa === null ? '' : takaCell(p.profitPaisa),
+      ]),
+      [],
       ['Month', 'Revenue', 'Cost of goods', 'Expenses', 'Net profit'],
       ...pl.byMonth.map((m) => [
         m.month,
@@ -179,7 +189,7 @@ export default function FinancePage() {
               change={delta(pl.revenue.totalPaisa, pl.previous.totalRevenuePaisa)}
             />
             <Kpi
-              label="Gross profit"
+              label="Profit after product cost"
               icon={TrendingUp}
               tone="sage"
               value={signed(pl.grossProfitPaisa)}
@@ -207,6 +217,10 @@ export default function FinancePage() {
         )}
       </div>
 
+      <div className="mt-4">
+        {pl ? <ProductProfits rows={pl.byProduct} /> : <Skeleton className="h-56" />}
+      </div>
+
       <div className="mt-4 grid gap-4 xl:grid-cols-5">
         <Card className="xl:col-span-3">
           <CardHeader
@@ -223,14 +237,14 @@ export default function FinancePage() {
                 </div>
                 <div>
                   <Line
-                    label="Cost of goods (unit cost × pieces sold)"
+                    label="Product cost (cost of one × pieces sold)"
                     value={pl.costOfGoods.totalPaisa}
                     minus
                   />
                   <Line
                     label={
                       <>
-                        Gross profit{' '}
+                        Profit after product cost{' '}
                         <span className="font-normal text-stone">
                           · {pl.grossMarginPercent}% margin
                         </span>

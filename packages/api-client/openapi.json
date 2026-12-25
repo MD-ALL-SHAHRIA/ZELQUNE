@@ -14602,6 +14602,66 @@
           "grossMarginPercent": {
             "type": "number"
           },
+          "byProduct": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "variantId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "sku": {
+                  "type": "string"
+                },
+                "nameEn": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "units": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "revenuePaisa": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "example": 349000
+                },
+                "costPaisa": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "example": 349000,
+                  "nullable": true
+                },
+                "profitPaisa": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "nullable": true
+                }
+              },
+              "required": [
+                "variantId",
+                "sku",
+                "nameEn",
+                "options",
+                "units",
+                "revenuePaisa",
+                "costPaisa",
+                "profitPaisa"
+              ],
+              "additionalProperties": false
+            }
+          },
           "expenses": {
             "type": "object",
             "properties": {
@@ -14743,6 +14803,7 @@
           "costOfGoods",
           "grossProfitPaisa",
           "grossMarginPercent",
+          "byProduct",
           "expenses",
           "netProfitPaisa",
           "netMarginPercent",
