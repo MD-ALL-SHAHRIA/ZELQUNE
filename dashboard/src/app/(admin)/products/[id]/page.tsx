@@ -190,9 +190,12 @@ export default function ProductPage() {
                   <Field label="Title">
                     <Input value={draft.nameEn} onChange={(e) => set('nameEn', e.target.value)} />
                   </Field>
-                  <Field label="Description" hint="Shown on the product page.">
+                  <Field
+                    label="Description"
+                    hint="Shown on the product page. Start a line with - to add it to Details, like: - Size: 24 cm tall"
+                  >
                     <Textarea
-                      rows={6}
+                      rows={14}
                       value={draft.descriptionEn}
                       onChange={(e) => set('descriptionEn', e.target.value)}
                     />
@@ -207,10 +210,13 @@ export default function ProductPage() {
                       onChange={(e) => set('nameBn', e.target.value)}
                     />
                   </Field>
-                  <Field label="বর্ণনা">
+                  <Field
+                    label="বর্ণনা"
+                    hint="Shown on the product page. Start a line with - to add it to Details, like: - মাপ: উচ্চতা ২৪ সেমি"
+                  >
                     <Textarea
                       lang="bn"
-                      rows={6}
+                      rows={14}
                       value={draft.descriptionBn}
                       onChange={(e) => set('descriptionBn', e.target.value)}
                     />

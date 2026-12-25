@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Added
 
+- Product pages: a short introduction on top and a Details table (size, light, bulb, watering, material). Both are written in one description in the dashboard: every line that starts with "-" becomes a row in Details. New texts for all 15 products in English and Bangla (docs/copy-en.md, docs/copy-bn.md).
 - Dashboard: the owner's Overview shows sales, product cost and profit side by side, and Profit and loss lists sales, cost and profit per product.
 - Dashboard: "Product costs" (Finance, owner only). Filament, printing time, light parts, packing, labour and other costs of one piece, with shared filament and printing prices, give the cost and the profit per piece; profit and loss uses the same figure. Staff no longer see or change unit costs, and customers never receive them.
 - Storefront: smooth scrolling. The home hero rests once it is off screen (it kept the whole page redrawing), the product glide drifts flat on the compositor instead of a scripted 3D arc, headings rise by word, and no clip-path or backdrop blur follows the scroll. With a 6x slower CPU the home page went from about 40 to 56 frames a second (phone width: 44 to 58).

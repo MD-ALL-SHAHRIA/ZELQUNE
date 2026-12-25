@@ -880,3 +880,198 @@ How to cancel an order, return an item or get your money back.
 - **Field:** Name of the person receiving
 - **Limit:** You can save up to 10 addresses. Delete one to add another.
 - **Checkout:** Your saved addresses · Save this address to my account
+
+## Product texts (live catalog, for owner review)
+
+> Saved on each product in the dashboard, where the owner edits them. The text on top introduces the piece; every line starting with "-" becomes a row in Details.
+
+### Mallow Lamp
+
+Like a flower opening at dusk. Twelve soft ivory petals rest on a round, sand-coloured base and turn the light warm and gentle. Made for bedsides and quiet corners.
+
+- Size: 24.2 cm wide, 24.2 cm tall
+- Colours: Ivory shade, sand base
+- Light: Warm white, 2700K
+- Bulb: Round G45 LED, E27 screw base, 5 to 7 W. Use LED only
+- Power: Plugs into a wall socket
+- Material: 3D printed in matte PLA
+
+**In search results:** Mallow Lamp: twelve ivory petals on a round sand base, 24.2 cm tall, with a warm LED glow. 3D printed in Dhaka, delivered across Bangladesh.
+
+### Velora Lamp
+
+Six ivory petals, caught mid-twist. By day Velora is a quiet sculpture; switched on, the light follows every curve. A slim gold ring and a black base finish it. The full-size Velora, for a living room or a wide bedside table.
+
+- Size: 22 cm across, about 21 cm tall
+- Colours: Ivory petals, gold ring, matte black base
+- Light: Warm white, 3000K
+- Bulb: A60 LED, E27 screw base, up to 7 W. Use LED only
+- Changing the bulb: The shade twists off by hand, no tools
+- Power: Plugs into a wall socket
+- Material: 3D printed in matte PLA
+
+**In search results:** Velora Lamp: six twisted ivory petals, a gold ring and a black base, 22 cm across, with a warm glow. 3D printed in Dhaka, delivered across Bangladesh.
+
+### Velora Mini Lamp
+
+All the charm of Velora, sized for smaller spaces. Six ribbed petals wrap a warm glow that is easy on the eyes at night. Small enough for a bedside or a study desk, and a gift people remember.
+
+- Size: 18 cm across, 17 cm tall
+- Colours: Ivory petals, slim gold ring, black base
+- Light: Warm white, 3000K
+- Bulb: Use LED only
+- Power: Plugs into a wall socket
+- Material: 3D printed in matte PLA
+
+**In search results:** Velora Mini Lamp: a small bedside and desk lamp with six twisted petals and a warm glow, 17 cm tall. 3D printed in Dhaka, delivered across Bangladesh.
+
+### Arbora Lamp
+
+A small tree with a light in its heart. Dark roots rise and branch around an amber shade, and the glow slips out between them. A sculpture by day, a lantern by night.
+
+- Size: 17 cm across, 26 cm tall
+- Colours: Dark brown branches, amber shade
+- Light: Warm amber glow, 3000K
+- Bulb: Round G45 LED, E27 screw base. Use LED only
+- Power: Plugs into a wall socket
+- Material: 3D printed in PLA, with the Zelqune logo on the base
+
+**In search results:** Arbora Lamp: dark branches around a warm amber light, 26 cm tall. A tree-shaped table lamp, 3D printed in Dhaka and delivered across Bangladesh.
+
+### Ember Lamp
+
+A flame, folded into light. Three terracotta petals curl around a glowing ivory column, leaving one bright ribbon down the front. Tall and slim, it warms a bedside or shelf without taking much room.
+
+- Size: 13 cm wide, 25 cm tall
+- Colours: Terracotta petals, ivory light column, charcoal base
+- Light: Warm white, 2700K
+- Bulb: Slim LED such as T45, E27 screw base, 5 to 7 W. Use LED only
+- Power: Plugs into a wall socket
+- Material: 3D printed in matte PLA
+
+**In search results:** Ember Lamp: three terracotta petals around a ribbon of warm light, 25 cm tall. A slim table lamp, 3D printed in Dhaka, delivered across Bangladesh.
+
+### Crescent Planter Set
+
+A round moon and a little barrel, side by side on one tray. The terracotta globe leans in a cocoa crescent, and the tan barrel stands on its own ivory saucer. Three pieces that make a windowsill look finished.
+
+- Full set: Globe with crescent base, barrel with saucer, and the tray
+- Globe: 11.6 cm across
+- Barrel: 8.8 cm across
+- On the tray: About 25 × 14 cm, 11 cm tall
+- Watering: Both pots have drainage holes; the bases catch the water
+- Plants: Not included
+- Material: 3D printed in PLA
+
+**In search results:** Crescent Planter Set: a terracotta globe, a tan barrel and a fluted tray, with drainage holes. Indoor planters 3D printed in Dhaka, delivered nationwide.
+
+### Drape & Tulip Planter Duo
+
+One falls like cloth, the other opens like a flower. Drape is soft ivory folds on a cocoa saucer; Tulip is two terracotta petals around a hidden inner pot. Different shapes that look right together.
+
+- Drape: 13.2 cm across, 13 cm tall, with saucer
+- Tulip: 12.4 cm across, 11.2 cm tall, with inner pot
+- Watering: Both have drainage holes. Lift out the Tulip’s inner pot to water it at the sink
+- Plants: Not included
+- Material: 3D printed in PLA
+
+**In search results:** Drape & Tulip Planter Duo: an ivory draped pot and a terracotta tulip pot, both with drainage holes. 3D printed in Dhaka, delivered across Bangladesh.
+
+### Spiral & Tide Planter Pair
+
+A terracotta twist and an ivory wave. Spiral stands tall on a cocoa cone, and Tide sits low on a tan saucer. Just right for the small plants on your desk or shelf.
+
+- Spiral: 10 cm across, 10.6 cm tall
+- Tide: 9.3 cm across, 8.3 cm tall
+- Bases: Each pot twists onto its base, no glue
+- Watering: No drainage holes. Water lightly, or keep the plant in a small nursery pot inside
+- Plants: Not included
+- Material: 3D printed in PLA
+
+**In search results:** Spiral & Tide Planter Pair: a twisted terracotta pot and an ivory wave pot for small desk plants. 3D printed in Dhaka, delivered across Bangladesh.
+
+### Fairy Tree Planter
+
+Look closely: there is a tiny door behind the roots and a stair winding up the trunk. Plant a small fern on top, tuck moss into the hanging pods, and the tree comes alive.
+
+- Size: 15 × 14 cm, 20 cm tall
+- Top pot: Lifts out, holds about 156 mL of soil
+- Good plants: Small fern, Fittonia or a pothos cutting; moss or air plants in the six pods
+- Watering: Lift the top pot out, water it at the sink and empty the space below it
+- Plants: Not included
+- Colour: Cocoa brown
+- Material: 3D printed in PLA
+
+**In search results:** Fairy Tree Planter: a storybook tree with a tiny door, winding stair and six pods for moss, 20 cm tall. 3D printed in Dhaka, delivered nationwide.
+
+### Desk Organizer
+
+A place for everything on your desk. Tall ivory cup for pens, terracotta cup for scissors and markers, and a low tan cup split in two for clips and small things. All three sit neatly on one tray.
+
+- Size: 13.6 × 8.4 cm, 10.5 cm tall
+- In the set: Three cups and a tray
+- Colours: Ivory, terracotta and tan cups on a cocoa tray
+- Cleaning: Each cup lifts out
+- Base: Rubber feet underneath
+- Material: 3D printed in PLA
+
+**In search results:** Desk Organizer: three cups on one tray for pens, scissors and small things. 3D printed in Dhaka, delivered across Bangladesh.
+
+### Ghost Pen Cup
+
+A shy little ghost that looks after your pens. It hugs itself, smiles a small smile and makes a study table feel friendlier. A sweet gift for students and desk people.
+
+- Size: 8.7 cm wide, 9.6 cm tall
+- Holds: Pens, pencils and markers
+- Colours: Ivory, with a cocoa face
+- Material: 3D printed in matte PLA
+
+**In search results:** Ghost Pen Cup: a shy ivory ghost that holds your pens and pencils, 9.6 cm tall. 3D printed in Dhaka, delivered across Bangladesh.
+
+### Ginkgo Arch Wall Panel
+
+A half-moon of cut ginkgo leaves on one side, soft oak arches on the other, and a walnut column between them for two small plants. At night the light behind it turns the whole wall warm.
+
+- Size: About 109 cm wide, 91 cm tall
+- Wood: Walnut and oak veneer
+- Light: Warm LED backlight
+- Planters: Two, built into the column
+- Fitting: Comes with screws and hooks
+- Plants: Not included
+
+**In search results:** Ginkgo Arch Wall Panel: walnut and oak wall decor with a warm LED backlight and two planters, about 109 × 91 cm. Made to order in Dhaka.
+
+### Ginkgo Wave Light Panel
+
+Wooden ribs run down the wall like a slow wave. Beside them, a screen of cut ginkgo leaves glows from behind, with two planters and a small shelf for the things you love. Tall and slim, for a sofa wall or an entrance.
+
+- Size: About 61 cm wide, 122 cm tall
+- Wood: Walnut veneer
+- Light: Warm LED backlight
+- Planters: Two, plus one small shelf
+- Fitting: Comes with screws and hooks
+- Plants: Not included
+
+**In search results:** Ginkgo Wave Light Panel: a tall walnut wall light with cut ginkgo leaves, two planters and a small shelf, 4 ft high. Made to order in Dhaka.
+
+### Verdant Plant Shelf
+
+A small garden that stands tall in a corner. Shelves step up both sides of a walnut spine, and a line of warm light runs through the middle, so your plants look good after dark too.
+
+- Size: 75 cm wide, 155 cm tall, 34 cm deep. We can adjust it to your space
+- Colour: Walnut
+- Light: Warm LED line down the middle
+- Plants: Not included
+
+**In search results:** Verdant Plant Shelf: a tall walnut shelf for indoor plants with a warm LED line, 155 cm high. Made to order in Dhaka, size can be adjusted.
+
+### Wren Bird-Branch Bookshelf
+
+Two birds on a branch, watching over your books. The arch is cut from a walnut panel, and two solid walnut shelves hold your favourite reads. Part bookshelf, part picture for the wall.
+
+- Size: 80 cm wide, 83 cm tall, 25 cm deep
+- Wood: Walnut veneer panel, solid walnut shelves
+- Fits: Books up to 24 cm tall on the lower shelf
+- Fitting: Hangs on a hidden wooden rail; needs a brick or concrete wall
+
+**In search results:** Wren Bookshelf: an arched walnut wall bookshelf with two birds on a branch and two solid shelves, 80 × 83 cm. Made to order in Dhaka.

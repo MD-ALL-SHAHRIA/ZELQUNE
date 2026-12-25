@@ -9,6 +9,7 @@ import { relatedProducts } from '@/features/catalog/listing-data';
 import { ProductGallery } from '@/features/catalog/product-gallery';
 import { productImages } from '@/features/catalog/product-images';
 import { chatMessage, productName } from '@/features/catalog/product-copy';
+import { splitDescription } from '@/features/catalog/product-description';
 import { Purchase } from '@/features/catalog/purchase';
 import { RelatedProducts } from '@/features/catalog/related-products';
 import { SaleBadge, saleBadgeText } from '@/features/catalog/sale-badge';
@@ -44,9 +45,11 @@ async function load(params: Params) {
   if (!product) notFound();
   const copy = page.dict.products[product.slug];
   const name = productName(product, page.lang, page.dict);
-  const description =
-    copy?.short ?? (page.lang === 'bn' ? product.descriptionBn : product.descriptionEn) ?? '';
-  return { ...page, product, copy, name, description };
+  const written = splitDescription(
+    (page.lang === 'bn' ? product.descriptionBn : product.descriptionEn) ?? '',
+  );
+  const description = copy?.short ?? written.intro;
+  return { ...page, product, copy, name, description, details: written.details };
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -66,7 +69,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 const WALL_CATEGORIES = new Set(['wall-panels', 'shelves']);
 
 export default async function ProductPage({ params }: { params: Params }) {
-  const { lang, segment, dict, product, copy, name, description } = await load(params);
+  const { lang, segment, dict, product, copy, name, description, details } = await load(params);
   const category = product.categories[0];
   const [districts, related] = await Promise.all([
     listDistricts(),
@@ -319,6 +322,21 @@ export default async function ProductPage({ params }: { params: Params }) {
                         </li>
                       ))}
                     </ul>
+                  ) : details.length ? (
+                    <div className="divide-y divide-line/70">
+                      <dl className="divide-y divide-line/70">
+                        {details.map(({ label, value }) => (
+                          <div
+                            key={`${label}${value}`}
+                            className="grid gap-x-6 py-2.5 first:pt-0 sm:grid-cols-[9rem_minmax(0,1fr)]"
+                          >
+                            <dt className="text-stone">{label}</dt>
+                            <dd className="text-pretty">{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <p className="py-2.5 text-stone">{dict.productSpecs.madeIn}</p>
+                    </div>
                   ) : (
                     // Products added in the dashboard: a quiet spec sheet from their measurements.
                     <div className="divide-y divide-line/70">
