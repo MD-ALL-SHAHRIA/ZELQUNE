@@ -308,10 +308,7 @@ export default function ProductPage() {
           </Card>
 
           <Card>
-            <CardHeader
-              title="Finishes"
-              description="Price is what customers pay; unit cost is what one piece costs you to make (only you see it, for profit and loss)."
-            />
+            <CardHeader title="Finishes" description="Price is what customers pay." />
             <div className="overflow-x-auto border-t border-line">
               <Finishes product={product} onSaved={() => void load()} />
             </div>

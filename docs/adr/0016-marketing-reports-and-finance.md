@@ -19,7 +19,9 @@ Each piece lives with the service that owns its data; nothing reads another serv
   quote and checkout, and redeemed (`used_count + 1`, guarded by `max_uses`) in the same
   transaction that creates the order, so a code can never be over-redeemed. Shipping is never
   discounted. Redeemed coupons are deactivated, not deleted, so reports keep them.
-- **Unit cost** is a nullable `costPaisa` on the catalog variant (admin only).
+- **Unit cost** is a nullable `costPaisa` on the catalog variant (owner only). It is worked out
+  from `costParts` (grams, printing minutes, typed amounts) and the shared `cost_rates` row;
+  saving the rates recalculates every cost made of parts. Routes: `admin/product-costs` (OWNER).
 - **Expenses** live in analytics-service, which already owns reporting.
 - **Reports** (sales by day/product/variant/district/payment/channel/coupon, customers by
   phone, units sold per month) are read-only queries in order-service. Revenue counts orders

@@ -160,8 +160,8 @@ export default function FinancePage() {
             price ({pl.costOfGoods.missingCostSkus.slice(0, 4).join(', ')}
             {pl.costOfGoods.missingCostSkus.length > 4 ? '…' : ''}), so profit looks higher than it
             is.{' '}
-            <Link href="/products" className="font-medium underline underline-offset-2">
-              Add costs on the product pages
+            <Link href="/finance/costs" className="font-medium underline underline-offset-2">
+              Add product costs
             </Link>
             .
           </p>

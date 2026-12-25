@@ -2588,7 +2588,7 @@
             "bearer": []
           }
         ],
-        "summary": "Product with all variants, current RETAIL prices, experiments and media.",
+        "summary": "Product with all variants, current RETAIL prices, experiments and media (unit costs: OWNER only).",
         "tags": [
           "admin: catalog"
         ]
@@ -4229,6 +4229,118 @@
         "summary": "Revenue - cost of goods (variant unit costs) - expenses, with the previous period and months.",
         "tags": [
           "admin: business"
+        ]
+      }
+    },
+    "/v1/admin/product-costs": {
+      "get": {
+        "operationId": "AdminCostsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductCostListDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Price, unit cost and its parts for every finish, plus shared rates.",
+        "tags": [
+          "admin: product costs"
+        ]
+      }
+    },
+    "/v1/admin/product-costs/rates": {
+      "put": {
+        "operationId": "AdminCostsController_setRates",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostRatesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RatesSavedDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save the shared rates and recalculate costs entered in parts.",
+        "tags": [
+          "admin: product costs"
+        ]
+      }
+    },
+    "/v1/admin/product-costs/{id}": {
+      "put": {
+        "operationId": "AdminCostsController_setCost",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostPartsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitCostDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save what one finish is made of (all zero clears its cost).",
+        "tags": [
+          "admin: product costs"
         ]
       }
     },
@@ -11802,13 +11914,6 @@
             "maximum": 9007199254740991,
             "default": null,
             "nullable": true
-          },
-          "costPaisa": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "example": 349000,
-            "nullable": true
           }
         }
       },
@@ -14643,6 +14748,286 @@
           "netMarginPercent",
           "previous",
           "byMonth"
+        ],
+        "additionalProperties": false
+      },
+      "ProductCostListDto_Output": {
+        "type": "object",
+        "properties": {
+          "rates": {
+            "type": "object",
+            "properties": {
+              "filamentPerKgPaisa": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000000,
+                "example": 349000
+              },
+              "printHourPaisa": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000,
+                "example": 349000
+              },
+              "failedPrintPercent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "filamentPerKgPaisa",
+              "printHourPaisa",
+              "failedPrintPercent"
+            ],
+            "additionalProperties": false,
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "variantId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "productId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "nameEn": {
+                  "type": "string"
+                },
+                "sku": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "DRAFT",
+                    "ACTIVE",
+                    "ARCHIVED"
+                  ]
+                },
+                "imageUrl": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "pricePaisa": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "example": 349000,
+                  "nullable": true
+                },
+                "costPaisa": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "example": 349000,
+                  "nullable": true
+                },
+                "parts": {
+                  "type": "object",
+                  "properties": {
+                    "filamentGrams": {
+                      "default": 0,
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 20000
+                    },
+                    "printMinutes": {
+                      "default": 0,
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 30000
+                    },
+                    "electricalPaisa": {
+                      "default": 0,
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100000000,
+                      "example": 349000
+                    },
+                    "materialsPaisa": {
+                      "default": 0,
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100000000,
+                      "example": 349000
+                    },
+                    "packagingPaisa": {
+                      "default": 0,
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100000000,
+                      "example": 349000
+                    },
+                    "labourPaisa": {
+                      "default": 0,
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100000000,
+                      "example": 349000
+                    },
+                    "otherPaisa": {
+                      "default": 0,
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100000000,
+                      "example": 349000
+                    }
+                  },
+                  "required": [
+                    "filamentGrams",
+                    "printMinutes",
+                    "electricalPaisa",
+                    "materialsPaisa",
+                    "packagingPaisa",
+                    "labourPaisa",
+                    "otherPaisa"
+                  ],
+                  "additionalProperties": false,
+                  "nullable": true
+                }
+              },
+              "required": [
+                "variantId",
+                "productId",
+                "nameEn",
+                "sku",
+                "options",
+                "status",
+                "imageUrl",
+                "pricePaisa",
+                "costPaisa",
+                "parts"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "rates",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "CostRatesDto": {
+        "type": "object",
+        "properties": {
+          "filamentPerKgPaisa": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000,
+            "example": 349000
+          },
+          "printHourPaisa": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "example": 349000
+          },
+          "failedPrintPercent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "filamentPerKgPaisa",
+          "printHourPaisa",
+          "failedPrintPercent"
+        ]
+      },
+      "RatesSavedDto_Output": {
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "updated"
+        ],
+        "additionalProperties": false
+      },
+      "CostPartsDto": {
+        "type": "object",
+        "properties": {
+          "filamentGrams": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20000
+          },
+          "printMinutes": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30000
+          },
+          "electricalPaisa": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "example": 349000
+          },
+          "materialsPaisa": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "example": 349000
+          },
+          "packagingPaisa": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "example": 349000
+          },
+          "labourPaisa": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "example": 349000
+          },
+          "otherPaisa": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000,
+            "example": 349000
+          }
+        }
+      },
+      "UnitCostDto_Output": {
+        "type": "object",
+        "properties": {
+          "costPaisa": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "example": 349000,
+            "nullable": true
+          }
+        },
+        "required": [
+          "costPaisa"
         ],
         "additionalProperties": false
       },
