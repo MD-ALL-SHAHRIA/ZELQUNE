@@ -3,9 +3,11 @@ import { type ExecutionContext, Module, SetMetadata } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule, type ThrottlerStorage } from '@nestjs/throttler';
 import { APP_CONFIG } from '@zelqune/common';
+import { type Request } from 'express';
 import { type Redis } from 'ioredis';
 import { type GatewayEnv } from '../config/gateway-env';
 import { REDIS } from '../redis/redis.module';
+import { isShopServerRead } from './shop-server';
 
 export const THROTTLER_STORAGE = Symbol('THROTTLER_STORAGE');
 const ROUTE_THROTTLE_METADATA = 'zelqune:route-throttle';
@@ -46,7 +48,7 @@ export class ThrottlerStorageModule {}
 
 /**
  * Per-IP rate limits stored in Redis (shared by all gateway instances):
- * - default:   RATE_LIMIT_PER_MINUTE on every route
+ * - default:   RATE_LIMIT_PER_MINUTE on every route (not for pages our own shop server renders)
  * - login:     LOGIN_MAX_PER_IP per LOGIN_IP_WINDOW_SECONDS
  * - checkout:  CHECKOUT_MAX_PER_IP per CHECKOUT_IP_WINDOW_SECONDS
  * - cartWrite: CART_WRITES_PER_MINUTE
@@ -66,7 +68,16 @@ export class ThrottlerStorageModule {}
       useFactory: (config: GatewayEnv, storage: ThrottlerStorage) => ({
         storage,
         throttlers: [
-          { name: 'default', ttl: 60_000, limit: config.RATE_LIMIT_PER_MINUTE },
+          {
+            name: 'default',
+            ttl: 60_000,
+            limit: config.RATE_LIMIT_PER_MINUTE,
+            skipIf: (ctx) =>
+              isShopServerRead(
+                ctx.switchToHttp().getRequest<Request>(),
+                config.TRUST_PROXY !== false,
+              ),
+          },
           {
             name: 'login',
             ttl: config.LOGIN_IP_WINDOW_SECONDS * 1000,

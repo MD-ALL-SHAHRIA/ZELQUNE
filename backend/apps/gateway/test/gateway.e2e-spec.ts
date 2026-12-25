@@ -75,6 +75,16 @@ describe('gateway (e2e)', () => {
     expect(generated.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
   });
 
+  it('our own shop server may read past the limit; visitors may not', async () => {
+    const limited = await createGatewayHarness({ RATE_LIMIT_PER_MINUTE: '3' });
+    limited.clients.catalog.send.mockResolvedValue({ sale: null });
+    const sale = () => request(limited.app.getHttpServer()).get('/v1/catalog/sale');
+    for (let i = 0; i < 6; i++) await sale().expect(200);
+    for (let i = 0; i < 3; i++) await sale().set('X-Forwarded-For', '203.0.113.9').expect(200);
+    await sale().set('X-Forwarded-For', '203.0.113.9').expect(429);
+    await limited.app.close();
+  });
+
   it('rate limits per IP (default throttler) with 429 and Retry-After', async () => {
     const limited = await createGatewayHarness({ RATE_LIMIT_PER_MINUTE: '3' });
     try {
