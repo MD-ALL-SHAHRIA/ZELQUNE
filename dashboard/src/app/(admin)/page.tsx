@@ -25,6 +25,7 @@ import { EmptyState, PageHeader } from '@/components/ui/page';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs } from '@/components/ui/tabs';
 import { sampleProductPhoto } from '@/features/content/defaults';
+import { ProfitSummary } from '@/features/finance/profit-summary';
 import { api, type Schemas } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/cn';
@@ -287,6 +288,8 @@ export default function HomePage() {
           <MoreVertical className="size-4" />
         </Link>
       </div>
+
+      {owner ? <ProfitSummary key={period} days={Number(period)} /> : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {now && before ? (

@@ -4,6 +4,10 @@ const taka = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 export function formatTaka(paisa: number): string {
   return `৳${taka.format(Math.round(paisa / 100))}`;
 }
+/** ৳ with a real minus sign in front for losses. */
+export function formatSignedTaka(paisa: number): string {
+  return paisa < 0 ? `−${formatTaka(-paisa)}` : formatTaka(paisa);
+}
 /** Compact axis labels: ৳12k, ৳1.2L. */
 export function formatTakaShort(paisa: number): string {
   if (paisa < 0) return `−${formatTakaShort(-paisa)}`;

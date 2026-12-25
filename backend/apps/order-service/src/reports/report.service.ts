@@ -29,6 +29,13 @@ export const COUNTED_STATUSES: OrderStatus[] = [
 const RETURNED: OrderStatus[] = ['RETURNED', 'REFUNDED'];
 const MAX_ROWS = 20_000;
 
+const textOptions = (value: Prisma.JsonValue): Record<string, string> =>
+  value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.fromEntries(
+        Object.entries(value).filter((e): e is [string, string] => typeof e[1] === 'string'),
+      )
+    : {};
+
 type Bucket = { orders: number; netPaisa: number };
 const add = (map: Map<string, Bucket>, key: string, netPaisa: number) => {
   const b = map.get(key) ?? { orders: 0, netPaisa: 0 };
@@ -77,6 +84,7 @@ export class ReportService {
             sku: true,
             nameEn: true,
             nameBn: true,
+            options: true,
             qty: true,
             lineTotalPaisa: true,
           },
@@ -231,6 +239,8 @@ export class ReportService {
           month,
           variantId: i.variantId,
           sku: i.sku,
+          nameEn: i.nameEn,
+          options: textOptions(i.options),
           units: 0,
           revenuePaisa: 0,
         };

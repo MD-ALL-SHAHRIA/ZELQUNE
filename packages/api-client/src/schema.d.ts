@@ -4247,6 +4247,21 @@ export interface components {
       };
       grossProfitPaisa: number;
       grossMarginPercent: number;
+      byProduct: {
+        /** Format: uuid */
+        variantId: string;
+        sku: string;
+        nameEn: string;
+        options: {
+          [key: string]: string;
+        };
+        units: number;
+        /** @example 349000 */
+        revenuePaisa: number;
+        /** @example 349000 */
+        costPaisa: number | null;
+        profitPaisa: number | null;
+      }[];
       expenses: {
         /** @example 349000 */
         totalPaisa: number;

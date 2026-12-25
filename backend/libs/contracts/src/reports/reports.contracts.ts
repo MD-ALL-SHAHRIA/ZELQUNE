@@ -112,6 +112,8 @@ export const unitsSoldSchema = z.object({
       month: z.string(),
       variantId: z.uuid(),
       sku: z.string(),
+      nameEn: z.string(),
+      options: z.record(z.string(), z.string()),
       units: z.number().int(),
       revenuePaisa: money,
     }),
@@ -192,6 +194,20 @@ export const profitLossSchema = z.object({
   }),
   grossProfitPaisa: z.number().int(),
   grossMarginPercent: z.number(),
+  /** What each finish sold for, cost to make and left; before coupons, delivery and expenses. */
+  byProduct: z.array(
+    z.object({
+      variantId: z.uuid(),
+      sku: z.string(),
+      nameEn: z.string(),
+      options: z.record(z.string(), z.string()),
+      units: z.number().int(),
+      revenuePaisa: money,
+      /** Null when no cost is entered: the profit is unknown, not the full price. */
+      costPaisa: money.nullable(),
+      profitPaisa: z.number().int().nullable(),
+    }),
+  ),
   expenses: z.object({
     totalPaisa: money,
     byCategory: z.array(z.object({ category: z.enum(EXPENSE_CATEGORIES), amountPaisa: money })),

@@ -1,5 +1,7 @@
 import { bdMonths, type ExpenseList, type ProfitLoss, type UnitsSold } from '@zelqune/contracts';
 
+type ProductProfit = ProfitLoss['byProduct'][number];
+
 const percent = (part: number, whole: number) =>
   whole === 0 ? 0 : Math.round((part / whole) * 1000) / 10;
 
@@ -49,6 +51,26 @@ export function buildProfitLoss(input: {
     };
   });
 
+  const products = new Map<string, Omit<ProductProfit, 'costPaisa' | 'profitPaisa'>>();
+  for (const { variantId, sku, nameEn, options, units, revenuePaisa } of input.sold.items) {
+    const p = products.get(variantId);
+    if (p) {
+      p.units += units;
+      p.revenuePaisa += revenuePaisa;
+    } else products.set(variantId, { variantId, sku, nameEn, options, units, revenuePaisa });
+  }
+  const byProduct = [...products.values()]
+    .map((p): ProductProfit => {
+      const unitCost = input.costs[p.variantId] ?? null;
+      const costPaisa = unitCost === null ? null : unitCost * p.units;
+      return {
+        ...p,
+        costPaisa,
+        profitPaisa: costPaisa === null ? null : p.revenuePaisa - costPaisa,
+      };
+    })
+    .sort((a, b) => b.revenuePaisa - a.revenuePaisa);
+
   const missing = new Set(
     input.sold.items.filter((i) => input.costs[i.variantId] == null).map((i) => i.sku),
   );
@@ -65,6 +87,7 @@ export function buildProfitLoss(input: {
     costOfGoods: { totalPaisa: now.cogs, missingCostSkus: [...missing].sort() },
     grossProfitPaisa: grossProfit,
     grossMarginPercent: percent(grossProfit, netSales),
+    byProduct,
     expenses: { totalPaisa: input.expenses.totalPaisa, byCategory: input.expenses.byCategory },
     netProfitPaisa: netProfit,
     netMarginPercent: percent(netProfit, now.revenue),
