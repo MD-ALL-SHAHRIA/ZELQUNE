@@ -274,6 +274,11 @@ export const bn: Dictionary = {
     related: 'আরও পছন্দ হতে পারে',
     share: 'শেয়ার করুন',
     linkCopied: 'লিংক কপি হয়েছে',
+    book: {
+      title: '{name}: ছোট্ট বই',
+      note: 'গল্প, খুঁটিনাটি আর যত্ন, আট পাতায়। বইটি ইংরেজিতে।',
+      open: 'বইটি খুলুন',
+    },
     sizeLabel: 'মাপ',
     size: '{w} × {h} সেমি',
     deliveryHeading: 'সারা বাংলাদেশে ডেলিভারি',

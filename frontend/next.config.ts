@@ -92,10 +92,16 @@ export default function config(phase: string): NextConfig {
       ];
       return [
         { source: '/:path*', headers: securityHeaders(phase === PHASE_DEVELOPMENT_SERVER) },
-        ...['images', 'videos', 'fonts', 'email', 'models', 'ar'].map((dir) => ({
+        ...['images', 'videos', 'fonts', 'email', 'models', 'ar', 'books'].map((dir) => ({
           source: `/${dir}/:path*`,
           headers: publicCache,
         })),
+        // Browsers show a PDF in their own viewer, which the pages' policy (object-src 'none')
+        // can block; a file runs no page scripts, so only framing stays forbidden.
+        {
+          source: '/books/:file.pdf',
+          headers: [{ key: 'Content-Security-Policy', value: "frame-ancestors 'none'" }],
+        },
         // iPhones open it in their own AR viewer only under this name.
         {
           source: '/ar/:file.usdz',
