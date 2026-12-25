@@ -1,5 +1,6 @@
 import { productImages } from '@/features/catalog/product-images';
 import { productName } from '@/features/catalog/product-copy';
+import { splitDescription } from '@/features/catalog/product-description';
 import { SaleBadge } from '@/features/catalog/sale-badge';
 import { type Locale } from '@/i18n/config';
 import { type Dictionary } from '@/i18n/dictionaries/en';
@@ -39,7 +40,9 @@ export function FeaturedProduct({
     lang,
     product.slug,
   );
-  const lead = copy?.short ?? (lang === 'bn' ? record?.descriptionBn : record?.descriptionEn);
+  const lead =
+    copy?.short ??
+    splitDescription((lang === 'bn' ? record?.descriptionBn : record?.descriptionEn) ?? '').intro;
   const link = href(lang, `/products/${product.slug}`);
   const regular = product.fromPrice?.sale?.regularPaisa ?? product.fromPrice?.compareAtPaisa;
   return (
