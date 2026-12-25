@@ -35,6 +35,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Fixed
 
+- The shop no longer runs into its own request limit when many pages refresh at once (120 a minute for the whole shop). Visitors, sign-in, checkout and tracking keep their limits.
 - Production now really verifies the bot check with Cloudflare; the gateway was using its development stand-in.
 - Header: the menu links no longer run into the logo on laptops 1360 to 1440 px wide.
 - Meta Pixel: the first page view and early events were lost because they came before Meta's script; they now wait for it. Meta's automatic button and form tracking is off.
