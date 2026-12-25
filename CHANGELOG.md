@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Added
 
+- Product pages: every 3D-printed piece has its own little book (story, details and care in eight pages; `frontend/public/books/`), opened from a card with its cover, and its own care advice in English and Bangla. The books carry no prices, so a price change in the dashboard never contradicts them.
 - Product pages: a short introduction on top and a Details table (size, light, bulb, watering, material). Both are written in one description in the dashboard: every line that starts with "-" becomes a row in Details. New texts for all 15 products in English and Bangla (docs/copy-en.md, docs/copy-bn.md).
 - Dashboard: the owner's Overview shows sales, product cost and profit side by side, and Profit and loss lists sales, cost and profit per product.
 - Dashboard: "Product costs" (Finance, owner only). Filament, printing time, light parts, packing, labour and other costs of one piece, with shared filament and printing prices, give the cost and the profit per piece; profit and loss uses the same figure. Staff no longer see or change unit costs, and customers never receive them.

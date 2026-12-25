@@ -280,6 +280,11 @@ export const en = {
     related: 'You may also like',
     share: 'Share',
     linkCopied: 'Link copied',
+    book: {
+      title: 'The {name} book',
+      note: 'Its story, details and care in eight pages.',
+      open: 'Open the book',
+    },
     sizeLabel: 'Size',
     size: '{w} × {h} cm',
     deliveryHeading: 'Delivery across Bangladesh',

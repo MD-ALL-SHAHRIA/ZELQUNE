@@ -9,6 +9,8 @@ import { relatedProducts } from '@/features/catalog/listing-data';
 import { ProductGallery } from '@/features/catalog/product-gallery';
 import { productImages } from '@/features/catalog/product-images';
 import { chatMessage, productName } from '@/features/catalog/product-copy';
+import { ProductBook } from '@/features/catalog/product-book';
+import { PRODUCT_CARE } from '@/features/catalog/product-care';
 import { splitDescription } from '@/features/catalog/product-description';
 import { Purchase } from '@/features/catalog/purchase';
 import { RelatedProducts } from '@/features/catalog/related-products';
@@ -91,6 +93,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   ]);
   const images = productImages(product.media, name, lang, product.slug);
   const faq = dict.faq.items;
+  const care = PRODUCT_CARE[product.slug]?.[lang];
   const chat = whatsappHref(chatMessage(dict, name));
   const dims = product.variants[0]?.dimensions;
   const cm = (mm: number) =>
@@ -302,6 +305,12 @@ export default async function ProductPage({ params }: { params: Params }) {
             </div>
           </div>
           <div className="lg:pt-2">
+            <ProductBook
+              slug={product.slug}
+              title={fill(dict.product.book.title, { name })}
+              note={dict.product.book.note}
+              open={dict.product.book.open}
+            />
             <Accordion
               defaultOpen="details"
               items={[
@@ -379,8 +388,18 @@ export default async function ProductPage({ params }: { params: Params }) {
                 {
                   id: 'care',
                   title: dict.productSections.care,
-                  // General care for every piece; the planting tip only on planters.
-                  body: [faq[3]?.a, isPlanter ? faq[2]?.a : null].filter(Boolean).join(' '),
+                  // The piece's own advice; otherwise general care, with the planting tip on planters.
+                  body: care ? (
+                    <ul className="list-disc space-y-2 pl-5 marker:text-walnut">
+                      {care.map((line) => (
+                        <li key={line} className="text-pretty">
+                          {line}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    [faq[3]?.a, isPlanter ? faq[2]?.a : null].filter(Boolean).join(' ')
+                  ),
                 },
               ]}
             />

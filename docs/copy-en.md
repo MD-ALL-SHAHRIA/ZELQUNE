@@ -1075,3 +1075,84 @@ Two birds on a branch, watching over your books. The arch is cut from a walnut p
 - Fitting: Hangs on a hidden wooden rail; needs a brick or concrete wall
 
 **In search results:** Wren Bookshelf: an arched walnut wall bookshelf with two birds on a branch and two solid shelves, 80 × 83 cm. Made to order in Dhaka.
+
+## Care, piece by piece, and the product books (for owner review)
+
+- **Book card:** The {name} book · Its story, details and care in eight pages. · Open the book
+
+### Mallow Lamp
+
+- Use the LED type listed in Details. Other bulbs get hot, and heat softens the print.
+- Before you clean it or change the bulb, unplug it and let it cool.
+- Lift it by the base, not the shade.
+- Dust the petals with a soft, dry cloth; a clean paintbrush reaches the folds.
+- Keep it indoors, away from water, strong sun and the stove.
+
+### Velora Lamp
+
+- Use the LED type listed in Details. Other bulbs get hot, and heat softens the print.
+- Unplug it and let it cool before you twist off the shade.
+- Dust along each petal with a soft, dry cloth.
+- Keep it indoors, away from water, strong sun and the stove.
+
+### Velora Mini Lamp
+
+- Use LED bulbs only. Other bulbs get hot, and heat softens the print.
+- Before you clean it or change the bulb, unplug it and let it cool.
+- Dust along the ribs with a soft, dry cloth.
+- Keep it indoors, away from water, strong sun and the stove.
+
+### Arbora Lamp
+
+- Use the LED type listed in Details. Other bulbs get hot, and heat softens the print.
+- Before you clean it or change the bulb, unplug it and let it cool.
+- Dust between the branches with a soft, dry brush.
+- Keep it indoors, away from water, strong sun and the stove.
+
+### Ember Lamp
+
+- Use the LED type listed in Details. Other bulbs get hot, and heat softens the print.
+- Before you clean it or change the bulb, unplug it and let it cool.
+- Dust it with a soft, dry cloth.
+- Keep it indoors, away from water, strong sun and the stove.
+
+### Fairy Tree Planter
+
+- Lift out the top pot, water it at the sink and let it drip.
+- Empty the space below the pot before you put it back.
+- Mist the moss in the pods lightly.
+- Give it a bright spot, but not hours of strong, hot sun, which can bend a printed pot.
+- Dust it with a soft brush. No hot water, no dishwasher.
+
+### Drape & Tulip Planter Duo
+
+- Tulip: lift out the inner pot, water it at the sink and let it drip.
+- Drape: water slowly, then empty the saucer.
+- Give it a bright spot, but not hours of strong, hot sun, which can bend a printed pot.
+- Wipe it with a slightly damp cloth. No hot water, no dishwasher.
+
+### Spiral & Tide Planter Pair
+
+- There are no drainage holes, so water a little at a time.
+- Or keep the plant in a small nursery pot inside.
+- Give it a bright spot, but not hours of strong, hot sun, which can bend a printed pot.
+- Wipe it with a slightly damp cloth. No hot water, no dishwasher.
+
+### Crescent Planter Set
+
+- Water until it drips into the base.
+- Then lift the pots and empty the bases.
+- Give it a bright spot, but not hours of strong, hot sun, which can bend a printed pot.
+- Wipe it with a slightly damp cloth. No hot water, no dishwasher.
+
+### Desk Organizer
+
+- Lift the cups off the tray to empty and clean them.
+- Wipe with a slightly damp cloth, then dry. No hot water, no dishwasher.
+- Keep it away from strong, hot sun and heaters.
+
+### Ghost Pen Cup
+
+- Dust the face with a soft, dry cloth.
+- Wipe ink marks before they dry, with a slightly damp cloth.
+- No hot water, no dishwasher, no strong, hot sun.
