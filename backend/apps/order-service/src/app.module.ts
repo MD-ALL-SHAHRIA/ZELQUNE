@@ -7,6 +7,7 @@ import { PrismaSagaStore, SAGA_STORE } from './checkout/saga.store';
 import { orderEnvSchema } from './config/order-env';
 import { OrderEventHandlers } from './orders/order.handlers';
 import { OrderRpcController } from './orders/order.rpc.controller';
+import { ManualOrderService } from './orders/manual-order.service';
 import { OrderService } from './orders/order.service';
 import { CouponService } from './marketing/coupon.service';
 import { PrismaService } from './prisma/prisma.service';
@@ -46,6 +47,7 @@ import { QuoteService } from './quotes/quote.service';
     { provide: SAGA_STORE, useClass: PrismaSagaStore },
     CheckoutService,
     OrderService,
+    ManualOrderService,
     OrderEventHandlers,
     QuoteService,
     PrivacyService,

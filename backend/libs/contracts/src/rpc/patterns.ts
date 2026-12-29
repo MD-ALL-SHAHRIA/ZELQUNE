@@ -121,6 +121,8 @@ export const RPC_PATTERNS = {
       list: 'order.admin.orders.list',
       detail: 'order.admin.orders.detail',
       export: 'order.admin.orders.export',
+      quoteManual: 'order.admin.orders.quoteManual',
+      createManual: 'order.admin.orders.createManual',
       addNote: 'order.admin.orders.addNote',
       setFriend: 'order.admin.customers.setFriend',
       orderIdByCode: 'order.admin.orders.idByCode',

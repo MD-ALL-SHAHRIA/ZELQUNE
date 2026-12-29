@@ -313,6 +313,7 @@ export class CheckoutService implements OnApplicationBootstrap, OnModuleDestroy 
       id: orderId,
       code,
       cartId: spec.source.kind === 'cart' ? spec.source.cartId : null,
+      enteredBy: spec.source.kind === 'manual' ? spec.source.actorId : null,
       channel: spec.channel,
       organizationId: spec.organizationId ?? null,
       sessionId: spec.sessionId ?? null,

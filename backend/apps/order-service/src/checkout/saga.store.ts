@@ -5,8 +5,11 @@ import { Prisma, type SagaStatus } from '../generated/prisma/client';
 import { applyCoupon } from '../domain/coupon';
 import { PrismaService } from '../prisma/prisma.service';
 
-/** Where an order comes from: a storefront cart or an accepted B2B quote. */
-export type SagaSource = { kind: 'cart'; cartId: string } | { kind: 'quote'; quoteId: string };
+/** Where an order comes from: a storefront cart, an accepted B2B quote, or typed in by staff. */
+export type SagaSource =
+  | { kind: 'cart'; cartId: string }
+  | { kind: 'quote'; quoteId: string }
+  | { kind: 'manual'; actorId: string };
 
 export interface SagaRecord {
   id: string;
@@ -142,7 +145,7 @@ export class PrismaSagaStore implements SagaStore {
         if (cart?.status !== 'ACTIVE') {
           throw new AppError('CART_CHECKED_OUT', 'This cart was already checked out', 409);
         }
-      } else {
+      } else if (source.kind === 'quote') {
         await this.lockOpenQuote(tx, source.quoteId);
       }
 
@@ -166,7 +169,13 @@ export class PrismaSagaStore implements SagaStore {
         data: {
           ...fields,
           items: { createMany: { data: items } },
-          history: { create: { from: null, to: fields.status, actor: 'customer' } },
+          history: {
+            create: {
+              from: null,
+              to: fields.status,
+              actor: source.kind === 'manual' ? source.actorId : 'customer',
+            },
+          },
         },
       });
       if (source.kind === 'cart') {
@@ -174,7 +183,7 @@ export class PrismaSagaStore implements SagaStore {
           where: { id: source.cartId },
           data: { status: 'CHECKED_OUT', orderId: id },
         });
-      } else {
+      } else if (source.kind === 'quote') {
         await this.closeQuote(tx, source.quoteId, id);
       }
       await tx.checkoutSaga.update({ where: { id }, data: { status: 'COMPLETED' } });

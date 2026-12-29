@@ -115,6 +115,68 @@ describe('admin routes (e2e, services mocked)', () => {
     await get('/v1/admin/orders?status=WHATEVER', staff).expect(400);
   });
 
+  describe('orders typed in by staff', () => {
+    const body = {
+      items: [{ variantId: ORDER_ID, qty: 1 }],
+      customer: { name: 'Rahim', phone: '01712345678' },
+      address: { district: 'dhaka', area: 'mirpur', line: 'House 1, Road 2' },
+      source: 'facebook',
+      paymentMethod: 'COD',
+    };
+    const payment = {
+      id: ORDER_ID,
+      method: 'COD',
+      kind: 'COD',
+      status: 'COD_PENDING',
+      amountPaisa: 256900,
+      trxIdLast4: null,
+    };
+    const create = (key: string, over: object = {}, token = staff) =>
+      request(h.app.getHttpServer())
+        .post('/v1/admin/orders')
+        .set('Authorization', `Bearer ${token}`)
+        .set('idempotency-key', key)
+        .send({ ...body, ...over });
+
+    it('creates the order once and confirms it with the staff member as actor', async () => {
+      h.clients.order.send.mockResolvedValue({
+        orderId: ORDER_ID,
+        orderCode: 'ZQ-7K3M9P',
+        payment,
+      });
+      h.clients.payment.send.mockResolvedValue({ ...payment, status: 'COD_CONFIRMED' });
+      const expected = { orderId: ORDER_ID, orderCode: 'ZQ-7K3M9P', confirmed: true };
+      expect((await create('manual-key-1').expect(201)).body).toEqual(expected);
+      expect((await create('manual-key-1').expect(201)).body).toEqual(expected);
+      expect(h.clients.order.send).toHaveBeenCalledTimes(1);
+      expect(h.clients.payment.send).toHaveBeenCalledWith('payment.admin.payments.confirmCod', {
+        paymentId: ORDER_ID,
+        confirmedBy: ADMIN_ID,
+      });
+    });
+
+    it('a saved order whose confirmation fails is still reported as saved', async () => {
+      h.clients.order.send.mockResolvedValue({
+        orderId: ORDER_ID,
+        orderCode: 'ZQ-7K3M9P',
+        payment,
+      });
+      h.clients.payment.send.mockRejectedValue(new Error('payment down'));
+      expect((await create('manual-key-2').expect(201)).body.confirmed).toBe(false);
+      h.clients.payment.send.mockClear();
+      const later = await create('manual-key-3', { confirmed: false }).expect(201);
+      expect(later.body.confirmed).toBe(false);
+      expect(h.clients.payment.send).not.toHaveBeenCalled();
+    });
+
+    it('needs staff, a key, and the transaction for bKash', async () => {
+      await create('manual-key-4', {}, customer).expect(403);
+      await create('').expect(400);
+      await create('manual-key-5', { paymentMethod: 'BKASH_MANUAL' }).expect(400);
+      expect(h.clients.order.send).not.toHaveBeenCalled();
+    });
+  });
+
   it('exports CSV with a download name, BOM and formula-injection protection', async () => {
     h.clients.order.send.mockResolvedValue([summary]);
     const res = await get('/v1/admin/orders.csv?channel=B2C', staff).expect(200);
