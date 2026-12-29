@@ -168,4 +168,30 @@ export const PRODUCT_CARE: Record<string, Record<Locale, string[]>> = {
       'গরম গাড়ি বা কড়া রোদে রেখে দেবেন না; তাপে প্রিন্ট নরম হয়ে যায়।',
     ],
   },
+  'ribbed-bud-vase-trio': {
+    en: [
+      'Dust along the ribs with a soft, dry brush.',
+      'Use light stems in the small vase, so it does not tip over.',
+      'Keep it away from strong, hot sun and heaters. No hot water, no dishwasher.',
+    ],
+    bn: [
+      'রিব বরাবর শুকনো নরম ব্রাশে ধুলো ঝাড়ুন।',
+      'ছোট ভাসে হালকা ডাল রাখুন, যাতে কাত হয়ে না পড়ে।',
+      'কড়া রোদ আর হিটার থেকে দূরে রাখুন। গরম পানি বা ডিশওয়াশার নয়।',
+    ],
+  },
+  'teardrop-vase': {
+    en: [
+      'Dust it with a soft, dry brush.',
+      'Lift it with both hands around the body, not by the neck.',
+      'Choose light stems and spread them evenly, so it stands steady.',
+      'Keep it away from strong, hot sun and heaters. No hot water, no dishwasher.',
+    ],
+    bn: [
+      'শুকনো নরম ব্রাশে ধুলো ঝাড়ুন।',
+      'সরানোর সময় গলা নয়, দুই হাতে মাঝের অংশ ধরুন।',
+      'হালকা ডাল নিন আর সমানভাবে ছড়িয়ে সাজান, তাহলে স্থির থাকবে।',
+      'কড়া রোদ আর হিটার থেকে দূরে রাখুন। গরম পানি বা ডিশওয়াশার নয়।',
+    ],
+  },
 };

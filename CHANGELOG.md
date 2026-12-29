@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Added
 
+- Vases section (texts, buying guide, care tips). Sections without a published product stay off the shop menu, so it appears with the first vase.
 - Book clips: sold as a set of 10 or one at a time by colour, with their own care tips. Set cards now say "Single from" instead of "Single pots from".
 - Dashboard changes show in the shop at once: after a save the gateway clears its shared cache and tells the storefront to drop its cached pages (`POST /internal/refresh`, `REVALIDATE_SECRET`). Before, the next visitor still got the old page, and some pages kept old text for up to an hour.
 - Dashboard: "New order" (Orders and Customers) for orders taken on WhatsApp, Facebook, Instagram, the phone or in person: customer, products, address, agreed discount and delivery fee, cash on delivery or money already sent by bKash/Nagad. The server prices it and it runs through the same checkout saga (`POST /v1/admin/orders`, needs an Idempotency-Key), so stock, tracking, customers and reports treat it like a website order. `orders.entered_by` records who typed it in; staff cannot give more than the bulk-quote discount limit without the owner.

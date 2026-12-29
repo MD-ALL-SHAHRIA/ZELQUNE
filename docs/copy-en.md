@@ -1177,3 +1177,50 @@ Make your reading moments more aesthetic and organized with our minimalist 3D-pr
 - Slide it on gently, over a few pages at a time.
 - Dust it with a soft, dry cloth. No hot water, no dishwasher.
 - Do not leave it in a hot car or in strong sun: heat softens the print.
+
+## Vases
+
+- Sculptural vases for a few beautiful stems.
+- Flower vases in Bangladesh · Flower vase · Sculptural vases for dried and artificial flowers, 3D printed to order in Dhaka. A small gift for home or office. Delivery across Bangladesh.
+- **How much does a vase cost?** Our vases cost {from} to {to}, and you can pay cash on delivery. The delivery fee is shown before you order.
+- **Which flowers suit these vases?** They look best with dried or artificial stems, like pampas, eucalyptus or cotton. Flowers are not included.
+- **How long does a vase take to arrive?** Each vase is 3D printed for you in Dhaka in 3–5 days. The courier then takes 1–2 days in Dhaka and 2–4 days outside Dhaka.
+
+### Ribbed Bud Vase Trio
+
+Three small vases with deep, flowing ribs that catch the light from every side. Group them on a shelf, or spread them along a table with a single stem in each.
+
+- Set: Three vases, large, medium and small
+- Large: 14 cm tall, 8.9 cm wide
+- Medium: 11.4 cm tall, 7.3 cm wide
+- Small: 8.9 cm tall, 5.7 cm wide
+- Colours: Desert Tan, Terracotta and Maroon Red, as in the photos
+- Flowers: Best with dried or artificial stems; not included
+- Material: 3D printed in matte PLA, with the Zelqune logo under the base
+
+**In search results:** Ribbed Bud Vase Trio: three ribbed vases, 8.9 to 14 cm tall, in tan, terracotta and maroon. 3D printed in Dhaka, delivered across Bangladesh.
+
+Care:
+
+- Dust along the ribs with a soft, dry brush.
+- Use light stems in the small vase, so it does not tip over.
+- Keep it away from strong, hot sun and heaters. No hot water, no dishwasher.
+
+### Teardrop Vase
+
+A soft, sculpted vase with a teardrop opening right through its middle. A few dried branches are all it needs, and it looks complete even when it stands empty.
+
+- Size: 20 cm tall, 17.7 cm wide, 8.5 cm deep
+- Colour: Matte Ivory White
+- Finish: Fine, stone-like texture
+- Flowers: Best with dried or artificial stems; not included
+- Material: 3D printed in matte PLA, with the Zelqune logo under the base
+
+**In search results:** Teardrop Vase: a sculpted ivory vase with a teardrop opening, 20 cm tall, for dried stems. 3D printed in Dhaka, delivered across Bangladesh.
+
+Care:
+
+- Dust it with a soft, dry brush.
+- Lift it with both hands around the body, not by the neck.
+- Choose light stems and spread them evenly, so it stands steady.
+- Keep it away from strong, hot sun and heaters. No hot water, no dishwasher.
