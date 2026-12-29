@@ -1,3 +1,4 @@
+import { APP_INTERCEPTOR } from '@nestjs/core';
 import { Module } from '@nestjs/common';
 import {
   AppConfigModule,
@@ -12,6 +13,7 @@ import {
 import { type Redis } from 'ioredis';
 import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
+import { StorefrontRefreshInterceptor } from './cache/storefront-refresh.interceptor';
 import { CatalogModule } from './catalog/catalog.module';
 import { ContentModule } from './content/content.module';
 import { ShopModule } from './shop/shop.module';
@@ -42,6 +44,9 @@ import { ThrottlingModule } from './throttling/throttling.module';
       probes: gatewayProbes,
     }),
   ],
-  providers: [...ZOD_PROVIDERS],
+  providers: [
+    ...ZOD_PROVIDERS,
+    { provide: APP_INTERCEPTOR, useClass: StorefrontRefreshInterceptor },
+  ],
 })
 export class AppModule {}

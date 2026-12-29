@@ -12,6 +12,8 @@ import { APP_CONFIG } from '@zelqune/common';
 import { type GatewayEnv } from '../config/gateway-env';
 import { REDIS } from '../redis/redis.module';
 
+export const PUBLIC_CACHE_PREFIX = 'cache:public:';
+
 /**
  * Short shared cache for public, read-only storefront data (catalog, sale, home content): the
  * first request in a window goes to the service, the rest are served from Redis. Keyed by the
@@ -36,7 +38,7 @@ export class PublicCacheInterceptor implements NestInterceptor {
     const req = http.getRequest<Request>();
     const res = http.getResponse<Response>();
     if (req.method !== 'GET' || this.seconds === 0) return next.handle();
-    const key = `cache:public:${req.originalUrl}`;
+    const key = `${PUBLIC_CACHE_PREFIX}${req.originalUrl}`;
     res.setHeader(
       'Cache-Control',
       `public, max-age=${this.seconds}, stale-while-revalidate=${this.seconds * 2}`,
