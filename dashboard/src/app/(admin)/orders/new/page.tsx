@@ -40,13 +40,15 @@ interface Choice {
 
 /** Every published finish with a price. */
 function useChoices(): Choice[] | null {
+  const toast = useToast();
   const [choices, setChoices] = useState<Choice[] | null>(null);
   useEffect(() => {
     void api
       .GET('/v1/admin/products', { params: { query: { limit: 100, status: 'ACTIVE' } } })
-      .then(async ({ data }) => {
+      .then(async ({ data, error }) => {
+        if (!data) return toast('error', errorMessage(error));
         const products = await Promise.all(
-          (data?.items ?? []).map((p) =>
+          data.items.map((p) =>
             api
               .GET('/v1/admin/products/{id}', { params: { path: { id: p.id } } })
               .then((r) => r.data),
@@ -70,7 +72,7 @@ function useChoices(): Choice[] | null {
           ),
         );
       });
-  }, []);
+  }, [toast]);
   return choices;
 }
 
