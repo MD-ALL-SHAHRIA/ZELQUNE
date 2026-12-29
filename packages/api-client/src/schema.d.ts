@@ -765,7 +765,8 @@ export interface paths {
     /** List orders (filters: status, channel, saleMode, paymentMethod, from/to, q, isFriend). */
     get: operations['AdminOrdersController_list'];
     put?: never;
-    post?: never;
+    /** Add an order taken by WhatsApp, Facebook, phone or in person (same saga as checkout). */
+    post: operations['AdminOrdersController_createManual'];
     delete?: never;
     options?: never;
     head?: never;
@@ -783,6 +784,23 @@ export interface paths {
     get: operations['AdminOrdersController_exportCsv'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/admin/orders/quote': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Prices and delivery fee for an order staff are typing in. */
+    post: operations['AdminOrdersController_quoteManual'];
     delete?: never;
     options?: never;
     head?: never;
@@ -3090,6 +3108,117 @@ export interface components {
       limit: number;
       total: number;
     };
+    ManualOrderQuoteRequestDto: {
+      items: {
+        /** Format: uuid */
+        variantId: string;
+        qty: number;
+      }[];
+      /**
+       * @default 0
+       * @example 349000
+       */
+      discountPaisa?: number;
+      /**
+       * @default null
+       * @example 349000
+       */
+      shippingFeePaisa?: number | null;
+      address: {
+        district: string;
+        area: string;
+        /**
+         * @default HOME
+         * @enum {string}
+         */
+        delivery?: 'HOME' | 'PICKUP';
+      };
+    };
+    ManualOrderQuoteDto_Output: {
+      items: {
+        /** Format: uuid */
+        variantId: string;
+        /** @example 349000 */
+        unitPricePaisa: number;
+        /** @example 349000 */
+        lineTotalPaisa: number;
+      }[];
+      /** @example 349000 */
+      subtotalPaisa: number;
+      /** @example 349000 */
+      discountPaisa: number;
+      /** @example 349000 */
+      shippingFeePaisa: number;
+      /** @example 349000 */
+      standardShippingFeePaisa: number;
+      /** @example 349000 */
+      totalPaisa: number;
+    };
+    ManualOrderRequestDto: {
+      items: {
+        /** Format: uuid */
+        variantId: string;
+        qty: number;
+      }[];
+      /**
+       * @default 0
+       * @example 349000
+       */
+      discountPaisa?: number;
+      /**
+       * @default null
+       * @example 349000
+       */
+      shippingFeePaisa?: number | null;
+      customer: {
+        name: string;
+        /** @example 01712345678 */
+        phone: string;
+        /**
+         * Format: email
+         * @default null
+         */
+        email?: string | null;
+      };
+      address: {
+        district: string;
+        area: string;
+        line: string;
+        /** @default null */
+        landmark?: string | null;
+        /**
+         * @default null
+         * @enum {string|null}
+         */
+        label?: 'HOME' | 'OFFICE' | null;
+        /**
+         * @default HOME
+         * @enum {string}
+         */
+        delivery?: 'HOME' | 'PICKUP';
+        /** @default null */
+        note?: string | null;
+      };
+      /** @enum {string} */
+      source: 'whatsapp' | 'facebook' | 'instagram' | 'phone' | 'in_person' | 'other';
+      /** @enum {string} */
+      paymentMethod: 'COD' | 'BKASH_MANUAL' | 'NAGAD_MANUAL';
+      /**
+       * @default null
+       * @example 349000
+       */
+      paidPaisa?: number | null;
+      /** @example 8N7A6B5C4D */
+      trxId?: string | null;
+      /** @default true */
+      confirmed?: boolean;
+    };
+    ManualOrderResponseDto_Output: {
+      /** Format: uuid */
+      orderId: string;
+      orderCode: string;
+      confirmed: boolean;
+    };
     AdminOrderDetailDto_Output: {
       /** Format: uuid */
       id: string;
@@ -4144,6 +4273,11 @@ export interface components {
         date: string;
         /** @enum {string} */
         category:
+          | 'FILAMENT'
+          | 'LIGHT_PARTS'
+          | 'PRINTERS'
+          | 'PRINTER_PARTS'
+          | 'DESIGN_FILES'
           | 'MATERIALS'
           | 'PACKAGING'
           | 'DELIVERY'
@@ -4166,6 +4300,11 @@ export interface components {
       byCategory: {
         /** @enum {string} */
         category:
+          | 'FILAMENT'
+          | 'LIGHT_PARTS'
+          | 'PRINTERS'
+          | 'PRINTER_PARTS'
+          | 'DESIGN_FILES'
           | 'MATERIALS'
           | 'PACKAGING'
           | 'DELIVERY'
@@ -4185,6 +4324,11 @@ export interface components {
       date: string;
       /** @enum {string} */
       category:
+        | 'FILAMENT'
+        | 'LIGHT_PARTS'
+        | 'PRINTERS'
+        | 'PRINTER_PARTS'
+        | 'DESIGN_FILES'
         | 'MATERIALS'
         | 'PACKAGING'
         | 'DELIVERY'
@@ -4206,6 +4350,11 @@ export interface components {
       date: string;
       /** @enum {string} */
       category:
+        | 'FILAMENT'
+        | 'LIGHT_PARTS'
+        | 'PRINTERS'
+        | 'PRINTER_PARTS'
+        | 'DESIGN_FILES'
         | 'MATERIALS'
         | 'PACKAGING'
         | 'DELIVERY'
@@ -4268,6 +4417,11 @@ export interface components {
         byCategory: {
           /** @enum {string} */
           category:
+            | 'FILAMENT'
+            | 'LIGHT_PARTS'
+            | 'PRINTERS'
+            | 'PRINTER_PARTS'
+            | 'DESIGN_FILES'
             | 'MATERIALS'
             | 'PACKAGING'
             | 'DELIVERY'
@@ -4281,6 +4435,8 @@ export interface components {
           /** @example 349000 */
           amountPaisa: number;
         }[];
+        /** @example 349000 */
+        stockPurchasesPaisa: number;
       };
       netProfitPaisa: number;
       netMarginPercent: number;
@@ -5845,6 +6001,32 @@ export interface operations {
       };
     };
   };
+  AdminOrdersController_createManual: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Unique per order typed in */
+        'idempotency-key': string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ManualOrderRequestDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ManualOrderResponseDto_Output'];
+        };
+      };
+    };
+  };
   AdminOrdersController_exportCsv: {
     parameters: {
       query?: {
@@ -5878,6 +6060,29 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  AdminOrdersController_quoteManual: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ManualOrderQuoteRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ManualOrderQuoteDto_Output'];
+        };
       };
     };
   };
@@ -6931,6 +7136,11 @@ export interface operations {
         from?: string;
         to?: string;
         category?:
+          | 'FILAMENT'
+          | 'LIGHT_PARTS'
+          | 'PRINTERS'
+          | 'PRINTER_PARTS'
+          | 'DESIGN_FILES'
           | 'MATERIALS'
           | 'PACKAGING'
           | 'DELIVERY'

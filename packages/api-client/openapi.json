@@ -1811,6 +1811,51 @@
         "tags": [
           "admin: orders"
         ]
+      },
+      "post": {
+        "operationId": "AdminOrdersController_createManual",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "description": "Unique per order typed in",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualOrderRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManualOrderResponseDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add an order taken by WhatsApp, Facebook, phone or in person (same saga as checkout).",
+        "tags": [
+          "admin: orders"
+        ]
       }
     },
     "/v1/admin/orders.csv": {
@@ -1931,6 +1976,43 @@
           }
         ],
         "summary": "CSV export (same filters, up to 10 000 rows, formula-injection safe).",
+        "tags": [
+          "admin: orders"
+        ]
+      }
+    },
+    "/v1/admin/orders/quote": {
+      "post": {
+        "operationId": "AdminOrdersController_quoteManual",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualOrderQuoteRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManualOrderQuoteDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Prices and delivery fee for an order staff are typing in.",
         "tags": [
           "admin: orders"
         ]
@@ -4032,6 +4114,11 @@
             "schema": {
               "type": "string",
               "enum": [
+                "FILAMENT",
+                "LIGHT_PARTS",
+                "PRINTERS",
+                "PRINTER_PARTS",
+                "DESIGN_FILES",
                 "MATERIALS",
                 "PACKAGING",
                 "DELIVERY",
@@ -10232,6 +10319,348 @@
         ],
         "additionalProperties": false
       },
+      "ManualOrderQuoteRequestDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "variantId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "qty": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "variantId",
+                "qty"
+              ]
+            }
+          },
+          "discountPaisa": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "example": 349000
+          },
+          "shippingFeePaisa": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "example": 349000,
+            "default": null,
+            "nullable": true
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "district": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[a-z]+(?:-[a-z]+)*$"
+              },
+              "area": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 100
+              },
+              "delivery": {
+                "default": "HOME",
+                "type": "string",
+                "enum": [
+                  "HOME",
+                  "PICKUP"
+                ]
+              }
+            },
+            "required": [
+              "district",
+              "area"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "address"
+        ]
+      },
+      "ManualOrderQuoteDto_Output": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "variantId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "unitPricePaisa": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "example": 349000
+                },
+                "lineTotalPaisa": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "example": 349000
+                }
+              },
+              "required": [
+                "variantId",
+                "unitPricePaisa",
+                "lineTotalPaisa"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "subtotalPaisa": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "example": 349000
+          },
+          "discountPaisa": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "example": 349000
+          },
+          "shippingFeePaisa": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "example": 349000
+          },
+          "standardShippingFeePaisa": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "example": 349000
+          },
+          "totalPaisa": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "example": 349000
+          }
+        },
+        "required": [
+          "items",
+          "subtotalPaisa",
+          "discountPaisa",
+          "shippingFeePaisa",
+          "standardShippingFeePaisa",
+          "totalPaisa"
+        ],
+        "additionalProperties": false
+      },
+      "ManualOrderRequestDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "variantId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "qty": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "variantId",
+                "qty"
+              ]
+            }
+          },
+          "discountPaisa": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "example": 349000
+          },
+          "shippingFeePaisa": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "example": 349000,
+            "default": null,
+            "nullable": true
+          },
+          "customer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 100
+              },
+              "phone": {
+                "example": "01712345678",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "email": {
+                "type": "string",
+                "maxLength": 200,
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                "default": null,
+                "nullable": true
+              }
+            },
+            "required": [
+              "name",
+              "phone"
+            ]
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "district": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[a-z]+(?:-[a-z]+)*$"
+              },
+              "area": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 100
+              },
+              "line": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 300
+              },
+              "landmark": {
+                "type": "string",
+                "maxLength": 120,
+                "default": null,
+                "nullable": true
+              },
+              "label": {
+                "type": "string",
+                "enum": [
+                  "HOME",
+                  "OFFICE",
+                  null
+                ],
+                "default": null,
+                "nullable": true
+              },
+              "delivery": {
+                "default": "HOME",
+                "type": "string",
+                "enum": [
+                  "HOME",
+                  "PICKUP"
+                ]
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 300,
+                "default": null,
+                "nullable": true
+              }
+            },
+            "required": [
+              "district",
+              "area",
+              "line"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "facebook",
+              "instagram",
+              "phone",
+              "in_person",
+              "other"
+            ]
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "COD",
+              "BKASH_MANUAL",
+              "NAGAD_MANUAL"
+            ]
+          },
+          "paidPaisa": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "example": 349000,
+            "default": null,
+            "nullable": true
+          },
+          "trxId": {
+            "example": "8N7A6B5C4D",
+            "type": "string",
+            "nullable": true
+          },
+          "confirmed": {
+            "default": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "customer",
+          "address",
+          "source",
+          "paymentMethod"
+        ]
+      },
+      "ManualOrderResponseDto_Output": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "orderCode": {
+            "type": "string"
+          },
+          "confirmed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "orderId",
+          "orderCode",
+          "confirmed"
+        ],
+        "additionalProperties": false
+      },
       "AdminOrderDetailDto_Output": {
         "type": "object",
         "properties": {
@@ -14311,6 +14740,11 @@
                 "category": {
                   "type": "string",
                   "enum": [
+                    "FILAMENT",
+                    "LIGHT_PARTS",
+                    "PRINTERS",
+                    "PRINTER_PARTS",
+                    "DESIGN_FILES",
                     "MATERIALS",
                     "PACKAGING",
                     "DELIVERY",
@@ -14370,6 +14804,11 @@
                 "category": {
                   "type": "string",
                   "enum": [
+                    "FILAMENT",
+                    "LIGHT_PARTS",
+                    "PRINTERS",
+                    "PRINTER_PARTS",
+                    "DESIGN_FILES",
                     "MATERIALS",
                     "PACKAGING",
                     "DELIVERY",
@@ -14415,6 +14854,11 @@
           "category": {
             "type": "string",
             "enum": [
+              "FILAMENT",
+              "LIGHT_PARTS",
+              "PRINTERS",
+              "PRINTER_PARTS",
+              "DESIGN_FILES",
               "MATERIALS",
               "PACKAGING",
               "DELIVERY",
@@ -14466,6 +14910,11 @@
           "category": {
             "type": "string",
             "enum": [
+              "FILAMENT",
+              "LIGHT_PARTS",
+              "PRINTERS",
+              "PRINTER_PARTS",
+              "DESIGN_FILES",
               "MATERIALS",
               "PACKAGING",
               "DELIVERY",
@@ -14679,6 +15128,11 @@
                     "category": {
                       "type": "string",
                       "enum": [
+                        "FILAMENT",
+                        "LIGHT_PARTS",
+                        "PRINTERS",
+                        "PRINTER_PARTS",
+                        "DESIGN_FILES",
                         "MATERIALS",
                         "PACKAGING",
                         "DELIVERY",
@@ -14704,11 +15158,18 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "stockPurchasesPaisa": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "example": 349000
               }
             },
             "required": [
               "totalPaisa",
-              "byCategory"
+              "byCategory",
+              "stockPurchasesPaisa"
             ],
             "additionalProperties": false
           },

@@ -8,11 +8,12 @@ import {
   type SortingState,
   useReactTable,
 } from '@tanstack/react-table';
-import { ArrowUpDown, Download, Search, ShoppingBag } from 'lucide-react';
+import { ArrowUpDown, Download, Plus, Search, ShoppingBag } from 'lucide-react';
+import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonClass } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/field';
 import { EmptyState, PageHeader } from '@/components/ui/page';
@@ -189,9 +190,14 @@ function OrdersView() {
         title="Orders"
         description="Check payments, move orders along and ship them."
         actions={
-          <Button variant="secondary" onClick={() => void exportCsv()} disabled={exporting}>
-            <Download /> {exporting ? 'Exporting…' : 'Export CSV'}
-          </Button>
+          <>
+            <Button variant="secondary" onClick={() => void exportCsv()} disabled={exporting}>
+              <Download /> {exporting ? 'Exporting…' : 'Export CSV'}
+            </Button>
+            <Link href="/orders/new" className={buttonClass()}>
+              <Plus /> New order
+            </Link>
+          </>
         }
       />
       <Card>

@@ -25,6 +25,10 @@ import {
   dashboardStatsSchema,
   decideQuoteInputSchema,
   experimentKeySchema,
+  manualOrderQuoteRequestSchema,
+  manualOrderQuoteSchema,
+  manualOrderRequestSchema,
+  manualOrderResponseSchema,
   MEDIA_MIME_TYPES,
   MAX_MEDIA_BYTES,
   paisaSchema,
@@ -54,6 +58,10 @@ export class AdminOrderListQueryDto extends createZodDto(adminOrderListQuerySche
 export class AdminOrderExportQueryDto extends createZodDto(adminOrderExportQuerySchema) {}
 export class AdminOrderListDto extends createZodDto(adminOrderListSchema) {}
 export class AdminOrderDetailDto extends createZodDto(adminOrderDetailSchema) {}
+export class ManualOrderQuoteRequestDto extends createZodDto(manualOrderQuoteRequestSchema) {}
+export class ManualOrderQuoteDto extends createZodDto(manualOrderQuoteSchema) {}
+export class ManualOrderRequestDto extends createZodDto(manualOrderRequestSchema) {}
+export class ManualOrderResponseDto extends createZodDto(manualOrderResponseSchema) {}
 export class TransitionRequestDto extends createZodDto(transitionRequestSchema) {}
 export class AddOrderNoteDto extends createZodDto(addOrderNoteSchema) {}
 export class SetFriendDto extends createZodDto(setFriendSchema) {}

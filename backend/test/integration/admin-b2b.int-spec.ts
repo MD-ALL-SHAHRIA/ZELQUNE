@@ -1,5 +1,5 @@
 import { type INestApplication } from '@nestjs/common';
-import { type DashboardStats } from '@zelqune/contracts';
+import { type AdminOrderDetail, type DashboardStats } from '@zelqune/contracts';
 import { Redis } from 'ioredis';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
@@ -522,6 +522,56 @@ describe('admin, analytics, notifications and B2B through the gateway on real in
       body: expect.stringContaining('Hotel Sea Pearl') as string,
     });
     expect((await dashboard()).go.count).toBe(1);
+  });
+
+  it('an order STAFF typed in: priced by the shop, confirmed at once, trackable, listed as a customer', async () => {
+    const items = [{ variantId: aloWalnut, qty: 1 }];
+    const quote = await as(staffToken)
+      .post('/v1/admin/orders/quote')
+      .send({ items, address: DHAKA, discountPaisa: 10000 })
+      .expect(200);
+    expect(quote.body.totalPaisa).toBe(
+      quote.body.subtotalPaisa - 10000 + quote.body.standardShippingFeePaisa,
+    );
+    const body = {
+      items,
+      address: DHAKA,
+      customer: { name: 'Karim Mia', phone: '01855555555' },
+      source: 'whatsapp',
+      discountPaisa: 10000,
+      paymentMethod: 'BKASH_MANUAL',
+      paidPaisa: 50000,
+      trxId: 'MANUAL0001',
+    };
+    const create = () =>
+      as(staffToken).post('/v1/admin/orders').set('idempotency-key', 'manual-order-1').send(body);
+    const created = await expectStatus(create(), 201);
+    expect(created.body.confirmed).toBe(true);
+    expect((await create().expect(201)).body).toEqual(created.body); // a double click adds nothing
+
+    const detail = await eventually(
+      () =>
+        as(staffToken)
+          .get(`/v1/admin/orders/${created.body.orderId}`)
+          .then((r) => r.body as AdminOrderDetail),
+      (o) => o.status === 'CONFIRMED',
+    );
+    expect(detail).toMatchObject({
+      status: 'CONFIRMED',
+      channel: 'B2C',
+      totals: { totalPaisa: quote.body.totalPaisa, advanceRequiredPaisa: 50000 },
+      payment: { status: 'VERIFIED', kind: 'ADVANCE', amountPaisa: 50000 },
+      utm: { source: 'whatsapp', medium: 'manual' },
+    });
+    expect(detail.history[0]).toMatchObject({ from: null, actor: staffId });
+    await http()
+      .post('/v1/orders/track')
+      .send({ code: created.body.orderCode, phone: '01855555555' })
+      .expect(200);
+    const customers = await as(staffToken).get('/v1/admin/customers?q=01855555555').expect(200);
+    expect(customers.body.items).toEqual([
+      expect.objectContaining({ name: 'Karim Mia', orders: 1 }),
+    ]);
   });
 
   it('interior design consultation: stored as a DESIGN lead, listed by kind, never priced', async () => {

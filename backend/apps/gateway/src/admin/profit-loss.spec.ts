@@ -106,4 +106,55 @@ describe('buildProfitLoss', () => {
       },
     ]);
   });
+
+  it('filament and light parts bought are shown, not subtracted on top of the product cost', () => {
+    const spent = (category: 'FILAMENT' | 'LIGHT_PARTS' | 'PRINTERS', amountPaisa: number) => ({
+      id: V1,
+      date: '2026-10-05',
+      category,
+      amountPaisa,
+      description: 'x',
+      vendor: null,
+      createdBy: 'owner',
+      createdAt: '2026-10-05T00:00:00Z',
+    });
+    const items = [
+      spent('FILAMENT', 90_000),
+      spent('LIGHT_PARTS', 10_000),
+      spent('PRINTERS', 5_000),
+    ];
+    const expenses: ExpenseList = {
+      items,
+      totalPaisa: 105_000,
+      byCategory: items.map(({ category, amountPaisa }) => ({ category, amountPaisa })),
+    };
+    const pl = buildProfitLoss({
+      range: { from: '2026-10-01', to: '2026-10-31' },
+      sold: {
+        items: [
+          {
+            variantId: V1,
+            sku: 'LAMP',
+            nameEn: 'Lamp',
+            options: {},
+            month: '2026-10',
+            units: 1,
+            revenuePaisa: 250_000,
+          },
+        ],
+        months: [{ month: '2026-10', grossPaisa: 250_000, discountPaisa: 0, shippingPaisa: 0 }],
+      },
+      costs: { [V1]: 80_000 },
+      expenses,
+      previous: { sold: empty, expenses, costs: {} },
+    });
+    expect(pl.expenses).toEqual({
+      totalPaisa: 5_000,
+      byCategory: [{ category: 'PRINTERS', amountPaisa: 5_000 }],
+      stockPurchasesPaisa: 100_000,
+    });
+    expect(pl.netProfitPaisa).toBe(250_000 - 80_000 - 5_000);
+    expect(pl.byMonth[0]).toMatchObject({ expensesPaisa: 5_000, netProfitPaisa: 165_000 });
+    expect(pl.previous.expensesPaisa).toBe(5_000);
+  });
 });

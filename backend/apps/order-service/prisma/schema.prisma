@@ -119,8 +119,10 @@ model CartItem {
 model Order {
   id                    String        @id @db.Uuid
   code                  String        @unique
-  /// Set for storefront orders; B2B orders come from a quote instead.
+  /// Set for storefront orders; B2B orders come from a quote, manual ones from staff.
   cartId                String?       @unique @map("cart_id") @db.Uuid
+  /// The staff member who typed in a WhatsApp/Facebook/phone order.
+  enteredBy             String?       @map("entered_by")
   customerName          String        @map("customer_name")
   customerPhone         String        @map("customer_phone")
   /// The signed-in customer account that placed it (ADR 0021); null for orders before accounts.

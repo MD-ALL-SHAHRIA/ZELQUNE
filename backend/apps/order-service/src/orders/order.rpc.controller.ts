@@ -12,6 +12,10 @@ import {
   type CheckoutRequest,
   type CheckoutResponse,
   type CreateCartResponse,
+  type ManualOrderPlaced,
+  type ManualOrderQuote,
+  type ManualOrderQuoteRequest,
+  type ManualOrderRequest,
   type OrderTrackingCore,
   type QuoteRequest,
   RPC_PATTERNS,
@@ -23,6 +27,7 @@ import {
 import { z } from 'zod';
 import { CartService } from '../carts/cart.service';
 import { CheckoutService } from '../checkout/checkout.service';
+import { ManualOrderService } from './manual-order.service';
 import { OrderService } from './order.service';
 
 const P = RPC_PATTERNS.order;
@@ -34,6 +39,7 @@ export class OrderRpcController {
     private readonly carts: CartService,
     private readonly checkoutService: CheckoutService,
     private readonly orders: OrderService,
+    private readonly manual: ManualOrderService,
   ) {}
 
   @MessagePattern(P.createCart)
@@ -95,6 +101,16 @@ export class OrderRpcController {
   @MessagePattern(P.admin.export)
   exportRows(@Payload() req: RpcRequest<unknown>): Promise<AdminOrderSummary[]> {
     return this.orders.exportRows(adminOrderExportQuerySchema.parse(req.data));
+  }
+
+  @MessagePattern(P.admin.quoteManual)
+  quoteManual(@Payload() req: RpcRequest<ManualOrderQuoteRequest>): Promise<ManualOrderQuote> {
+    return this.manual.quote(req.data);
+  }
+
+  @MessagePattern(P.admin.createManual)
+  createManual(@Payload() req: RpcRequest<ManualOrderRequest>): Promise<ManualOrderPlaced> {
+    return this.manual.create(req.data);
   }
 
   @MessagePattern(P.admin.detail)

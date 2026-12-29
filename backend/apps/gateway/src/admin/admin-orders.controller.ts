@@ -1,12 +1,15 @@
-import { Body, Controller, Get, Param, Patch, Post, Put, Query, Res } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiProduces, ApiTags } from '@nestjs/swagger';
-import { ServiceRegistry, ZodResponse } from '@zelqune/common';
+import { Body, Controller, Get, Logger, Param, Patch, Post, Put, Query, Res } from '@nestjs/common';
+import { ApiBearerAuth, ApiHeader, ApiOperation, ApiProduces, ApiTags } from '@nestjs/swagger';
+import { Idempotent, IDEMPOTENCY_HEADER, ServiceRegistry, ZodResponse } from '@zelqune/common';
 import {
   type AdminOrderDetail,
   type CustomerAccount,
   type AdminOrderDetailCore,
   type AdminOrderList,
   type AdminOrderSummary,
+  type ManualOrderPlaced,
+  type ManualOrderQuote,
+  type ManualOrderResponse,
   type PaymentSummary,
   RPC_PATTERNS,
   type ShipmentSummary,
@@ -24,6 +27,10 @@ import {
   FriendDto,
   IdDto,
   IdParamDto,
+  ManualOrderQuoteDto,
+  ManualOrderQuoteRequestDto,
+  ManualOrderRequestDto,
+  ManualOrderResponseDto,
   PaymentDto,
   PhoneParamDto,
   RejectPaymentDto,
@@ -62,6 +69,8 @@ const CSV_COLUMNS: { key: keyof AdminOrderSummary; header: string }[] = [
 @Roles('OWNER', 'STAFF')
 @Controller('admin')
 export class AdminOrdersController {
+  private readonly logger = new Logger(AdminOrdersController.name);
+
   constructor(private readonly services: ServiceRegistry) {}
 
   @Get('orders')
@@ -89,6 +98,58 @@ export class AdminOrdersController {
       .type('text/csv; charset=utf-8')
       .setHeader('Content-Disposition', `attachment; filename="zelqune-orders-${stamp}.csv"`)
       .send(toCsv(CSV_COLUMNS, rows));
+  }
+
+  @Post('orders/quote')
+  @ApiOperation({ summary: 'Prices and delivery fee for an order staff are typing in.' })
+  @ZodResponse({ status: 200, type: ManualOrderQuoteDto })
+  quoteManual(@Body() body: ManualOrderQuoteRequestDto): Promise<ManualOrderQuote> {
+    return this.services.get('order').send(O.quoteManual, body);
+  }
+
+  @Post('orders')
+  @Idempotent({ scope: 'user' })
+  @ApiHeader({ name: IDEMPOTENCY_HEADER, required: true, description: 'Unique per order typed in' })
+  @ApiOperation({
+    summary:
+      'Add an order taken by WhatsApp, Facebook, phone or in person (same saga as checkout).',
+  })
+  @ZodResponse({ status: 201, type: ManualOrderResponseDto })
+  async createManual(
+    @Body() body: ManualOrderRequestDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<ManualOrderResponse> {
+    const { orderId, orderCode, payment } = await this.services
+      .get('order')
+      .send<ManualOrderPlaced>(O.createManual, body, { timeoutMs: 20_000 });
+    return {
+      orderId,
+      orderCode,
+      confirmed: body.confirmed && (await this.confirmPayment(payment, user.id)),
+    };
+  }
+
+  /**
+   * The order is saved by now, so a failure here must not look like a failed order (staff would
+   * type it in again): it stays on "Payment check" and can be confirmed on its page.
+   */
+  private async confirmPayment(payment: PaymentSummary, userId: string): Promise<boolean> {
+    const admin = RPC_PATTERNS.payment.admin;
+    try {
+      await (payment.method === 'COD'
+        ? this.services
+            .get('payment')
+            .send(admin.confirmCod, { paymentId: payment.id, confirmedBy: userId })
+        : this.services.get('payment').send(admin.verify, {
+            paymentId: payment.id,
+            verifiedBy: userId,
+            amountReceivedPaisa: payment.amountPaisa,
+          }));
+      return true;
+    } catch (err) {
+      this.logger.warn({ err, paymentId: payment.id }, 'Manual order saved but not confirmed');
+      return false;
+    }
   }
 
   @Get('orders/:id')

@@ -14,9 +14,11 @@ import { RangePicker, useReportRange } from '@/components/ui/range-picker';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
 import {
-  EXPENSE_CATEGORIES,
+  EXPENSE_GROUPS,
   EXPENSE_LABEL,
   type ExpenseCategory,
+  expenseExample,
+  isStockPurchase,
 } from '@/features/finance/expenses';
 import { api, errorMessage, type Schemas } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -30,11 +32,23 @@ type Body = Schemas['UpsertExpenseDto'];
 
 const blank = (): Body => ({
   date: dhakaDate(new Date()),
-  category: 'MATERIALS',
+  category: 'FILAMENT',
   amountPaisa: 0,
   description: '',
   vendor: null,
 });
+
+function CategoryOptions() {
+  return EXPENSE_GROUPS.map((g) => (
+    <optgroup key={g.label} label={g.label}>
+      {g.items.map((c) => (
+        <option key={c} value={c}>
+          {EXPENSE_LABEL[c]}
+        </option>
+      ))}
+    </optgroup>
+  ));
+}
 
 export default function ExpensesPage() {
   const { state } = useAuth();
@@ -130,7 +144,7 @@ export default function ExpensesPage() {
       <PageHeader
         title="Expenses"
         crumbs={[{ href: '/finance', label: 'Profit and loss' }]}
-        description="Everything the business spends. It feeds profit and loss."
+        description="Everything the business spends, from filament to ads. It feeds profit and loss."
         actions={
           <>
             <RangePicker state={period} />
@@ -153,11 +167,7 @@ export default function ExpensesPage() {
               className="w-64"
             >
               <option value="">All categories</option>
-              {EXPENSE_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {EXPENSE_LABEL[c]}
-                </option>
-              ))}
+              <CategoryOptions />
             </Select>
             {list ? (
               <p className="text-sm text-stone">
@@ -176,7 +186,7 @@ export default function ExpensesPage() {
             </div>
           ) : list.items.length === 0 ? (
             <EmptyState icon={<Receipt />} title="No expenses in this period">
-              Add wood, lights, packaging, ads, rent and wages so profit is real.
+              Add filament, light parts, packaging, ads, rent and wages so profit is real.
             </EmptyState>
           ) : (
             <div className="relative overflow-x-auto">
@@ -302,23 +312,26 @@ export default function ExpensesPage() {
                 />
               </Field>
             </div>
-            <Field label="Category">
+            <Field
+              label="Category"
+              hint={
+                isStockPurchase(b.category)
+                  ? 'Kept here as money spent. Profit counts it through Product costs when a piece sells, so it is never counted twice.'
+                  : undefined
+              }
+            >
               <Select
                 value={b.category}
                 onChange={(e) => setB({ category: e.target.value as ExpenseCategory })}
               >
-                {EXPENSE_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {EXPENSE_LABEL[c]}
-                  </option>
-                ))}
+                <CategoryOptions />
               </Select>
             </Field>
             <Field label="What was it for">
               <Input
                 value={b.description}
                 onChange={(e) => setB({ description: e.target.value })}
-                placeholder="Walnut veneer sheets"
+                placeholder={expenseExample(b.category)}
               />
             </Field>
             <Field label="Paid to (optional)">

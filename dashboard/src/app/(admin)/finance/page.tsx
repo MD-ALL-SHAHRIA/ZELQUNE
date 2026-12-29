@@ -278,6 +278,13 @@ export default function FinancePage() {
                     </p>
                   )}
                   <Line label="Total expenses" value={pl.expenses.totalPaisa} minus />
+                  {pl.expenses.stockPurchasesPaisa ? (
+                    <p className="py-2 pl-4 text-[0.8125rem] text-stone">
+                      You also bought {formatTaka(pl.expenses.stockPurchasesPaisa)} of filament and
+                      light parts. That is already in the cost of the pieces, so it is not taken off
+                      again.
+                    </p>
+                  ) : null}
                 </div>
                 <div className="flex items-baseline justify-between gap-4 pt-3 text-base font-semibold">
                   <dt>

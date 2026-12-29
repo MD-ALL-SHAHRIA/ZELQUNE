@@ -1,15 +1,32 @@
-import { bdMonths, type ExpenseList, type ProfitLoss, type UnitsSold } from '@zelqune/contracts';
+import {
+  bdMonths,
+  type ExpenseCategory,
+  type ExpenseList,
+  type ProfitLoss,
+  STOCK_EXPENSE_CATEGORIES,
+  type UnitsSold,
+} from '@zelqune/contracts';
 
 type ProductProfit = ProfitLoss['byProduct'][number];
 
 const percent = (part: number, whole: number) =>
   whole === 0 ? 0 : Math.round((part / whole) * 1000) / 10;
 
+const isStock = (category: ExpenseCategory) => STOCK_EXPENSE_CATEGORIES.includes(category);
+
+/** The ledger split into running costs and stock bought (already in the cost of goods). */
+function splitExpenses(list: ExpenseList) {
+  const byCategory = list.byCategory.filter((c) => !isStock(c.category));
+  const totalPaisa = byCategory.reduce((s, c) => s + c.amountPaisa, 0);
+  return { byCategory, totalPaisa, stockPurchasesPaisa: list.totalPaisa - totalPaisa };
+}
+
 /**
  * Profit and loss from three owners' data (ADR 0016):
  *   revenue      = product sales - coupon discounts + shipping charged   (order-service)
  *   cost of goods = units sold x the variant's unit cost                 (catalog-service)
  *   expenses     = the owner's ledger                                    (analytics-service)
+ * Filament and light parts bought are stock: they count through the cost of goods only.
  */
 export function buildProfitLoss(input: {
   range: { from: string; to: string };
@@ -28,9 +45,11 @@ export function buildProfitLoss(input: {
 
   const now = summarize(input.sold, input.costs);
   const before = summarize(input.previous.sold, input.previous.costs);
+  const spent = splitExpenses(input.expenses);
+  const spentBefore = splitExpenses(input.previous.expenses);
   const netSales = now.gross - now.discounts;
   const grossProfit = netSales - now.cogs;
-  const netProfit = grossProfit + now.shipping - input.expenses.totalPaisa;
+  const netProfit = grossProfit + now.shipping - spent.totalPaisa;
   const prevGross = before.gross - before.discounts - before.cogs;
 
   const months = bdMonths(input.range.from, input.range.to).map((month) => {
@@ -40,7 +59,7 @@ export function buildProfitLoss(input: {
       .filter((i) => i.month === month)
       .reduce((s, i) => s + i.units * (input.costs[i.variantId] ?? 0), 0);
     const expenses = input.expenses.items
-      .filter((e) => e.date.startsWith(month))
+      .filter((e) => e.date.startsWith(month) && !isStock(e.category))
       .reduce((s, e) => s + e.amountPaisa, 0);
     return {
       month,
@@ -88,14 +107,14 @@ export function buildProfitLoss(input: {
     grossProfitPaisa: grossProfit,
     grossMarginPercent: percent(grossProfit, netSales),
     byProduct,
-    expenses: { totalPaisa: input.expenses.totalPaisa, byCategory: input.expenses.byCategory },
+    expenses: spent,
     netProfitPaisa: netProfit,
     netMarginPercent: percent(netProfit, now.revenue),
     previous: {
       totalRevenuePaisa: before.revenue,
       grossProfitPaisa: prevGross,
-      expensesPaisa: input.previous.expenses.totalPaisa,
-      netProfitPaisa: prevGross + before.shipping - input.previous.expenses.totalPaisa,
+      expensesPaisa: spentBefore.totalPaisa,
+      netProfitPaisa: prevGross + before.shipping - spentBefore.totalPaisa,
     },
     byMonth: months,
   };

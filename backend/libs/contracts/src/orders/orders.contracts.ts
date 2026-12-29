@@ -338,6 +338,99 @@ export const transitionRequestSchema = z.object({
 });
 export const setFriendSchema = z.object({ isFriend: z.boolean() });
 
+// ---------- Orders staff enter by hand (WhatsApp, Facebook, phone) ----------
+
+/** Where the customer ordered. Stored as utm.source with utm.medium = MANUAL_ORDER_MEDIUM. */
+export const MANUAL_ORDER_SOURCES = [
+  'whatsapp',
+  'facebook',
+  'instagram',
+  'phone',
+  'in_person',
+  'other',
+] as const;
+export const manualOrderSourceSchema = z.enum(MANUAL_ORDER_SOURCES);
+export const MANUAL_ORDER_MEDIUM = 'manual';
+
+const manualOrderPriceShape = {
+  items: z
+    .array(z.object({ variantId: z.uuid(), qty: z.number().int().min(1).max(MAX_LINE_QTY) }))
+    .min(1)
+    .max(MAX_CART_LINES)
+    .refine((items) => new Set(items.map((i) => i.variantId)).size === items.length, {
+      message: 'Add each product once and change its quantity',
+    }),
+  /** Agreed with the customer, off the product subtotal. */
+  discountPaisa: paisaSchema.default(0),
+  /** The delivery fee agreed with the customer; null uses the shop's own fee. */
+  shippingFeePaisa: paisaSchema.nullable().default(null),
+};
+
+export const manualOrderQuoteRequestSchema = z.object({
+  ...manualOrderPriceShape,
+  address: z.object({
+    district: districtCodeSchema,
+    area: areaSchema,
+    delivery: deliveryMethodSchema.default('HOME'),
+  }),
+});
+export type ManualOrderQuoteRequest = z.input<typeof manualOrderQuoteRequestSchema>;
+
+export const manualOrderQuoteSchema = z.object({
+  items: z.array(
+    z.object({ variantId: z.uuid(), unitPricePaisa: paisaSchema, lineTotalPaisa: paisaSchema }),
+  ),
+  subtotalPaisa: paisaSchema,
+  discountPaisa: paisaSchema,
+  shippingFeePaisa: paisaSchema,
+  /** What the shop would charge for delivery, before any agreed fee. */
+  standardShippingFeePaisa: paisaSchema,
+  totalPaisa: paisaSchema,
+});
+export type ManualOrderQuote = z.infer<typeof manualOrderQuoteSchema>;
+
+export const manualOrderRequestSchema = z
+  .object({
+    ...manualOrderPriceShape,
+    customer: z.object({
+      name: z.string().trim().min(2).max(100),
+      phone: bdPhoneSchema,
+      /** Only when the customer wants order updates by email. */
+      email: z.email().trim().toLowerCase().max(200).nullable().default(null),
+    }),
+    address: addressSchema,
+    source: manualOrderSourceSchema,
+    paymentMethod: paymentMethodSchema,
+    /** bKash/Nagad: what already arrived. Less than the total leaves the rest for delivery. */
+    paidPaisa: paisaSchema.nullable().default(null),
+    trxId: trxIdSchema.nullable().default(null),
+    /** Staff already spoke with the customer (and saw the money): confirm the order at once. */
+    confirmed: z.boolean().default(true),
+  })
+  .refine((v) => v.paymentMethod === 'COD' || v.trxId !== null, {
+    message: 'Transaction ID is required for bKash/Nagad payments',
+    path: ['trxId'],
+  })
+  .refine((v) => v.paymentMethod === 'COD' || (v.paidPaisa ?? 0) > 0, {
+    message: 'Enter the amount the customer sent',
+    path: ['paidPaisa'],
+  });
+export type ManualOrderRequest = z.input<typeof manualOrderRequestSchema>;
+
+export const manualOrderResponseSchema = z.object({
+  orderId: z.uuid(),
+  orderCode: z.string(),
+  /** False when the order is saved but still waits for a payment check. */
+  confirmed: z.boolean(),
+});
+export type ManualOrderResponse = z.infer<typeof manualOrderResponseSchema>;
+/** order-service part; the gateway confirms the payment. */
+export interface ManualOrderPlaced {
+  orderId: string;
+  orderCode: string;
+  payment: z.infer<typeof paymentSummarySchema>;
+}
+
 /* Signed-in customer: their own orders and requests (ADR 0021). No other customer's data. */
 export const myOrderSchema = z.object({
   code: z.string(),

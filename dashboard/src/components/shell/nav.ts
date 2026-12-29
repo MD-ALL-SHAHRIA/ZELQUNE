@@ -44,7 +44,12 @@ export const NAV_GROUPS: { label?: string; items: NavItem[] }[] = [
   {
     label: 'Sales',
     items: [
-      { href: '/orders', label: 'Orders', icon: ShoppingBag, keywords: 'payments verify ship' },
+      {
+        href: '/orders',
+        label: 'Orders',
+        icon: ShoppingBag,
+        keywords: 'payments verify ship new add manual',
+      },
       {
         href: '/quotes',
         label: 'Quotes',
