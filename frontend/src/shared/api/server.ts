@@ -48,8 +48,18 @@ export async function listProducts(segment: PriceSegment, category?: string) {
   return page.items;
 }
 
+/** Sections with something to buy: an empty one stays off the menu until its first product. */
 export async function listCategories(): Promise<Category[]> {
-  return ok(await api.GET('/v1/catalog/categories')).items;
+  const categories = ok(await api.GET('/v1/catalog/categories')).items;
+  const filled = await Promise.all(
+    categories.map((c) =>
+      listProducts('base', c.slug).then(
+        (products) => products.length > 0,
+        () => true,
+      ),
+    ),
+  );
+  return categories.filter((_, i) => filled[i]);
 }
 
 export async function listDistricts(): Promise<District[]> {

@@ -28,6 +28,12 @@ export const en = {
         description:
           'Sculptural indoor planters and plant pots for your desk, shelf or window, 3D printed to order in Dhaka. Delivery across Bangladesh.',
       },
+      vases: {
+        title: 'Flower vases in Bangladesh',
+        kind: 'Flower vase',
+        description:
+          'Sculptural vases for dried and artificial flowers, 3D printed to order in Dhaka. A small gift for home or office. Delivery across Bangladesh.',
+      },
       desk: {
         title: 'Desk organizers and pen holders in Bangladesh',
         kind: 'Desk accessory',
@@ -78,6 +84,20 @@ export const en = {
         {
           q: 'How long does a planter take to arrive?',
           a: 'Each planter is 3D printed for you in Dhaka in 3–5 days. The courier then takes 1–2 days in Dhaka and 2–4 days outside Dhaka.',
+        },
+      ],
+      vases: [
+        {
+          q: 'How much does a vase cost?',
+          a: 'Our vases cost {from} to {to}, and you can pay cash on delivery. The delivery fee is shown before you order.',
+        },
+        {
+          q: 'Which flowers suit these vases?',
+          a: 'They look best with dried or artificial stems, like pampas, eucalyptus or cotton. Flowers are not included.',
+        },
+        {
+          q: 'How long does a vase take to arrive?',
+          a: 'Each vase is 3D printed for you in Dhaka in 3–5 days. The courier then takes 1–2 days in Dhaka and 2–4 days outside Dhaka.',
         },
       ],
       desk: [
@@ -1233,6 +1253,7 @@ export const en = {
       shelves: 'Floating shelves in bold, sculptural shapes.',
       lighting: 'Sculptural lamps with a soft, warm glow.',
       planters: 'Sculptural planters for your favourite plants.',
+      vases: 'Sculptural vases for a few beautiful stems.',
       desk: 'Small, sculptural pieces for a tidy desk.',
     } as Record<string, string | undefined>,
   },
