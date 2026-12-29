@@ -1,4 +1,3 @@
-import { type AppError } from '@zelqune/common';
 import { exportPKCS8, exportSPKI, generateKeyPair, importSPKI, jwtVerify } from 'jose';
 import { type IdentityEnv } from '../config/identity-env';
 import { type UserRecord, type UserRepository } from '../users/user.repository';
@@ -7,6 +6,7 @@ import {
   INVALID_CREDENTIALS,
   INVALID_REFRESH_TOKEN,
   REFRESH_TOKEN_REUSED,
+  ROTATION_GRACE_MS,
 } from './auth.service';
 import { PasswordService } from './password.service';
 import {
@@ -48,6 +48,9 @@ class InMemoryRefreshTokens implements RefreshTokenStore {
       }
     }
     return Promise.resolve(n);
+  }
+  hasActive(familyId: string) {
+    return Promise.resolve(this.active(familyId).length > 0);
   }
   transaction<T>(fn: (s: RefreshTokenStore) => Promise<T>): Promise<T> {
     return fn(this);
@@ -176,6 +179,7 @@ describe('AuthService', () => {
     it('detects reuse of a rotated token and revokes the whole family', async () => {
       const first = await login();
       const second = await service.refresh({ refreshToken: first.refreshToken });
+      [...store.rows.values()][0].revokedAt = new Date(Date.now() - ROTATION_GRACE_MS - 1000);
 
       await expect(service.refresh({ refreshToken: first.refreshToken })).rejects.toMatchObject({
         code: REFRESH_TOKEN_REUSED,
@@ -200,16 +204,33 @@ describe('AuthService', () => {
       });
     });
 
-    it('fails if a concurrent rotation already consumed the token', async () => {
+    it('a page reloaded twice stays signed in: both cookies keep working', async () => {
+      const first = await login();
+      const second = await service.refresh({ refreshToken: first.refreshToken });
+      const again = await service.refresh({ refreshToken: first.refreshToken });
+      await expect(service.refresh({ refreshToken: second.refreshToken })).resolves.toBeDefined();
+      await expect(service.refresh({ refreshToken: again.refreshToken })).resolves.toBeDefined();
+    });
+
+    it('signing out ends the session at once, also for a just rotated token', async () => {
+      const first = await login();
+      const second = await service.refresh({ refreshToken: first.refreshToken });
+      await service.logout(second.refreshToken);
+      await expect(service.refresh({ refreshToken: first.refreshToken })).rejects.toMatchObject({
+        code: REFRESH_TOKEN_REUSED,
+      });
+    });
+
+    it('two refreshes at the same moment both succeed', async () => {
       const session = await login();
       const original = store.markRotated.bind(store);
       jest.spyOn(store, 'markRotated').mockImplementationOnce(async (id, next, at) => {
-        await original(id, 'someone-else', at); // the other request wins first
+        // the other request wins first
+        await original(id, 'someone-else', at);
         return original(id, next, at);
       });
-      await expect(service.refresh({ refreshToken: session.refreshToken })).rejects.toMatchObject({
-        code: INVALID_REFRESH_TOKEN,
-      } satisfies Partial<AppError>);
+      const again = await service.refresh({ refreshToken: session.refreshToken });
+      expect(again.refreshToken).not.toBe(session.refreshToken);
     });
 
     it('keeps separate logins as separate families', async () => {

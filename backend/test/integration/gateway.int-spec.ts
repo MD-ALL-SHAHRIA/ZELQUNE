@@ -114,7 +114,16 @@ describe('gateway end-to-end on real infrastructure', () => {
       expect(cookie2).not.toBe(cookie1);
       expect(second.body.accessToken).not.toBe(first.body.accessToken);
 
-      // replaying the rotated cookie = theft: family revoked, even the newest cookie dies
+      // a page reloaded twice sends the old cookie again within seconds: still signed in
+      await request(gw.getHttpServer())
+        .post('/v1/admin/auth/refresh')
+        .set('Cookie', cookie1)
+        .expect(200);
+      await stack.identity!.get(IdentityPrisma).refreshToken.updateMany({
+        where: { revokedReason: 'ROTATED' },
+        data: { revokedAt: new Date(Date.now() - 60_000) },
+      });
+      // replaying it later = theft: family revoked, even the newest cookie dies
       const reuse = await request(gw.getHttpServer())
         .post('/v1/admin/auth/refresh')
         .set('Cookie', cookie1)
@@ -128,7 +137,11 @@ describe('gateway end-to-end on real infrastructure', () => {
       const identityDb = stack.identity!.get(IdentityPrisma);
       const tokens = await identityDb.refreshToken.findMany({ orderBy: { createdAt: 'asc' } });
       const family = tokens.filter((t) => t.familyId === tokens[tokens.length - 1].familyId);
-      expect(family.map((t) => t.revokedReason)).toEqual(['ROTATED', 'REUSE_DETECTED']);
+      expect(family.map((t) => t.revokedReason)).toEqual([
+        'ROTATED',
+        'REUSE_DETECTED',
+        'REUSE_DETECTED',
+      ]);
       // only hashes are stored
       expect(tokens.every((t) => /^[0-9a-f]{64}$/.test(t.tokenHash))).toBe(true);
 
