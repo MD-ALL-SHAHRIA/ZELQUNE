@@ -1,0 +1,6 @@
+-- 3D printing costs get their own expense categories (additive).
+ALTER TYPE "ExpenseCategory" ADD VALUE 'FILAMENT' BEFORE 'MATERIALS';
+ALTER TYPE "ExpenseCategory" ADD VALUE 'LIGHT_PARTS' BEFORE 'MATERIALS';
+ALTER TYPE "ExpenseCategory" ADD VALUE 'PRINTERS' BEFORE 'MATERIALS';
+ALTER TYPE "ExpenseCategory" ADD VALUE 'PRINTER_PARTS' BEFORE 'MATERIALS';
+ALTER TYPE "ExpenseCategory" ADD VALUE 'DESIGN_FILES' BEFORE 'MATERIALS';

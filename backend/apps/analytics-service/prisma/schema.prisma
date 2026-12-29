@@ -137,6 +137,11 @@ model AuditLog {
 }
 
 enum ExpenseCategory {
+  FILAMENT
+  LIGHT_PARTS
+  PRINTERS
+  PRINTER_PARTS
+  DESIGN_FILES
   MATERIALS
   PACKAGING
   DELIVERY

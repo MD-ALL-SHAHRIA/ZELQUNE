@@ -8,6 +8,8 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Added
 
+- Dashboard: "New order" (Orders and Customers) for orders taken on WhatsApp, Facebook, Instagram, the phone or in person: customer, products, address, agreed discount and delivery fee, cash on delivery or money already sent by bKash/Nagad. The server prices it and it runs through the same checkout saga (`POST /v1/admin/orders`, needs an Idempotency-Key), so stock, tracking, customers and reports treat it like a website order. `orders.entered_by` records who typed it in; staff cannot give more than the bulk-quote discount limit without the owner.
+- Dashboard: expense categories for 3D printing (filament, light parts, printers, printer parts and repair, design files). Filament and light parts bought are shown in profit and loss but not subtracted, because the cost of each sold piece already holds them.
 - Product pages: every 3D-printed piece has its own little book (story, details and care in eight pages; `frontend/public/books/`), opened from a card with its cover, and its own care advice in English and Bangla. The books carry no prices, so a price change in the dashboard never contradicts them.
 - Product pages: a short introduction on top and a Details table (size, light, bulb, watering, material). Both are written in one description in the dashboard: every line that starts with "-" becomes a row in Details. New texts for all 15 products in English and Bangla (docs/copy-en.md, docs/copy-bn.md).
 - Dashboard: the owner's Overview shows sales, product cost and profit side by side, and Profit and loss lists sales, cost and profit per product.

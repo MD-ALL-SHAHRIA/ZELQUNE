@@ -132,6 +132,11 @@ export const unitsSoldSchema = z.object({
 // ---------- Expenses (analytics-service) ----------
 
 export const EXPENSE_CATEGORIES = [
+  'FILAMENT',
+  'LIGHT_PARTS',
+  'PRINTERS',
+  'PRINTER_PARTS',
+  'DESIGN_FILES',
   'MATERIALS',
   'PACKAGING',
   'DELIVERY',
@@ -144,6 +149,11 @@ export const EXPENSE_CATEGORIES = [
   'OTHER',
 ] as const;
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+/**
+ * Bought in bulk and used up piece by piece. The unit cost of every sold piece already holds its
+ * share, so profit and loss shows these purchases but does not subtract them a second time.
+ */
+export const STOCK_EXPENSE_CATEGORIES: readonly ExpenseCategory[] = ['FILAMENT', 'LIGHT_PARTS'];
 
 export const upsertExpenseSchema = z.object({
   date: z.iso.date(),
@@ -209,8 +219,11 @@ export const profitLossSchema = z.object({
     }),
   ),
   expenses: z.object({
+    /** Without stock purchases (STOCK_EXPENSE_CATEGORIES). */
     totalPaisa: money,
     byCategory: z.array(z.object({ category: z.enum(EXPENSE_CATEGORIES), amountPaisa: money })),
+    /** Filament and light parts bought: already in the cost of the pieces, not in the total. */
+    stockPurchasesPaisa: money,
   }),
   netProfitPaisa: z.number().int(),
   netMarginPercent: z.number(),
