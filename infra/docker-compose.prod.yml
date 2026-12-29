@@ -100,6 +100,7 @@ services:
       # Server-side rendering calls the gateway on the private network.
       API_URL: http://gateway:3000
       PRICE_EXPERIMENT: ${PRICE_EXPERIMENT:-}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-}
     volumes:
       - image-cache:/app/frontend/.next/cache/images
     networks: [edge]
@@ -256,6 +257,9 @@ services:
       CORS_ORIGINS: https://${DOMAIN},https://www.${DOMAIN},https://admin.${DOMAIN}
       PUBLIC_API_URL: https://api.${DOMAIN}
       STOREFRONT_URL: https://${DOMAIN}
+      # Dashboard saves show in the shop at once (both need the same secret).
+      STOREFRONT_INTERNAL_URL: http://frontend:3100
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-}
       API_DOCS: 'false'
       # One hop: Caddy. Client IPs drive rate limits and session metadata.
       TRUST_PROXY: '1'
