@@ -1,6 +1,15 @@
 'use client';
 
-import { Banknote, Download, MessageCircle, Phone, Repeat, Search, Users } from 'lucide-react';
+import {
+  Banknote,
+  Download,
+  MessageCircle,
+  Phone,
+  Plus,
+  Repeat,
+  Search,
+  Users,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -96,9 +105,14 @@ export default function CustomersPage() {
         title="Customers"
         description="Everyone who has ordered, by phone number, with what they have spent."
         actions={
-          <Button variant="secondary" onClick={exportCsv} disabled={!list?.items.length}>
-            <Download /> Export
-          </Button>
+          <>
+            <Button variant="secondary" onClick={exportCsv} disabled={!list?.items.length}>
+              <Download /> Export
+            </Button>
+            <Link href="/orders/new" className={buttonClass()}>
+              <Plus /> Add customer order
+            </Link>
+          </>
         }
       />
       <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -238,6 +252,14 @@ export default function CustomersPage() {
                     </td>
                     <td className="py-2.5 pr-5">
                       <div className="flex justify-end gap-1">
+                        <Link
+                          href={`/orders/new?phone=${encodeURIComponent(local(c.phone))}`}
+                          aria-label={`New order for ${c.name}`}
+                          title="New order"
+                          className={buttonClass('ghost', 'icon-sm')}
+                        >
+                          <Plus />
+                        </Link>
                         <a
                           href={`tel:${c.phone}`}
                           aria-label={`Call ${c.name}`}

@@ -11,6 +11,7 @@ import { Field, Input, Textarea } from '@/components/ui/field';
 import { PageHeader } from '@/components/ui/page';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
+import { manualSource } from '@/features/orders/manual-order';
 import { api, errorMessage, type Schemas } from '@/lib/api';
 import { formatDateTime, formatTaka, humanize, timeAgo } from '@/lib/format';
 import { NEXT_STATUS, type OrderStatus, STATUS_LABEL, statusTone } from '@/lib/orders';
@@ -69,6 +70,15 @@ export default function OrderPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- load() awaits the API before setting state
     void load();
   }, [load]);
+  // The payment is checked but the order confirms a moment later: look again until it has.
+  const settling =
+    order?.status === 'PENDING_PAYMENT' &&
+    (order.payment?.status === 'VERIFIED' || order.payment?.status === 'COD_CONFIRMED');
+  useEffect(() => {
+    if (!settling) return;
+    const timer = setTimeout(() => void load(), 1500);
+    return () => clearTimeout(timer);
+  }, [settling, order, load]);
 
   const run = async (action: () => Promise<{ error?: unknown }>, done: string) => {
     setBusy(true);
@@ -95,6 +105,7 @@ export default function OrderPage() {
   }
 
   const payment = order.payment;
+  const source = manualSource(order.utm);
   const moves = NEXT_STATUS[order.status];
   const primary = moves.find((m) => m !== 'CANCELLED' && m !== 'RETURNED');
   const others = moves.filter((m) => m !== primary);
@@ -118,7 +129,7 @@ export default function OrderPage() {
             ) : null}
           </>
         }
-        description={`Placed ${timeAgo(order.placedAt)} · ${formatDateTime(order.placedAt)} · ${humanize(order.saleMode)} · ${order.channel}`}
+        description={`Placed ${timeAgo(order.placedAt)} · ${formatDateTime(order.placedAt)} · ${humanize(order.saleMode)} · ${source ? `Added by hand (${source})` : order.channel}`}
         actions={
           <>
             {others.map((m) => (
@@ -402,7 +413,7 @@ export default function OrderPage() {
                   </dl>
                 ) : (
                   <p className="text-[0.8125rem] text-stone">
-                    Placed before customer accounts, so no account is linked.
+                    No website account is linked to this order.
                   </p>
                 )}
               </div>
