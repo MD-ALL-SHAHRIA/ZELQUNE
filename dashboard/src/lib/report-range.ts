@@ -39,6 +39,21 @@ export function presetRange(preset: Exclude<Preset, 'custom'>, now = new Date())
   }
 }
 
+/** Reports take at most this many days (contracts: resolveReportRange). */
+const MAX_DAYS = 366;
+
+/** `range` stretched to include `date`; when that is too long, just the month of `date`. */
+export function rangeWith(range: { from: string; to: string }, date: string) {
+  const from = date < range.from ? date : range.from;
+  const to = date > range.to ? date : range.to;
+  if ((Date.parse(to) - Date.parse(from)) / DAY + 1 <= MAX_DAYS) return { from, to };
+  const [y, m] = date.split('-').map(Number) as [number, number];
+  return {
+    from: `${date.slice(0, 7)}-01`,
+    to: new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10),
+  };
+}
+
 /** The same number of days right before the range. */
 export function previousOf(range: { from: string; to: string }) {
   const days = (Date.parse(range.to) - Date.parse(range.from)) / DAY + 1;

@@ -10,6 +10,7 @@ export interface RefreshTokenRecord {
   tokenHash: string;
   expiresAt: Date;
   revokedAt: Date | null;
+  revokedReason?: string | null;
 }
 
 export interface NewRefreshToken {
@@ -31,6 +32,7 @@ export interface RefreshTokenStore {
   /** Revokes one active token, linking its successor. Returns false if it was already revoked. */
   markRotated(id: string, replacedById: string, at: Date): Promise<boolean>;
   revokeFamily(familyId: string, reason: RevokeReason, at: Date): Promise<number>;
+  hasActive(familyId: string): Promise<boolean>;
   transaction<T>(fn: (store: RefreshTokenStore) => Promise<T>): Promise<T>;
 }
 
@@ -62,6 +64,10 @@ class PrismaRefreshTokenStore implements RefreshTokenStore {
       data: { revokedAt: at, revokedReason: reason },
     });
     return count;
+  }
+
+  async hasActive(familyId: string): Promise<boolean> {
+    return (await this.db.refreshToken.count({ where: { familyId, revokedAt: null } })) > 0;
   }
 
   transaction<T>(fn: (store: RefreshTokenStore) => Promise<T>): Promise<T> {

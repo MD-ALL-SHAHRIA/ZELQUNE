@@ -41,6 +41,9 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Fixed
 
+- Expenses: a saved expense always shows. One with an older date was hidden by the "This month" filter and looked lost; the page now opens on the last 90 days and widens to include what was saved.
+- Reloading the dashboard twice quickly no longer signs you out: a refresh token rotated in the last 10 seconds is accepted again. Later reuse still ends the session.
+- Dashboard and shop requests skip a repeated CORS preflight (cached for 2 hours), one round trip less per save.
 - The shop no longer runs into its own request limit when many pages refresh at once (120 a minute for the whole shop). Visitors, sign-in, checkout and tracking keep their limits.
 - Production now really verifies the bot check with Cloudflare; the gateway was using its development stand-in.
 - Header: the menu links no longer run into the logo on laptops 1360 to 1440 px wide.

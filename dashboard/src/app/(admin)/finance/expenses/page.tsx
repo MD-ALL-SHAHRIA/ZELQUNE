@@ -25,6 +25,7 @@ import { useAuth } from '@/lib/auth';
 import { downloadCsv, takaCell } from '@/lib/csv';
 import { dhakaDate, shortDay } from '@/lib/dates';
 import { formatTaka } from '@/lib/format';
+import { rangeWith } from '@/lib/report-range';
 
 type List = Schemas['ExpenseListDto_Output'];
 type Expense = List['items'][number];
@@ -53,7 +54,7 @@ function CategoryOptions() {
 export default function ExpensesPage() {
   const { state } = useAuth();
   const toast = useToast();
-  const period = useReportRange('month');
+  const period = useReportRange('90d');
   const { range } = period;
   const [category, setCategory] = useState<ExpenseCategory | ''>('');
   const [list, setList] = useState<List | null>(null);
@@ -105,9 +106,21 @@ export default function ExpensesPage() {
       : await api.POST('/v1/admin/expenses', { body });
     setSaving(false);
     if (!res.data) return toast('error', errorMessage((res as { error?: unknown }).error));
-    toast('success', id ? 'Expense updated' : 'Expense added');
+    const saved = res.data;
+    toast(
+      'success',
+      `${id ? 'Expense updated' : 'Expense added'}: ${formatTaka(saved.amountPaisa)}, ${shortDay(saved.date)}`,
+    );
     setEditing(null);
-    load();
+    // An older receipt or another category must not vanish behind the filters after saving.
+    const inRange = saved.date >= range.from && saved.date <= range.to;
+    const inCategory = !category || category === saved.category;
+    if (!inRange) {
+      period.setCustom(rangeWith(range, saved.date));
+      period.setPreset('custom');
+    }
+    if (!inCategory) setCategory('');
+    if (inRange && inCategory) load();
   };
 
   const remove = async (e: Expense) => {

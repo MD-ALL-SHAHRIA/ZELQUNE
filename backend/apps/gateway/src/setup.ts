@@ -31,6 +31,8 @@ export function setupGateway(
   app.enableCors({
     origin: config.CORS_ORIGINS,
     credentials: true,
+    // Browsers ask permission before each kind of request; remember the answer (saves a round trip).
+    maxAge: 7200,
     exposedHeaders: [REQUEST_ID_HEADER, 'idempotency-replayed'],
     // The storefront calls the gateway from the browser, so its cart and Turnstile headers
     // must pass the preflight.

@@ -195,7 +195,11 @@ describe('customer accounts (ADR 0021) on real infrastructure', () => {
     const r1 = await http().post('/v1/auth/refresh').set('Cookie', first).expect(200);
     const second = cookieOf(r1)!;
     expect(second).not.toBe(first);
-    await http().post('/v1/auth/refresh').set('Cookie', first).expect(401); // reuse: family revoked
+    await stack.identity!.get(IdentityDb).refreshToken.updateMany({
+      where: { revokedReason: 'ROTATED' },
+      data: { revokedAt: new Date(Date.now() - 60_000) },
+    });
+    await http().post('/v1/auth/refresh').set('Cookie', first).expect(401); // later reuse: family revoked
     await http().post('/v1/auth/refresh').set('Cookie', second).expect(401);
 
     const b = await post('/v1/auth/login')

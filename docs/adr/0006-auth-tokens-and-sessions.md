@@ -18,7 +18,7 @@ main risks for an admin panel that can change prices and verify payments.
   dashboard keeps it in memory.
 - **Refresh token:** 256-bit opaque value, 30 days, stored only as SHA-256. Every refresh
   **rotates** it (old row revoked, linked to its successor, same `familyId`). Presenting an
-  already-rotated token is treated as theft: the whole family is revoked (`REUSE_DETECTED`) and the
+  already-rotated token is treated as theft, except within 10 seconds of the rotation (below): the whole family is revoked (`REUSE_DETECTED`) and the
   user must sign in again. Logout revokes the family.
 - **Cookie:** `zq_rt`, `HttpOnly; Secure; SameSite=Strict; Path=/v1/admin/auth`, optional
   `COOKIE_DOMAIN`. Refresh/logout additionally reject an `Origin` outside `CORS_ORIGINS`.
@@ -40,8 +40,10 @@ is deployed (step 1.5/1.6) it needs a custom domain on the same site as the API.
 
 ## Consequences
 - Revocation takes effect at the next refresh; an access token stays valid for up to 15 minutes.
-- Two tabs refreshing at the same moment can trigger reuse detection and sign the user out; the
-  dashboard must single-flight refreshes (step 1.5).
+- Reloading twice or two tabs send the same cookie again before the browser stores the new one.
+  Within 10 seconds of a rotation, while the session is still active, that gets a new token instead
+  of ending the session (2026-12-29: this signed the owner out). The cost: a stolen token that was
+  just rotated stays usable for those 10 seconds. The dashboard also single-flights refreshes.
 - An attacker who knows the owner's phone can still lock it for 15 minutes with 5 wrong
   passwords (the per-IP limit slows this, it does not prevent it from many IPs). Revisit with
   per-(phone, IP) counters or step-up verification if it becomes a problem.
