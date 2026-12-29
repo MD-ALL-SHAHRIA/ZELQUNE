@@ -30,9 +30,13 @@ Each piece lives with the service that owns its data; nothing reads another serv
   (catalog) and expenses (analytics): net sales - cost of goods = gross profit; + shipping
   charged - expenses = net profit. Sold variants with no cost are listed so the owner can fix
   them. Finance routes are OWNER only.
+- **Stock purchases** (filament, light parts) are in the ledger but not subtracted in profit and
+  loss: product costs already hold them, so subtracting both would count them twice. Profit and
+  loss shows their sum on its own line.
 
 ## Consequences
 - No new service and no cross-schema joins; every write is audited by its owner.
 - P&L uses today's unit cost for past sales (no cost snapshot on order lines). Acceptable for
   a small catalog; snapshot `costPaisa` on order items if costs start moving.
-- Sales apply from the next price read (storefront pages revalidate within 60 s).
+- Sales apply from the next price read (dashboard saves refresh the
+  storefront at once; the 60 s revalidation is the fallback and covers scheduled sales).
