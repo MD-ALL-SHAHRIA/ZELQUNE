@@ -156,4 +156,16 @@ export const PRODUCT_CARE: Record<string, Record<Locale, string[]>> = {
       'গরম পানি, ডিশওয়াশার বা কড়া রোদ নয়।',
     ],
   },
+  'flora-flake-book-clips': {
+    en: [
+      'Slide it on gently, over a few pages at a time.',
+      'Dust it with a soft, dry cloth. No hot water, no dishwasher.',
+      'Do not leave it in a hot car or in strong sun: heat softens the print.',
+    ],
+    bn: [
+      'একসঙ্গে অল্প কয়েকটি পাতায় আলতো করে লাগান।',
+      'শুকনো নরম কাপড়ে মুছুন। গরম পানি বা ডিশওয়াশার নয়।',
+      'গরম গাড়ি বা কড়া রোদে রেখে দেবেন না; তাপে প্রিন্ট নরম হয়ে যায়।',
+    ],
+  },
 };

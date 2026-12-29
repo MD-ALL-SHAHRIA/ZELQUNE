@@ -2,7 +2,7 @@ import 'server-only';
 import { getProduct, listProducts } from '@/shared/api/server';
 import { type Category, type ProductDetail, type ProductSummary } from '@/shared/api/types';
 import { type PriceSegment } from '@/shared/lib/visitor';
-import { finishOption, FULL_SET, soldByPiece } from './finishes';
+import { finishOption, isSet, soldByPiece } from './finishes';
 
 /** A product as cards show it: a set carries its own price, and its cheapest single pot apart. */
 export interface CardProduct extends ProductSummary {
@@ -23,7 +23,7 @@ export interface ListingProduct extends CardProduct {
  */
 function withSetPrice(product: ProductSummary, detail: ProductDetail | null): CardProduct {
   const variants = detail?.variants ?? [];
-  const set = variants.find((v) => v.options.piece === FULL_SET);
+  const set = variants.find(isSet);
   if (!soldByPiece(variants) || !set?.price) return product;
   const singles = variants.flatMap((v) => (v !== set && v.price ? [v.price.amountPaisa] : []));
   return {

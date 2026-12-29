@@ -13,7 +13,7 @@ import { CopyText } from '@/shared/ui/copy-text';
 import { Select } from '@/shared/ui/field';
 import { useLazyShippingEstimateQuery } from '@/store/api';
 import { arrivalDate, formatArrival } from './arrival';
-import { finishColor, FULL_SET, soldByPiece, variantValue } from './finishes';
+import { FINISH_SWATCH, finishColor, isSet, soldByPiece, variantValue } from './finishes';
 
 export interface PurchaseCopy {
   price: PriceCopy;
@@ -177,7 +177,7 @@ export function Purchase({
                   key={v.id}
                   className={cn(
                     'group/finish flex cursor-pointer items-center gap-3 border border-line bg-paper px-3 py-3 transition-colors duration-300 hover:border-ink/40 has-[:checked]:border-ink has-[:checked]:bg-surface has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2',
-                    value === FULL_SET && 'col-span-2',
+                    isSet(v) && 'col-span-2',
                   )}
                 >
                   <input
@@ -191,7 +191,7 @@ export function Purchase({
                     }}
                     className="sr-only"
                   />
-                  {byPiece ? null : (
+                  {byPiece && !FINISH_SWATCH[value] ? null : (
                     <span
                       aria-hidden
                       className="size-7 shrink-0 rounded-full ring-1 ring-ink/15 ring-offset-2 ring-offset-paper transition-shadow group-has-[:checked]/finish:ring-ink"

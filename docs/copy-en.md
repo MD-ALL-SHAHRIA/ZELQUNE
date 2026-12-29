@@ -159,7 +159,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 ### Product page
 
 - **Variant label:** Finish
-- **Set or single pots (planter sets):** Set or single · Full set · Spiral only · Tide only · Drape only · Tulip only · Globe only · Barrel only
+- **Set or single pots (planters, book clips):** Set or single · Full set · Spiral only · Tide only · Drape only · Tulip only · Globe only · Barrel only · Set of 10 · 1 piece, Desert Tan · 1 piece, Terracotta · 1 piece, Cocoa Brown · 1 piece, Maroon Red
 - **Delivery estimate:** Your district · Choose a district · Delivery to {district}: {fee} · We couldn't load the delivery fee. Please try again.
 - **Added:** Added to cart
 - **Quantity limit:** Up to {max} per item
@@ -378,7 +378,7 @@ SMS stays in Bangla (see copy-bn.md): most customers read SMS in Bangla, and the
 - **Availability:** Availability · All · Pre-order · Made to order · In stock
 - **Sort:** Sort · Featured · Price: low to high · Price: high to low
 - **Finishes:** {n} finishes
-- **Single pots (sets, under the price):** Single pots from {price}
+- **Single pots (sets, under the price):** Single from {price}
 - **Clear:** Clear filters
 
 ### Home services
@@ -1156,3 +1156,24 @@ Two birds on a branch, watching over your books. The arch is cut from a walnut p
 - Dust the face with a soft, dry cloth.
 - Wipe ink marks before they dry, with a slightly damp cloth.
 - No hot water, no dishwasher, no strong, hot sun.
+
+### Flora & Flake Book Clip Collection
+
+Make your reading moments more aesthetic and organized with our minimalist 3D-printed floral and snowflake bookmark clips. Slim, lightweight and gentle on pages, they hold your spot without bending or damaging your books.
+
+- Set of 10: Assorted floral and snowflake designs; also sold one at a time
+- Designs: Flowers (sakura, daisy, tulip) and geometric snowflakes
+- Page-safe grip: The smooth paperclip curve slides on easily, without tearing, creasing or leaving marks
+- Slim and light: Lies flat inside a closed book while the flower peeks out like a tab, so you never lose your page
+- Colours: Matte Desert Tan (warm beige), Matte Terracotta (rust clay), Cocoa Brown (earthy chocolate), Maroon Red (deep crimson)
+- Finish: Smooth, soft-touch matte
+- Material: Sturdy, plant-based matte PLA, 3D printed in our own studio
+- Ideal for: Books, diaries, planners, journals and gifts
+
+**In search results:** Floral and snowflake bookmark clips in four matte colours, gentle on pages. Set of 10 or single. 3D printed in Dhaka, delivered across Bangladesh.
+
+### Flora & Flake Book Clip Collection (care)
+
+- Slide it on gently, over a few pages at a time.
+- Dust it with a soft, dry cloth. No hot water, no dishwasher.
+- Do not leave it in a hot car or in strong sun: heat softens the print.

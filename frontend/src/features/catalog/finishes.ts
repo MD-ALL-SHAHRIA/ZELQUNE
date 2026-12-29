@@ -1,14 +1,23 @@
-/** Finish colours for swatches (walnut and natural veneer); unknown finishes get the sand tone. */
-export const FINISH_SWATCH: Record<string, string> = { WALNUT: '#5A3E2B', NATURAL: '#C9A67A' };
+/** Finish colours for swatches (veneers, and the matte filaments of single pieces); unknown finishes get the sand tone. */
+export const FINISH_SWATCH: Record<string, string> = {
+  WALNUT: '#5A3E2B',
+  NATURAL: '#C9A67A',
+  ONE_DESERT_TAN: '#D8C3A0',
+  ONE_TERRACOTTA: '#C4603F',
+  ONE_COCOA: '#6B4A3C',
+  ONE_MAROON: '#8E2338',
+};
 
 export const finishColor = (finish: string) => FINISH_SWATCH[finish] ?? '#E6E8D8';
 
-/** Option value of the whole set, for planters that are also sold one pot at a time. */
-export const FULL_SET = 'FULL_SET';
+/** Option values of a whole set, for things that are also sold one at a time. */
+const SETS: readonly unknown[] = ['FULL_SET', 'SET_OF_10'];
 
-/** Whether these variants are a set and its single pots (not finishes of one piece). */
+export const isSet = (v: { options: Record<string, unknown> }) => SETS.includes(v.options.piece);
+
+/** Whether these variants are a set and its single pieces (not finishes of one piece). */
 export const soldByPiece = (variants: { options: Record<string, unknown> }[]) =>
-  variants.length > 1 && variants.some((v) => v.options.piece === FULL_SET);
+  variants.length > 1 && variants.some(isSet);
 
 /** The variant's named finish option, if it has one. */
 export function finishOption(v: { options: Record<string, unknown> }): string | undefined {
