@@ -1178,6 +1178,28 @@ Make your reading moments more aesthetic and organized with our minimalist 3D-pr
 - Dust it with a soft, dry cloth. No hot water, no dishwasher.
 - Do not leave it in a hot car or in strong sun: heat softens the print.
 
+### Orbital Calendar
+
+A working calendar for your desk, driven by real gears. Turn the red crank one click and the weekday and date move to the next day together. No battery and no charging, just a small habit to start the morning.
+
+- Size: 23 cm wide with the crank, 20.5 cm tall, 8 cm deep
+- Crank: One click forward is one new day
+- New month: At the end of a month, turn the month and roll the date back to 01 with a finger
+- Day tabs: 31 small red tabs around the ring; push one to mark a birthday or a deadline
+- Slider: Set the day to Workday, Weekend or Holiday
+- Language: Months, weekdays and numbers are in English
+- Colours: Cocoa Brown and Desert Tan, with Maroon Red and Terracotta details
+- Material: 3D printed in matte PLA, not wood
+
+**In search results:** Orbital Calendar: a mechanical desk calendar with real gears. One click of the crank moves the day and date. 3D printed in Dhaka, delivered across Bangladesh.
+
+Care:
+
+- Turn the crank gently, one click at a time. Do not force it.
+- Lift it by the base, with both hands, not by the ring or the crank.
+- Dust the gears with a soft, dry brush. No water, no oil.
+- Keep it away from strong, hot sun, heaters and hot cars: heat softens the print.
+
 ## Vases
 
 - Sculptural vases for a few beautiful stems.
