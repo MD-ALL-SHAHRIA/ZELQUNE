@@ -168,6 +168,20 @@ export const PRODUCT_CARE: Record<string, Record<Locale, string[]>> = {
       'গরম গাড়ি বা কড়া রোদে রেখে দেবেন না; তাপে প্রিন্ট নরম হয়ে যায়।',
     ],
   },
+  'orbital-calendar': {
+    en: [
+      'Turn the crank gently, one click at a time. Do not force it.',
+      'Lift it by the base, with both hands, not by the ring or the crank.',
+      'Dust the gears with a soft, dry brush. No water, no oil.',
+      'Keep it away from strong, hot sun, heaters and hot cars: heat softens the print.',
+    ],
+    bn: [
+      'হাতলটি আলতো করে, একবারে এক ক্লিক ঘোরান। জোর করবেন না।',
+      'সরানোর সময় রিং বা হাতল নয়, দুই হাতে নিচের বেস ধরুন।',
+      'গিয়ারের ধুলো শুকনো নরম ব্রাশে ঝাড়ুন। পানি বা তেল নয়।',
+      'কড়া রোদ, হিটার আর গরম গাড়ি থেকে দূরে রাখুন; তাপে প্রিন্ট নরম হয়ে যায়।',
+    ],
+  },
   'ribbed-bud-vase-trio': {
     en: [
       'Dust along the ribs with a soft, dry brush.',

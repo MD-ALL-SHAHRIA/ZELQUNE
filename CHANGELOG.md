@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org/) once it ships.
 
 ### Added
 
+- Orbital Calendar: texts and care tips in English and Bangla.
 - Vases section (texts, buying guide, care tips). Sections without a published product stay off the shop menu, so it appears with the first vase.
 - Book clips: sold as a set of 10 or one at a time by colour, with their own care tips. Set cards now say "Single from" instead of "Single pots from".
 - Dashboard changes show in the shop at once: after a save the gateway clears its shared cache and tells the storefront to drop its cached pages (`POST /internal/refresh`, `REVALIDATE_SECRET`). Before, the next visitor still got the old page, and some pages kept old text for up to an hour.
